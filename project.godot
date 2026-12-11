@@ -1,0 +1,39 @@
+; Ocak Sönmesin - proje ayar dosyası (Godot 4.7)
+; Bu dosyayı elle değiştirmeyin; ayarları Godot'ta Proje > Proje Ayarları menüsünden yapın.
+
+config_version=5
+
+[application]
+
+config/name="Ocak Sönmesin"
+run/main_scene="res://sahneler/mutfak.tscn"
+config/features=PackedStringArray("4.7")
+
+[autoload]
+
+Kurallar="*res://betikler/kurallar.gd"
+Veri="*res://betikler/veri.gd"
+Kayit="*res://betikler/kayit.gd"
+Oyun="*res://betikler/oyun.gd"
+Ses="*res://betikler/ses.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom="res://veri/tema.tres"
+theme/custom_font="res://yazitipi/kalin.tres"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2
+textures/default_filters/anisotropic_filtering_level=3

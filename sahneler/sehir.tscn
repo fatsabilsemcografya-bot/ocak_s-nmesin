@@ -1,0 +1,422 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://betikler/sehir.gd" id="1"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Gokyuzu"]
+sky_top_color = Color(0.25, 0.55, 0.92, 1)
+sky_horizon_color = Color(0.8, 0.9, 1, 1)
+ground_horizon_color = Color(0.8, 0.9, 1, 1)
+ground_bottom_color = Color(0.35, 0.45, 0.3, 1)
+
+[sub_resource type="Sky" id="Gok"]
+sky_material = SubResource("Gokyuzu")
+
+[sub_resource type="Environment" id="Ortam"]
+background_mode = 2
+sky = SubResource("Gok")
+ambient_light_source = 3
+ambient_light_energy = 0.45
+tonemap_mode = 3
+tonemap_white = 6.0
+fog_enabled = true
+fog_light_color = Color(0.8, 0.88, 0.95, 1)
+fog_density = 0.002
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.28
+
+[sub_resource type="StyleBoxFlat" id="KoyuPanel"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.13, 0.09, 0.20, 0.92)
+border_width_bottom = 3
+border_color = Color(1, 0.75, 0.30, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="AcikPanel"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.99, 0.97, 0.91, 0.97)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.55, 0.25, 0.45, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.38)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="AltinCerceve"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.97, 0.94, 0.87, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.82, 0.62, 0.18, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Balon"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2, 0.55, 0.35, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Portre"]
+bg_color = Color(0.22, 0.30, 0.44, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.2, 0.55, 0.35, 1)
+corner_radius_top_left = 44
+corner_radius_top_right = 44
+corner_radius_bottom_right = 44
+corner_radius_bottom_left = 44
+
+[sub_resource type="StyleBoxFlat" id="Rozet"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 10.0
+content_margin_bottom = 2.0
+bg_color = Color(0.55, 0.15, 0.25, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="SonucKutusuStili"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.16, 0.56, 0.26, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Sehir" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Ortam" type="WorldEnvironment" parent="."]
+unique_name_in_owner = true
+environment = SubResource("Ortam")
+
+[node name="Gunes" type="DirectionalLight3D" parent="."]
+unique_name_in_owner = true
+rotation = Vector3(-0.85, 0.6, 0)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_max_distance = 70.0
+
+[node name="Kamera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(0, 8, 52)
+fov = 55.0
+far = 600.0
+
+[node name="Dunya" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Arayuz" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+
+[node name="UstCubuk" type="PanelContainer" parent="Arayuz"]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = 48.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("KoyuPanel")
+
+[node name="BilgiEtiketi" type="RichTextLabel" parent="Arayuz/UstCubuk"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+theme_override_font_sizes/normal_font_size = 17
+theme_override_colors/default_color = Color(1, 0.96, 0.88, 1)
+
+[node name="SagPanel" type="PanelContainer" parent="Arayuz"]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -562.0
+offset_top = 54.0
+offset_right = -10.0
+offset_bottom = 598.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("AcikPanel")
+
+[node name="Kutu" type="VBoxContainer" parent="Arayuz/SagPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="BaslikSatiri" type="HBoxContainer" parent="Arayuz/SagPanel/Kutu"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RozetSimge" type="TextureRect" parent="Arayuz/SagPanel/Kutu/BaslikSatiri"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Rozet" type="Label" parent="Arayuz/SagPanel/Kutu/BaslikSatiri"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/normal = SubResource("Rozet")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Kültürel miras"
+
+[node name="PanelBaslik" type="Label" parent="Arayuz/SagPanel/Kutu/BaslikSatiri"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.45, 0.1, 0.3, 1)
+
+[node name="Galeri" type="PanelContainer" parent="Arayuz/SagPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("AltinCerceve")
+
+[node name="Resim" type="TextureRect" parent="Arayuz/SagPanel/Kutu/Galeri"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 178)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GeriDugme" type="Button" parent="Arayuz/SagPanel/Kutu/Galeri"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+text = "◀"
+theme_override_font_sizes/font_size = 18
+
+[node name="IleriDugme" type="Button" parent="Arayuz/SagPanel/Kutu/Galeri"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+text = "▶"
+theme_override_font_sizes/font_size = 18
+
+[node name="GaleriSayac" type="Label" parent="Arayuz/SagPanel/Kutu/Galeri"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+text = "1 / 4"
+
+[node name="ResimAltyazi" type="Label" parent="Arayuz/SagPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.45, 0.35, 0.25, 1)
+
+[node name="RehberSatiri" type="HBoxContainer" parent="Arayuz/SagPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PortreCerceve" type="PanelContainer" parent="Arayuz/SagPanel/Kutu/RehberSatiri"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 78)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("Portre")
+
+[node name="Portre" type="TextureRect" parent="Arayuz/SagPanel/Kutu/RehberSatiri/PortreCerceve"]
+unique_name_in_owner = true
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RehberKutu" type="VBoxContainer" parent="Arayuz/SagPanel/Kutu/RehberSatiri"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="RehberAdi" type="Label" parent="Arayuz/SagPanel/Kutu/RehberSatiri/RehberKutu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.15, 0.5, 0.3, 1)
+text = "Rehber (yazıyı tamamlamak için tıklayın)"
+
+[node name="Balon" type="PanelContainer" parent="Arayuz/SagPanel/Kutu/RehberSatiri/RehberKutu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("Balon")
+
+[node name="RehberYazi" type="Label" parent="Arayuz/SagPanel/Kutu/RehberSatiri/RehberKutu/Balon"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.15, 0.15, 0.2, 1)
+
+[node name="Urunler" type="HFlowContainer" parent="Arayuz/SagPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 4
+
+[node name="SoruMetni" type="Label" parent="Arayuz/SagPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.12, 0.12, 0.32, 1)
+
+[node name="SoruSonuc" type="Label" parent="Arayuz/SagPanel/Kutu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+autowrap_mode = 3
+theme_override_styles/normal = SubResource("SonucKutusuStili")
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="Secenekler" type="VBoxContainer" parent="Arayuz/SagPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="A" type="Button" parent="Arayuz/SagPanel/Kutu/Secenekler"]
+layout_mode = 2
+alignment = 0
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+
+[node name="B" type="Button" parent="Arayuz/SagPanel/Kutu/Secenekler"]
+layout_mode = 2
+alignment = 0
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+
+[node name="C" type="Button" parent="Arayuz/SagPanel/Kutu/Secenekler"]
+layout_mode = 2
+alignment = 0
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+
+[node name="D" type="Button" parent="Arayuz/SagPanel/Kutu/Secenekler"]
+layout_mode = 2
+alignment = 0
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+
+[node name="DevamDugmesi" type="Button" parent="Arayuz/SagPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sorulara geç ▶"
+theme_override_font_sizes/font_size = 18
+
+[node name="AltCubuk" type="PanelContainer" parent="Arayuz"]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -102.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("KoyuPanel")
+
+[node name="Kutu" type="VBoxContainer" parent="Arayuz/AltCubuk"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Mesaj" type="Label" parent="Arayuz/AltCubuk/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
+
+[node name="Dugmeler" type="HBoxContainer" parent="Arayuz/AltCubuk/Kutu"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LokantayaGit" type="Button" parent="Arayuz/AltCubuk/Kutu/Dugmeler"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1. Lokanta"
+theme_override_font_sizes/font_size = 16
+
+[node name="BatiyaGit" type="Button" parent="Arayuz/AltCubuk/Kutu/Dugmeler"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "2. Miras Alanı"
+theme_override_font_sizes/font_size = 16
+
+[node name="DoguyaGit" type="Button" parent="Arayuz/AltCubuk/Kutu/Dugmeler"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "3. Miras Alanı"
+theme_override_font_sizes/font_size = 16
+
+[node name="MutfagaDonDugmesi" type="Button" parent="Arayuz/AltCubuk/Kutu/Dugmeler"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "🏠 Mutfağa Dön"
+theme_override_font_sizes/font_size = 16

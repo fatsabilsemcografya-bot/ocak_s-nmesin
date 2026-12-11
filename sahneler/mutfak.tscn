@@ -1,0 +1,684 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://betikler/mutfak.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modeller/dining_table/dining_table.gltf" id="m_masa"]
+[ext_resource type="PackedScene" path="res://modeller/electric_stove/electric_stove.gltf" id="m_ocak"]
+[ext_resource type="PackedScene" path="res://modeller/pot_enamel_01/pot_enamel_01.gltf" id="m_tencere"]
+[ext_resource type="PackedScene" path="res://modeller/brass_pan_01/brass_pan_01.gltf" id="m_tava"]
+[ext_resource type="PackedScene" path="res://modeller/ceramic_pot/ceramic_pot.gltf" id="m_kup"]
+[ext_resource type="PackedScene" path="res://modeller/wooden_cutting_board/wooden_cutting_board.gltf" id="m_tahta"]
+[ext_resource type="PackedScene" path="res://modeller/yellow_onion/yellow_onion.gltf" id="m_sogan"]
+[ext_resource type="PackedScene" path="res://modeller/jug_01/jug_01.gltf" id="m_surahi"]
+[ext_resource type="PackedScene" path="res://modeller/painted_wooden_chair_01/painted_wooden_chair_01.gltf" id="m_sandalye"]
+[ext_resource type="PackedScene" path="res://modeller/hanging_industrial_lamp/hanging_industrial_lamp.gltf" id="m_lamba"]
+[ext_resource type="PackedScene" path="res://modeller/wooden_spoon/wooden_spoon.gltf" id="m_kasik"]
+[ext_resource type="Texture2D" path="res://dokular/wood_floor_worn.jpg" id="d_zemin"]
+[ext_resource type="Texture2D" path="res://dokular/beige_wall_001.jpg" id="d_duvar"]
+[ext_resource type="Texture2D" path="res://dokular/interior_tiles.jpg" id="d_fayans"]
+[ext_resource type="Texture2D" path="res://dokular/kitchen_wood.jpg" id="d_tahta"]
+
+[sub_resource type="Environment" id="Ortam"]
+background_mode = 1
+background_color = Color(0.2, 0.15, 0.1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.98, 0.96, 0.94, 1)
+ambient_light_energy = 0.46
+tonemap_mode = 3
+tonemap_white = 6.0
+
+[sub_resource type="StandardMaterial3D" id="ZeminMalzemesi"]
+albedo_texture = ExtResource("d_zemin")
+uv1_scale = Vector3(4, 3, 1)
+
+[sub_resource type="PlaneMesh" id="ZeminSekli"]
+material = SubResource("ZeminMalzemesi")
+size = Vector2(9, 7)
+
+[sub_resource type="StandardMaterial3D" id="DuvarMalzemesi"]
+albedo_texture = ExtResource("d_duvar")
+albedo_color = Color(0.90, 0.88, 0.84, 1)
+uv1_scale = Vector3(4, 2, 1)
+
+[sub_resource type="BoxMesh" id="ArkaDuvarSekli"]
+material = SubResource("DuvarMalzemesi")
+size = Vector3(9, 3.2, 0.1)
+
+[sub_resource type="BoxMesh" id="YanDuvarSekli"]
+material = SubResource("DuvarMalzemesi")
+size = Vector3(0.1, 3.2, 7)
+
+[sub_resource type="StandardMaterial3D" id="FayansMalzemesi"]
+albedo_texture = ExtResource("d_fayans")
+uv1_scale = Vector3(5, 1.5, 1)
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="FayansSekli"]
+material = SubResource("FayansMalzemesi")
+size = Vector3(2.9, 0.75, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="PencereMalzemesi"]
+albedo_color = Color(0.78, 0.90, 1, 1)
+emission_enabled = true
+emission = Color(0.78, 0.90, 1, 1)
+emission_energy_multiplier = 0.9
+
+[sub_resource type="BoxMesh" id="PencereSekli"]
+material = SubResource("PencereMalzemesi")
+size = Vector3(1.1, 0.8, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="TahtaMalzemesi"]
+albedo_texture = ExtResource("d_tahta")
+
+[sub_resource type="BoxMesh" id="TezgahGovdeSekli"]
+material = SubResource("TahtaMalzemesi")
+size = Vector3(1.9, 0.88, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="MermerMalzemesi"]
+albedo_color = Color(0.92, 0.9, 0.86, 1)
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="TezgahUstSekli"]
+material = SubResource("MermerMalzemesi")
+size = Vector3(1.95, 0.04, 0.65)
+
+[sub_resource type="BoxMesh" id="DolapArkaSekli"]
+material = SubResource("TahtaMalzemesi")
+size = Vector3(3.2, 1.45, 0.04)
+
+[sub_resource type="BoxMesh" id="DolapUstSekli"]
+material = SubResource("TahtaMalzemesi")
+size = Vector3(3.3, 0.06, 0.34)
+
+[sub_resource type="BoxMesh" id="DolapYanSekli"]
+material = SubResource("TahtaMalzemesi")
+size = Vector3(0.04, 1.45, 0.32)
+
+[sub_resource type="StandardMaterial3D" id="AtesMalzemesi"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.55, 0.1, 1)
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+
+[sub_resource type="SphereMesh" id="AtesSekli"]
+material = SubResource("AtesMalzemesi")
+radius = 0.025
+height = 0.05
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Gradient" id="AtesRenkleri"]
+colors = PackedColorArray(1, 0.9, 0.3, 1, 1, 0.35, 0.05, 1, 0.6, 0.1, 0.05, 0)
+
+[sub_resource type="Curve" id="AtesBoyu"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StyleBoxFlat" id="PanelStili"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.18, 0.10, 0.05, 0.90)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.88, 0.58, 0.18, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="AcikPanelStili"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.99, 0.96, 0.89, 0.97)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.62, 0.32, 0.10, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.42)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="SiraRozetiStili"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.75, 0.18, 0.12, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Mutfak" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Ortam" type="WorldEnvironment" parent="."]
+environment = SubResource("Ortam")
+
+[node name="Gunes" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.85, 0.45, 0)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 0.42
+shadow_enabled = false
+
+[node name="LambaIsigi" type="OmniLight3D" parent="."]
+position = Vector3(0.3, 2.35, 0.6)
+light_color = Color(1, 0.90, 0.76, 1)
+light_energy = 0.85
+shadow_enabled = false
+omni_range = 7.0
+
+[node name="Kamera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(0.3, 2.5, 4.2)
+rotation = Vector3(-0.32, 0, 0)
+fov = 55.0
+
+[node name="Oda" type="Node3D" parent="."]
+
+[node name="Zemin" type="MeshInstance3D" parent="Oda"]
+position = Vector3(0, 0, 0.5)
+mesh = SubResource("ZeminSekli")
+
+[node name="ArkaDuvar" type="MeshInstance3D" parent="Oda"]
+position = Vector3(0, 1.6, -2.05)
+mesh = SubResource("ArkaDuvarSekli")
+
+[node name="SolDuvar" type="MeshInstance3D" parent="Oda"]
+position = Vector3(-4.5, 1.6, 1.45)
+mesh = SubResource("YanDuvarSekli")
+
+[node name="SagDuvar" type="MeshInstance3D" parent="Oda"]
+position = Vector3(4.5, 1.6, 1.45)
+mesh = SubResource("YanDuvarSekli")
+
+[node name="Fayans" type="MeshInstance3D" parent="Oda"]
+position = Vector3(-2.45, 1.3, -1.99)
+mesh = SubResource("FayansSekli")
+
+[node name="Tavan" type="MeshInstance3D" parent="Oda"]
+position = Vector3(0, 3.2, 1.45)
+rotation = Vector3(3.14159, 0, 0)
+mesh = SubResource("ZeminSekli")
+material_override = SubResource("DuvarMalzemesi")
+
+[node name="Pencere" type="MeshInstance3D" parent="Oda"]
+position = Vector3(-2.7, 2.25, -1.99)
+mesh = SubResource("PencereSekli")
+
+[node name="Tezgah" type="Node3D" parent="."]
+position = Vector3(-2.95, 0, -1.68)
+
+[node name="Govde" type="MeshInstance3D" parent="Tezgah"]
+position = Vector3(0, 0.44, 0)
+mesh = SubResource("TezgahGovdeSekli")
+
+[node name="Ust" type="MeshInstance3D" parent="Tezgah"]
+position = Vector3(0, 0.9, 0.02)
+mesh = SubResource("TezgahUstSekli")
+
+[node name="KesmeTahtasi" parent="Tezgah" instance=ExtResource("m_tahta")]
+position = Vector3(-0.3, 0.92, 0.05)
+rotation = Vector3(0, 0.2, 0)
+
+[node name="Sogan1" parent="Tezgah" instance=ExtResource("m_sogan")]
+position = Vector3(-0.25, 0.96, 0.05)
+
+[node name="Sogan2" parent="Tezgah" instance=ExtResource("m_sogan")]
+position = Vector3(-0.4, 0.96, 0.02)
+rotation = Vector3(0, 1.2, 0.3)
+
+[node name="Kasik" parent="Tezgah" instance=ExtResource("m_kasik")]
+position = Vector3(-0.05, 0.93, 0.12)
+rotation = Vector3(0, 1.3, 0)
+
+[node name="Surahi" parent="Tezgah" instance=ExtResource("m_surahi")]
+position = Vector3(0.45, 0.92, -0.05)
+
+[node name="Ocak" type="Node3D" parent="."]
+position = Vector3(-1.72, 0, -1.65)
+
+[node name="Model" parent="Ocak" instance=ExtResource("m_ocak")]
+
+[node name="Tencere" parent="Ocak" instance=ExtResource("m_tencere")]
+position = Vector3(0, 0.865, 0.05)
+
+[node name="Ates" type="CPUParticles3D" parent="Ocak"]
+position = Vector3(0, 0.87, 0.05)
+amount = 40
+lifetime = 0.5
+mesh = SubResource("AtesSekli")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 0.1
+emission_ring_inner_radius = 0.08
+direction = Vector3(0, 1, 0)
+spread = 10.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.15
+scale_amount_curve = SubResource("AtesBoyu")
+color_ramp = SubResource("AtesRenkleri")
+
+[node name="AtesIsigi" type="OmniLight3D" parent="Ocak"]
+unique_name_in_owner = true
+position = Vector3(0, 0.95, 0.3)
+light_color = Color(1, 0.5, 0.15, 1)
+light_energy = 0.8
+omni_range = 1.5
+
+[node name="OcakYazisi" type="Label3D" parent="Ocak"]
+position = Vector3(0, 1.25, 0.1)
+pixel_size = 0.0014
+billboard = 1
+text = "OCAK"
+font_size = 92
+outline_size = 26
+modulate = Color(1, 0.85, 0.5, 1)
+outline_modulate = Color(0.3, 0.1, 0, 1)
+
+[node name="Masa" type="Node3D" parent="."]
+position = Vector3(0.3, 0, 0.5)
+
+[node name="Model" parent="Masa" instance=ExtResource("m_masa")]
+
+[node name="Tabaklar" type="Node3D" parent="Masa"]
+unique_name_in_owner = true
+position = Vector3(0, 0.875, 0)
+
+[node name="BosMasa" type="Label3D" parent="Masa"]
+unique_name_in_owner = true
+position = Vector3(0, 1.0, 0)
+pixel_size = 0.0014
+billboard = 1
+text = "Masa henüz boş"
+font_size = 84
+outline_size = 26
+modulate = Color(1, 0.95, 0.85, 1)
+outline_modulate = Color(0.3, 0.15, 0.05, 1)
+
+[node name="Sandalye1" parent="Masa" instance=ExtResource("m_sandalye")]
+position = Vector3(-0.55, 0, -0.95)
+
+[node name="Sandalye2" parent="Masa" instance=ExtResource("m_sandalye")]
+position = Vector3(0.55, 0, -0.95)
+
+[node name="Sandalye3" parent="Masa" instance=ExtResource("m_sandalye")]
+position = Vector3(-1.45, 0, 0.1)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Lamba" parent="." instance=ExtResource("m_lamba")]
+position = Vector3(0.3, 3.2, 0.6)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="Kup" parent="." instance=ExtResource("m_kup")]
+position = Vector3(3.6, 0, -1.4)
+rotation = Vector3(0, 0.6, 0)
+
+[node name="Tava" parent="." instance=ExtResource("m_tava")]
+position = Vector3(-1.72, 1.65, -2.0)
+rotation = Vector3(1.5708, 0, 0)
+
+[node name="Dolap" type="Node3D" parent="."]
+position = Vector3(1.75, 0.95, -1.86)
+
+[node name="ArkaPano" type="MeshInstance3D" parent="Dolap"]
+position = Vector3(0, 0.7, -0.15)
+mesh = SubResource("DolapArkaSekli")
+
+[node name="UstTahta" type="MeshInstance3D" parent="Dolap"]
+position = Vector3(0, 1.43, 0)
+mesh = SubResource("DolapUstSekli")
+
+[node name="SolYan" type="MeshInstance3D" parent="Dolap"]
+position = Vector3(-1.56, 0.7, 0)
+mesh = SubResource("DolapYanSekli")
+
+[node name="DolapYazisi" type="Label3D" parent="Dolap"]
+position = Vector3(0, 1.58, 0)
+pixel_size = 0.001
+text = "MALZEME DOLABI"
+font_size = 112
+outline_size = 28
+modulate = Color(1, 0.9, 0.7, 1)
+outline_modulate = Color(0.3, 0.12, 0.03, 1)
+
+[node name="Raflar" type="Node3D" parent="Dolap"]
+unique_name_in_owner = true
+position = Vector3(-1.32, 0, 0)
+
+[node name="Arayuz" type="CanvasLayer" parent="."]
+
+[node name="SolPanel" type="PanelContainer" parent="Arayuz"]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 314.0
+offset_bottom = 140.0
+theme_override_styles/panel = SubResource("PanelStili")
+
+[node name="Kutu" type="VBoxContainer" parent="Arayuz/SolPanel"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="BaslikSatiri" type="HBoxContainer" parent="Arayuz/SolPanel/Kutu"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LogoSimge" type="TextureRect" parent="Arayuz/SolPanel/Kutu/BaslikSatiri"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Baslik" type="Label" parent="Arayuz/SolPanel/Kutu/BaslikSatiri"]
+layout_mode = 2
+text = "OCAK SÖNMESİN"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.78, 0.36, 1)
+
+[node name="SiraEtiketi" type="Label" parent="Arayuz/SolPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("SiraRozetiStili")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.98, 0.92, 1)
+
+[node name="YolaCikDugmesi" type="Button" parent="Arayuz/SolPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "🎲 Yola Çık (Tahtaya Git)"
+theme_override_font_sizes/font_size = 18
+
+[node name="PisirDugmesi" type="Button" parent="Arayuz/SolPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "🍲 Yemeği Pişir"
+theme_override_font_sizes/font_size = 18
+
+[node name="DevretDugmesi" type="Button" parent="Arayuz/SolPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "⏭ Sırayı Devret"
+theme_override_font_sizes/font_size = 18
+
+[node name="Bilgi" type="Label" parent="Arayuz/SolPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
+
+[node name="Skor" type="Label" parent="Arayuz/SolPanel/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.88, 0.65, 1)
+
+[node name="AltDugmeler" type="VBoxContainer" parent="Arayuz"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -124.0
+offset_right = 314.0
+offset_bottom = -12.0
+grow_vertical = 0
+theme_override_constants/separation = 5
+
+[node name="NasilDugmesi" type="Button" parent="Arayuz/AltDugmeler"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "❓ Nasıl Oynanır?"
+theme_override_font_sizes/font_size = 16
+
+[node name="KaynaklarDugmesi" type="Button" parent="Arayuz/AltDugmeler"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "📜 Görsel ve Model Kaynakları"
+theme_override_font_sizes/font_size = 15
+
+[node name="KayitDugmesi" type="Button" parent="Arayuz/AltDugmeler"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "📂 Kayıt Klasörü (Öğretmen)"
+theme_override_font_sizes/font_size = 15
+
+[node name="MesajPaneli" type="PanelContainer" parent="Arayuz"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 328.0
+offset_top = -78.0
+offset_right = -336.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("PanelStili")
+
+[node name="Mesaj" type="Label" parent="Arayuz/MesajPaneli"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "Hoş geldiniz! Başlamak için oyuncu sayısını seçin."
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
+
+[node name="KameraPaneli" type="PanelContainer" parent="Arayuz"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -322.0
+offset_top = -78.0
+offset_right = -14.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("PanelStili")
+
+[node name="Kameralar" type="HBoxContainer" parent="Arayuz/KameraPaneli"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="Genel" type="Button" parent="Arayuz/KameraPaneli/Kameralar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Mutfak"
+
+[node name="Masa" type="Button" parent="Arayuz/KameraPaneli/Kameralar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Masa"
+
+[node name="Dolap" type="Button" parent="Arayuz/KameraPaneli/Kameralar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Dolap"
+
+[node name="RafPaneli" type="PanelContainer" parent="Arayuz"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -322.0
+offset_top = -238.0
+offset_right = -14.0
+offset_bottom = -88.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PanelStili")
+
+[node name="RafBilgi" type="Label" parent="Arayuz/RafPaneli"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
+
+[node name="BaslangicKutusu" type="PanelContainer" parent="Arayuz"]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -255.0
+offset_top = -125.0
+offset_right = 255.0
+offset_bottom = 115.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("AcikPanelStili")
+
+[node name="Kutu" type="VBoxContainer" parent="Arayuz/BaslangicKutusu"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Soru" type="Label" parent="Arayuz/BaslangicKutusu/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Kaç oyuncu oynayacak?"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.3, 0.12, 0.03, 1)
+
+[node name="Sayilar" type="HBoxContainer" parent="Arayuz/BaslangicKutusu/Kutu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Oyuncu2" type="Button" parent="Arayuz/BaslangicKutusu/Kutu/Sayilar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "2 Oyuncu"
+theme_override_font_sizes/font_size = 22
+
+[node name="Oyuncu3" type="Button" parent="Arayuz/BaslangicKutusu/Kutu/Sayilar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "3 Oyuncu"
+theme_override_font_sizes/font_size = 22
+
+[node name="Oyuncu4" type="Button" parent="Arayuz/BaslangicKutusu/Kutu/Sayilar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "4 Oyuncu"
+theme_override_font_sizes/font_size = 22
+
+[node name="Aciklama" type="Label" parent="Arayuz/BaslangicKutusu/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+horizontal_alignment = 1
+text = "Herkes Ordu hanesinden piyonuyla yola çıkar. 5 tur sonunda en çok coğrafi işaretli yemeği pişiren kazanır!"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.4, 0.2, 0.08, 1)
+
+[node name="NasilPaneli" type="PanelContainer" parent="Arayuz"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -245.0
+offset_right = 430.0
+offset_bottom = 245.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("AcikPanelStili")
+
+[node name="Kutu" type="VBoxContainer" parent="Arayuz/NasilPaneli"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NasilBaslik" type="Label" parent="Arayuz/NasilPaneli/Kutu"]
+layout_mode = 2
+text = "🎲 Ocak Sönmesin — Nasıl Oynanır?"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.32, 0.13, 0.04, 1)
+
+[node name="NasilMetin" type="Label" parent="Arayuz/NasilPaneli/Kutu"]
+layout_mode = 2
+size_flags_vertical = 3
+autowrap_mode = 3
+text = "1. BAŞLANGIÇ: 2–4 oyuncu seçilir. Her oyuncunun renkli piyonu Türkiye kutu oyunu tahtasında ★ ORDU hanesinden başlar.\n2. HEDEF ÇEK: 'Yola Çık' ile tahtaya geçin; '🎲 HEDEF ÇEK' ve '⏹ DURDUR' ile 21 coğrafi işaretli lezzet durağından birini hedefleyin.\n3. YOL SINAVI: Gelen mini sınavda 4 üzerinden ne kadar çok doğru yaparsanız piyonunuzu ilerletmek için o kadar çok süre (10–45 sn) kazanırsınız.\n4. PİYON İLERLEME: Süre bitmeden piyonunuzun çevresinde yeşil halkayla parlayan KOMŞU İLLERE tıklayarak hane hane hedef ile zıplayın.\n5. ŞEHİR KEŞFİ: Hedef şehirde ÖNCE LOKANTAYA uğrayıp aşçıdan yemeğin 4 ürününü öğrenin; ardından 2 miras alanındaki rehberi dinleyip soruları çözerek ürünleri toplayın.\n6. SOFRAYI KUR: Mutfağa dönünce 4 ürünü tamamlanan ilin rafı altın sarısı olur. '🍲 Yemeği Pişir' ile yemeği masaya koyun! 5 tur sonunda en çok yemek pişiren kazanır."
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.22, 0.12, 0.06, 1)
+
+[node name="NasilKapatDugmesi" type="Button" parent="Arayuz/NasilPaneli/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Anladım, Kapat"
+
+[node name="KaynakPaneli" type="PanelContainer" parent="Arayuz"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -290.0
+offset_right = 520.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("AcikPanelStili")
+
+[node name="Kutu" type="VBoxContainer" parent="Arayuz/KaynakPaneli"]
+layout_mode = 2
+
+[node name="KaynakBaslik" type="Label" parent="Arayuz/KaynakPaneli/Kutu"]
+layout_mode = 2
+text = "Görsel ve 3D Model Kaynakları, Lisanslar ve YZ Beyanı"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.3, 0.12, 0.03, 1)
+
+[node name="Kaydirma" type="ScrollContainer" parent="Arayuz/KaynakPaneli/Kutu"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="KaynakMetni" type="Label" parent="Arayuz/KaynakPaneli/Kutu/Kaydirma"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(960, 0)
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.2, 0.1, 0.05, 1)
+
+[node name="KapatDugmesi" type="Button" parent="Arayuz/KaynakPaneli/Kutu"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Kapat"

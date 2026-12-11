@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://betikler/raf.gd" id="1"]
+[ext_resource type="Texture2D" path="res://dokular/kitchen_wood.jpg" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="Tahta"]
+albedo_texture = ExtResource("2")
+albedo_color = Color(0.82, 0.66, 0.50, 1)
+
+[sub_resource type="BoxMesh" id="TabanKutusu"]
+material = SubResource("Tahta")
+size = Vector3(0.44, 0.025, 0.3)
+
+[sub_resource type="BoxMesh" id="BolmeKutusu"]
+material = SubResource("Tahta")
+size = Vector3(0.02, 0.42, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="ArkaRengi"]
+shading_mode = 0
+albedo_color = Color(0.95, 0.90, 0.80, 1)
+
+[sub_resource type="QuadMesh" id="ArkaYuzey"]
+material = SubResource("ArkaRengi")
+size = Vector2(0.42, 0.42)
+
+[sub_resource type="BoxShape3D" id="FareAlani"]
+size = Vector3(0.44, 0.44, 0.3)
+
+[node name="Raf" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Arka" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -0.12)
+mesh = SubResource("ArkaYuzey")
+
+[node name="Taban" type="MeshInstance3D" parent="."]
+mesh = SubResource("TabanKutusu")
+
+[node name="Bolme" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.21, 0)
+mesh = SubResource("BolmeKutusu")
+
+[node name="Resim" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, -0.105)
+pixel_size = 0.001
+transparent = true
+shaded = false
+texture_filter = 5
+
+[node name="Kavanozlar" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.135, 0.0125, 0.03)
+
+[node name="Yazi" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.382, 0.04)
+pixel_size = 0.00035
+font_size = 104
+outline_size = 34
+modulate = Color(1, 1, 1, 1)
+outline_modulate = Color(0.22, 0.10, 0.04, 1)
+
+[node name="FareAlani" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+
+[node name="Sekil" type="CollisionShape3D" parent="FareAlani"]
+shape = SubResource("FareAlani")

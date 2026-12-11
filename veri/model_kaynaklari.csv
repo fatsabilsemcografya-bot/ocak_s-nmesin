@@ -1,0 +1,26 @@
+﻿klasor;ad;yazar;lisans;sayfa;kullanim
+modeller/dining_table;Dining Table;Aron Łyczek;CC0 1.0;https://polyhaven.com/a/dining_table;Masa
+modeller/electric_stove;Electric Stove;Kuutti Siitonen;CC0 1.0;https://polyhaven.com/a/electric_stove;Ocak
+modeller/pot_enamel_01;Pot Enamel 01;Kuutti Siitonen;CC0 1.0;https://polyhaven.com/a/pot_enamel_01;Ocaktaki tencere
+modeller/brass_pan_01;Brass Pan 01;Rico Cilliers;CC0 1.0;https://polyhaven.com/a/brass_pan_01;Duvardaki tava
+modeller/carved_wooden_plate;Carved Wooden Plate;Jan Martens;CC0 1.0;https://polyhaven.com/a/carved_wooden_plate;Masadaki tabaklar
+modeller/ceramic_pot;Ceramic Pot;Aron Łyczek;CC0 1.0;https://polyhaven.com/a/ceramic_pot;Köşedeki küp
+modeller/wooden_cutting_board;Wooden Cutting Board;Kuutti Siitonen;CC0 1.0;https://polyhaven.com/a/wooden_cutting_board;Kesme tahtası
+modeller/yellow_onion;Yellow Onion;Kuutti Siitonen;CC0 1.0;https://polyhaven.com/a/yellow_onion;Soğanlar
+modeller/jug_01;Jug 01;Kuutti Siitonen;CC0 1.0;https://polyhaven.com/a/jug_01;Sürahi
+modeller/painted_wooden_chair_01;Painted Wooden Chair 01;Kuutti Siitonen;CC0 1.0;https://polyhaven.com/a/painted_wooden_chair_01;Sandalyeler
+modeller/hanging_industrial_lamp;Hanging Industrial Lamp;Kuutti Siitonen;CC0 1.0;https://polyhaven.com/a/hanging_industrial_lamp;Tavan lambası
+modeller/wooden_spoon;Wooden Spoon;Ronnie Barter;CC0 1.0;https://polyhaven.com/a/wooden_spoon;Tahta kaşık
+dokular/wood_floor_worn.jpg;Wood Floor Worn;Dimitrios Savva;CC0 1.0;https://polyhaven.com/a/wood_floor_worn;Ahşap zemin
+dokular/beige_wall_001.jpg;Beige Wall 001;Dimitrios Savva, Rico Cilliers;CC0 1.0;https://polyhaven.com/a/beige_wall_001;Duvarlar
+dokular/interior_tiles.jpg;Interior Tiles;Charlotte Baglioni;CC0 1.0;https://polyhaven.com/a/interior_tiles;Tezgah fayansı
+dokular/kitchen_wood.jpg;Kitchen Wood;Rob Tuytel;CC0 1.0;https://polyhaven.com/a/kitchen_wood;Tezgah ve dolap ahşabı
+dokular/castle_brick_02_white.jpg;Castle Brick 02 White;Rob Tuytel;CC0 1.0;https://polyhaven.com/a/castle_brick_02_white;Kale, cami, medrese taşı
+dokular/large_sandstone_blocks.jpg;Large Sandstone Blocks;Rob Tuytel;CC0 1.0;https://polyhaven.com/a/large_sandstone_blocks;Antik kent sütunları
+dokular/gray_rocks.jpg;Gray Rocks;Dimitrios Savva;CC0 1.0;https://polyhaven.com/a/gray_rocks;Dağ, kanyon, mağara kayası
+dokular/leafy_grass.jpg;Leafy Grass;Charlotte Baglioni;CC0 1.0;https://polyhaven.com/a/leafy_grass;Şehirdeki çimen
+dokular/cobblestone_floor_01.jpg;Cobblestone Floor 01;Rob Tuytel;CC0 1.0;https://polyhaven.com/a/cobblestone_floor_01;Meydan taşları
+modeller/kenney_karakter;Starter Kit 3D Platformer (character, flag, cloud);Kenney (kenney.nl);CC0 1.0;https://github.com/KenneyNL/Starter-Kit-3D-Platformer;Yürüyen oyuncu karakteri
+modeller/kenney_sehir;Starter Kit City Builder (binalar, yollar, ağaçlar, çeşme);Kenney (kenney.nl);CC0 1.0;https://github.com/KenneyNL/Starter-Kit-City-Builder;Şehir sahnesi
+yazitipi/Baloo2.ttf;Baloo 2 yazı tipi;Ek Type;SIL OFL 1.1;https://fonts.google.com/specimen/Baloo+2;Oyundaki bütün yazılar
+gorseller/harita_zemini.jpg;Terrain Tiles yükselti verisi (kabartma haritanın kaynağı);Mapzen / AWS Open Data. Kaynaklar: SRTM ve GMTED (USGS), ETOPO1 (NOAA), EU-DEM (Copernicus);Açık veri (atıf ile);https://registry.opendata.aws/terrain-tiles/;3D haritanın kabartma zemini
