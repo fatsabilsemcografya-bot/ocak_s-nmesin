@@ -48,12 +48,20 @@ static func cip(metin: String, boy: int, renk: Color) -> Label:
 # Kısa süre görünen büyük afiş (ör. "SIRA: OYUNCU 2")
 static func goster(katman: Node, baslik: String, alt: String, renk: Color, sure: float = 1.6) -> void:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", stil(renk.darkened(0.25), Color(1, 0.85, 0.35), 5, 18))
+	panel.add_theme_stylebox_override("panel", Cini.pano(true, 32, 24))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var kutu := VBoxContainer.new()
 	kutu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(kutu)
-	kutu.add_child(etiket(baslik, 46, Color.WHITE))
+	var ad := etiket(baslik, 37, Cini.KAGIT)
+	ad.add_theme_font_override("font", Cini.BASLIK)
+	kutu.add_child(ad)
+	var serit := ColorRect.new()
+	serit.color = renk.lightened(0.23)
+	serit.custom_minimum_size = Vector2(104, 3)
+	serit.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	serit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kutu.add_child(serit)
 	if alt != "":
 		kutu.add_child(etiket(alt, 22, Color(1, 0.95, 0.82)))
 	panel.custom_minimum_size = Vector2(620, 0)
@@ -91,14 +99,14 @@ static func olay_karti(katman: Node) -> void:
 	Oyun.olay_gosterilecek = false
 	Ses.cal("olay")
 	var perde := ColorRect.new()
-	perde.color = Color(0, 0, 0, 0.55)
+	perde.color = Color("071d29aa")
 	perde.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	katman.add_child(perde)
 	var orta := CenterContainer.new()
 	orta.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	perde.add_child(orta)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", stil(KREM, Color(0.72, 0.42, 0.10), 6, 18))
+	panel.add_theme_stylebox_override("panel", Cini.pano(false, 32, 26))
 	panel.custom_minimum_size = Vector2(560, 0)
 	var kutu := VBoxContainer.new()
 	kutu.add_theme_constant_override("separation", 12)

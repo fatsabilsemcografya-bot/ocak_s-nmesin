@@ -6,7 +6,7 @@
 extends Node3D
 
 const KARAKTER_SAHNESI := preload("res://sahneler/karakter.tscn")
-const CIMEN := preload("res://dokular/leafy_grass.jpg")
+const UFUK := preload("res://gorseller/anadolu/ufuk.webp")
 const ARNAVUT := preload("res://dokular/cobblestone_floor_01.jpg")
 const CERCEVE_SHADER := preload("res://veri/cerceve_ui.gdshader")
 
@@ -16,9 +16,9 @@ const LOKANTA_ONU := Vector3(1.6, 0, 16)
 const BATI_ALAN_ONU := Vector3(-20, 0, 0)
 const DOGU_ALAN_ONU := Vector3(20, 0, 0)
 
-const RENK_KULTUREL := Color(0.60, 0.15, 0.30)
-const RENK_DOGAL := Color(0.15, 0.50, 0.25)
-const RENK_LOKANTA := Color(0.80, 0.20, 0.10)
+const RENK_KULTUREL := Color("88344c")
+const RENK_DOGAL := Color("216443")
+const RENK_LOKANTA := Cini.ATES
 
 var il: Dictionary
 var profil: Dictionary
@@ -39,6 +39,7 @@ var portreler: Dictionary = {}
 var tezgah_urunleri: Dictionary = {}
 var galeri_materyali: ShaderMaterial
 var lokanta_cerceve_stili: StyleBoxFlat
+var tepsi: Tepsi
 var konusma_tween: Tween = null
 
 @onready var kamera: Camera3D = %Kamera
@@ -61,13 +62,22 @@ func _ready() -> void:
 	tabelalari_kur()
 	tarlalari_ve_agaclari_kur()
 	portreleri_kur()
+	%UstCubuk.add_theme_stylebox_override("panel", Cini.pano(true, 17, 7, false))
+	$Arayuz/AltCubuk.add_theme_stylebox_override("panel", Cini.pano(true, 16, 9, false))
+	%SagPanel.add_theme_stylebox_override("panel", Cini.pano(false, 21, 15))
+	%PanelBaslik.add_theme_font_override("font", Cini.BASLIK)
+	%DevamDugmesi.add_theme_font_size_override("font_size", 18)
+	%DevamDugmesi.custom_minimum_size.y = 44
+	%DevamDugmesi.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	%ResimAltyazi.add_theme_font_size_override("font_size", 12)
+	%RehberYazi.add_theme_font_size_override("font_size", 15)
+	Cini.dugme(%DevamDugmesi, Cini.DENIZ)
 
 	karakter = KARAKTER_SAHNESI.instantiate()
 	add_child(karakter)
 	karakter.hiz = 8.5   # v0.8: daha hızlı yürüyüş, daha az bekleme
 	var o_renk: Color = Oyun.OYUNCU_RENKLERI[Oyun.sira % 4]
 	karakter.renk_ver(o_renk)
-	oyuncu_yelegi_giydir(karakter, o_renk)
 	karakter.isinla(GIRIS + Vector3(0, 0, 5))
 	karakter.yuru(GIRIS - Vector3(0, 0, 3))
 	kamera.global_position = GIRIS + Vector3(-2, 4.5, 14)
@@ -81,6 +91,7 @@ func _ready() -> void:
 	galeri_materyali = ShaderMaterial.new()
 	galeri_materyali.shader = CERCEVE_SHADER
 	lokanta_cerceve_stili = (%Galeri.get_theme_stylebox("panel") as StyleBoxFlat).duplicate()
+	tepsi = Tepsi.ekle(%Resim)
 	%Resim.resized.connect(func():
 		if %Resim.material == galeri_materyali:
 			galeri_materyali.set_shader_parameter("kutu_oran", %Resim.size.x / maxf(%Resim.size.y, 1.0))
@@ -105,20 +116,6 @@ func _ready() -> void:
 	ust_bilgiyi_yaz()
 
 
-# Oyuncunun kendi rengi karakterin gövdesinde de belirgin görünsün
-func oyuncu_yelegi_giydir(k: Node3D, renk: Color) -> void:
-	var yelek := MeshInstance3D.new()
-	var kutu := BoxMesh.new()
-	kutu.size = Vector3(0.43, 0.30, 0.35)
-	yelek.mesh = kutu
-	yelek.position = Vector3(0, 0.62, 0)
-	var mt := StandardMaterial3D.new()
-	mt.albedo_color = renk
-	mt.roughness = 0.45
-	yelek.material_override = mt
-	k.add_child(yelek)
-
-
 func _on_balon_tiklandi(olay: InputEvent) -> void:
 	if olay is InputEventMouseButton and olay.pressed:
 		if konusma_tween and konusma_tween.is_running():
@@ -131,13 +128,7 @@ func tur_rengi(alan: Dictionary) -> Color:
 
 
 func dugme_rengi(d: Button, renk: Color) -> void:
-	for durum in ["normal", "hover", "pressed", "disabled"]:
-		var s: StyleBoxFlat = d.get_theme_stylebox(durum).duplicate()
-		s.bg_color = renk.lightened(0.15) if durum == "hover" else (renk.darkened(0.2) if durum == "pressed" else renk)
-		if durum == "disabled":
-			s.bg_color = renk.lerp(Color(0.5, 0.5, 0.5), 0.65)
-		s.border_color = renk.darkened(0.45)
-		d.add_theme_stylebox_override(durum, s)
+	Cini.dugme(d, renk)
 
 
 # ---------------------------------------------------------------------
@@ -149,10 +140,16 @@ func profilde(sutun: String, deger: String) -> bool:
 
 func havayi_kur() -> void:
 	var h: Array = Doga.hava(profil["hava"])
-	var gok: ProceduralSkyMaterial = %Ortam.environment.sky.sky_material
-	gok.sky_top_color = h[0]
-	gok.sky_horizon_color = h[1]
-	gok.ground_horizon_color = h[1]
+	var gok := PanoramaSkyMaterial.new()
+	gok.panorama = UFUK
+	gok.energy_multiplier = 0.84 if profil["hava"] in ["nemli", "soguk"] else 1.0
+	%Ortam.environment.sky.sky_material = gok
+	%Ortam.environment.sky_rotation.y = deg_to_rad(28.0 * (Oyun.hedef % 9))
+	%Ortam.environment.fog_sky_affect = 0.18
+	%Ortam.environment.adjustment_saturation = 1.04
+	%Ortam.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	%Ortam.environment.ambient_light_color = Color("fff1dc")
+	%Ortam.environment.ambient_light_energy = 0.42
 	%Ortam.environment.fog_light_color = h[1]
 	%Ortam.environment.fog_density = h[3]
 	%Gunes.light_energy = h[2]
@@ -169,11 +166,14 @@ func zemini_kur() -> void:
 	z.mesh = m
 	var mt := StandardMaterial3D.new()
 	if profil["zemin"] == "kar":
-		mt.albedo_color = Color(0.95, 0.97, 1.0)
+		mt.albedo_texture = Atolye.doku(Atolye.SIVA)
+		mt.uv1_scale = Vector3(60, 60, 1)
+		mt.albedo_color = Color(0.82, 0.95, 1.22)
 		mt.roughness = 0.6
 	else:
-		mt.albedo_texture = CIMEN
-		mt.albedo_color = Doga.zemin_rengi(profil["zemin"])
+		var kurak: bool = profil["zemin"] in ["bozkir", "kurak"]
+		mt.albedo_texture = Atolye.doku(Atolye.TOPRAK if kurak else Atolye.CAYIR)
+		mt.albedo_color = Doga.zemin_rengi(profil["zemin"]).lightened(0.48)
 		mt.uv1_scale = Vector3(80, 80, 1)
 		mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	z.material_override = mt
@@ -271,7 +271,7 @@ func yollari_kur() -> void:
 
 func yol_malzemesi(renk: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = ARNAVUT
+	m.albedo_texture = ARNAVUT if profil["ev"] in ["bazalt", "dogu_tas"] else Atolye.doku(Atolye.SOKAK)
 	m.albedo_color = renk
 	m.uv1_triplanar = true
 	m.uv1_scale = Vector3.ONE * 0.35
@@ -328,7 +328,12 @@ func lokantayi_kur() -> void:
 	tabela.rotation_degrees.y = -90
 	tabela.scale = Vector3.ONE * 0.95
 	dunya.add_child(tabela)
-	dunya.add_child(Mekan.kutu(Vector3(1.0, 0.9, 4.2), Color(0.55, 0.32, 0.15), Vector3(4.2, 0, 16)))
+	var tezgah := Mekan.kutu(Vector3(1.0, 0.9, 4.2), Color.WHITE, Vector3(4.2, 0, 16))
+	tezgah.material_override = Atolye.yuzey(Atolye.AHSAP, Color("dbb192"), 0.62)
+	dunya.add_child(tezgah)
+	var bordur := Mekan.kutu(Vector3(0.04, 0.22, 4.18), Color.WHITE, Vector3(3.68, 0.08, 16))
+	bordur.material_override = Atolye.yuzey(Atolye.CINI, Color.WHITE, 2.2)
+	dunya.add_child(bordur)
 	dunya.add_child(Mekan.kutu(Vector3(1.1, 0.06, 4.3), Color(0.95, 0.92, 0.85), Vector3(4.2, 0.9, 16)))
 	var malzemeler: Array = il["malzemeler"]
 	for i in malzemeler.size():
@@ -342,11 +347,9 @@ func lokantayi_kur() -> void:
 		ad.position = Vector3(3.62, 0.62, 14.5 + i * 1.0)
 		ad.rotation_degrees.y = -90
 		dunya.add_child(ad)
-	var asci := KARAKTER_SAHNESI.instantiate()
+	var asci := Atolye.maket(Atolye.USTALAR, 0, 2, 1, 1.95)
+	asci.position += Vector3(4.6, 0, 13.0)
 	dunya.add_child(asci)
-	asci.kiyafet("asci")
-	asci.isinla(Vector3(4.4, 0, 13.0))
-	asci.rotation_degrees.y = -100
 	duraklar["lokanta"] = {"yer": LOKANTA_ONU, "alan": {}, "sira": -1}
 	tezgahi_guncelle()
 
@@ -380,15 +383,13 @@ func alanlari_kur() -> void:
 		for dosya in Veri.galeri(Oyun.hedef, i):
 			resimler.append(Veri.gorsel_yukle(dosya))
 		var pano := Tabela.galeri_panosu(resimler, alan["alan"], tur_rengi(alan))
-		pano.position = onu + Vector3(yon * 3.8, 0, 3.4)
+		pano.position = onu + Vector3(yon * 4.7, 0, 5.2)
 		pano.rotation_degrees.y = -50 * yon
-		pano.scale = Vector3.ONE * 0.85
+		pano.scale = Vector3.ONE * 0.73
 		dunya.add_child(pano)
-		var rehber := KARAKTER_SAHNESI.instantiate()
+		var rehber := Atolye.maket(Atolye.USTALAR, 1, 2, 1, 2.0)
+		rehber.position += onu + Vector3(yon * 3.0, 0, 2.45)
 		dunya.add_child(rehber)
-		rehber.kiyafet("rehber")
-		rehber.isinla(onu + Vector3(yon * 0.6, 0, 3.0))
-		rehber.rotation_degrees.y = -35 * yon
 		var sehpa_yeri := onu + Vector3(yon * 1.2, 0, -3.0)
 		dunya.add_child(Mekan.silindir(0.5, 0.8, Color(0.55, 0.32, 0.15), sehpa_yeri))
 		var urunler: Array = Veri.alanin_urunleri(Oyun.hedef, i)
@@ -441,35 +442,14 @@ func tarlalari_ve_agaclari_kur() -> void:
 		dunya.add_child(Doga.tarla(tarla_turleri[i % tarla_turleri.size()], tarla_yerleri[i][0], tarla_yerleri[i][1], rng))
 
 
-# Rehber ve aşçının dengeli ışıklandırılmış ve şapkası kesilmeyen 3B portresi
+# Yakın planda rehberler, sahnede hareketli 3B karakterler.
 func portreleri_kur() -> void:
-	for tur in ["rehber", "asci"]:
-		var vp := SubViewport.new()
-		vp.size = Vector2i(256, 256)
-		vp.own_world_3d = true
-		vp.transparent_bg = true
-		vp.msaa_3d = Viewport.MSAA_4X
-		add_child(vp)
-		var k := KARAKTER_SAHNESI.instantiate()
-		vp.add_child(k)
-		k.kiyafet(tur)
-		var kam := Camera3D.new()
-		kam.position = Vector3(0.18, 1.12, 1.62)
-		kam.fov = 36
-		vp.add_child(kam)
-		kam.look_at(Vector3(0, 0.98, 0))
-		var isik := DirectionalLight3D.new()
-		isik.rotation = Vector3(-0.55, 0.45, 0)
-		isik.light_energy = 0.62
-		isik.light_color = Color(1.0, 0.96, 0.90)
-		vp.add_child(isik)
-		var ortam := WorldEnvironment.new()
-		ortam.environment = Environment.new()
-		ortam.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		ortam.environment.ambient_light_color = Color(0.94, 0.95, 1.0)
-		ortam.environment.ambient_light_energy = 0.42
-		vp.add_child(ortam)
-		portreler[tur] = vp.get_texture()
+	portreler["asci"] = Atolye.hucre(Atolye.PORTRE, 0, 2, 1)
+	portreler["rehber"] = Atolye.hucre(Atolye.PORTRE, 1, 2, 1)
+	var maske := ShaderMaterial.new()
+	maske.shader = preload("res://veri/portre.gdshader")
+	%Portre.material = maske
+	%Portre.stretch_mode = TextureRect.STRETCH_SCALE
 
 
 # ---------------------------------------------------------------------
@@ -563,7 +543,7 @@ func _process(delta: float) -> void:
 	for tus in [[KEY_A, Vector3.LEFT], [KEY_D, Vector3.RIGHT], [KEY_W, Vector3.FORWARD], [KEY_S, Vector3.BACK]]:
 		if Input.is_physical_key_pressed(tus[0]):
 			yon += tus[1]
-	if yon.length() > 0.1 or (not karakter.yuruyor and karakter.animasyon.current_animation == "walk"):
+	if yon.length() > 0.1 or (not karakter.yuruyor and karakter.elle_yuruyor):
 		karakter.elle_yuru(yon, delta)
 	var kamera_yeri := karakter.position + Vector3(0, 5.5, 9.0)
 	var bakis := karakter.position + Vector3(0, 1.2, -2.0)
@@ -571,10 +551,10 @@ func _process(delta: float) -> void:
 		kamera_yeri = karakter.position + Vector3(-1.0, 3.8, 10.0)
 		bakis = karakter.position + Vector3(0.5, 2.2, -4.0)
 	if bulundugu_durak == "bati":
-		kamera_yeri = BATI_ALAN_ONU + Vector3(5.0, 4.2, 10.0)
+		kamera_yeri = BATI_ALAN_ONU + Vector3(5.0, 4.7, 10.0)
 		bakis = BATI_ALAN_ONU + Vector3(-6.0, 3.0, -2.5)
 	elif bulundugu_durak == "dogu":
-		kamera_yeri = DOGU_ALAN_ONU + Vector3(-5.0, 4.2, 10.0)
+		kamera_yeri = DOGU_ALAN_ONU + Vector3(-5.0, 4.7, 10.0)
 		bakis = DOGU_ALAN_ONU + Vector3(6.0, 3.0, -2.5)
 	elif bulundugu_durak == "lokanta":
 		kamera_yeri = LOKANTA_ONU + Vector3(-5.0, 3.4, 4.5)
@@ -628,9 +608,6 @@ func rozet(metin: String, renk: Color, simge_dosya: String = "") -> void:
 	var s: StyleBoxFlat = %Rozet.get_theme_stylebox("normal").duplicate()
 	s.bg_color = renk
 	%Rozet.add_theme_stylebox_override("normal", s)
-	var p: StyleBoxFlat = %SagPanel.get_theme_stylebox("panel").duplicate()
-	p.border_color = renk
-	%SagPanel.add_theme_stylebox_override("panel", p)
 	%PanelBaslik.add_theme_color_override("font_color", renk.darkened(0.28))
 
 	var simge := Veri.gorsel_yukle(simge_dosya)
@@ -644,11 +621,13 @@ func konusan(tur: String, ad: String, metin: String, renk: Color) -> void:
 	%RehberAdi.text = ad
 	%RehberAdi.add_theme_color_override("font_color", renk)
 	var b: StyleBoxFlat = %Balon.get_theme_stylebox("panel").duplicate()
-	b.border_color = renk
+	b.border_color = renk.lightened(0.55)
+	b.set_border_width_all(1)
+	b.bg_color = Color("fffaf0")
 	%Balon.add_theme_stylebox_override("panel", b)
 	var c: StyleBoxFlat = %PortreCerceve.get_theme_stylebox("panel").duplicate()
-	c.border_color = renk
-	c.bg_color = Color(0.32, 0.16, 0.16) if tur == "asci" else Color(0.16, 0.28, 0.36)
+	c.border_color = Cini.BAKIR
+	c.bg_color = Cini.ALTIN
 	%PortreCerceve.add_theme_stylebox_override("panel", c)
 	%RehberYazi.text = metin
 	if konusma_tween and konusma_tween.is_running():
@@ -664,16 +643,17 @@ func galeri_ac(dosyalar: Array, buyuk: bool, seffaf_yemek_modu: bool = false) ->
 	galeri_no = 0
 	galeri_sayaci = 0.0
 	%Galeri.visible = not dosyalar.is_empty()
+	tepsi.visible = seffaf_yemek_modu
 	if seffaf_yemek_modu:
 		%Galeri.add_theme_stylebox_override("panel", lokanta_cerceve_stili)
 		%Resim.material = null
 		%Resim.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		%Resim.custom_minimum_size.y = 182 if buyuk else 110
+		%Resim.custom_minimum_size.y = 158 if buyuk else 110
 	else:
 		%Galeri.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		%Resim.material = galeri_materyali
 		%Resim.stretch_mode = TextureRect.STRETCH_SCALE
-		%Resim.custom_minimum_size.y = 182 if buyuk else 108
+		%Resim.custom_minimum_size.y = 204 if buyuk else 108
 	galeri_goster()
 
 
@@ -742,7 +722,7 @@ func lokanta_goster() -> void:
 	%PanelBaslik.text = il["yemek"]
 	galeri_ac([il["gorsel"]] if Veri.gorsel_yukle(il["gorsel"]) else [], true, true)
 	%RehberSatiri.visible = true
-	konusan("asci", "Aşçı", il.get("bilgi", "") + " Bu 4 ürünü bulmak için miras alanlarındaki rehberleri ziyaret edin: her doğru cevaba yöre pazarından bir ürün hediye ederler.", RENK_LOKANTA)
+	konusan("asci", "Aşçı", il.get("bilgi", "") + " İki miras alanını gez. Her doğru cevap sana bir ürün kazandırır.", RENK_LOKANTA)
 	urun_cipleri(-1)
 	%SoruMetni.visible = false
 	%SoruSonuc.visible = false
@@ -762,6 +742,7 @@ func alana_vardi(durak: Dictionary) -> void:
 	var simge_adi := "ui_ikon_kulturel.png" if secilen_alan.get("tur", "").begins_with("Kültürel") else "ui_ikon_dogal.png"
 	rozet(secilen_alan["tur"], tur_rengi(secilen_alan), simge_adi)
 	%PanelBaslik.text = secilen_alan["alan"]
+	%Mesaj.text = "%s   ·   %s     |     Rehberi dinle, soruları cevapla ve pasaportuna damga kazan." % [il["il"], secilen_alan["alan"]]
 	%SagPanel.visible = true
 	if not Oyun.lokanta_goruldu:
 		panel_modu = "kilitli"
@@ -816,8 +797,8 @@ func _on_devam() -> void:
 #   - 4 cevap: renkli ve ŞEKİLLİ büyük düğmeler (▲ ◆ ● ■), klavyeden 1-2-3-4
 #   - Doğru cevapta kartpostala pasaport DAMGASI basılır
 # ---------------------------------------------------------------------
-const SECENEK_RENKLERI := [Color(0.88, 0.24, 0.25), Color(0.16, 0.45, 0.86), Color(0.92, 0.62, 0.06), Color(0.18, 0.62, 0.32)]
-const SECENEK_SEKILLERI := ["▲", "◆", "●", "■"]
+const SECENEK_RENKLERI := [Color("973941"), Color("275685"), Color("995116"), Color("136451")]
+const SECENEK_SEKILLERI := ["①", "②", "③", "④"]
 
 var soru_katmani: Control = null
 var sk_kart: PanelContainer
@@ -858,7 +839,7 @@ func soru_katmanini_kur() -> void:
 	soru_katmani.mouse_filter = Control.MOUSE_FILTER_STOP
 	%Arayuz.add_child(soru_katmani)
 	var karartma := ColorRect.new()
-	karartma.color = Color(0.05, 0.04, 0.06, 0.62)
+	karartma.color = Color("051c28c4")
 	karartma.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	soru_katmani.add_child(karartma)
 	var orta := CenterContainer.new()
@@ -878,9 +859,9 @@ func soru_katmanini_kur() -> void:
 	sol.add_theme_constant_override("separation", 8)
 	satir.add_child(sol)
 	sk_kartpostal = PanelContainer.new()
-	sk_kartpostal.add_theme_stylebox_override("panel", dolu_stil(Color.WHITE, 6, Color.WHITE, 10))
-	sk_kartpostal.custom_minimum_size = Vector2(390, 300)
-	sk_kartpostal.rotation_degrees = -2.5
+	sk_kartpostal.add_theme_stylebox_override("panel", Cini.pano(false, 11, 11, false))
+	sk_kartpostal.custom_minimum_size = Vector2(390, 282)
+	sk_kartpostal.rotation_degrees = -1.2
 	sol.add_child(sk_kartpostal)
 	sk_foto = TextureRect.new()
 	sk_foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -935,9 +916,10 @@ func soru_katmanini_kur() -> void:
 	ust.add_child(bosluk)
 	sk_hak = Afis.cip("", 19, Color(1.0, 0.86, 0.45))
 	ust.add_child(sk_hak)
-	sk_soru = Afis.etiket("", 30, Color.WHITE)
+	sk_soru = Afis.etiket("", 26, Cini.KAGIT)
+	sk_soru.add_theme_font_override("font", Cini.BASLIK)
 	sk_soru.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sk_soru.custom_minimum_size = Vector2(0, 118)
+	sk_soru.custom_minimum_size = Vector2(0, 105)
 	sk_soru.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	sag.add_child(sk_soru)
 	var izgara := GridContainer.new()
@@ -948,28 +930,28 @@ func soru_katmanini_kur() -> void:
 	sk_dugmeler.clear()
 	for i in 4:
 		var d := Button.new()
-		d.custom_minimum_size = Vector2(350, 100)
+		d.custom_minimum_size = Vector2(335, 85)
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		d.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		d.add_theme_font_size_override("font_size", 22)
-		for durum in ["normal", "hover", "pressed", "disabled", "focus"]:
+		for durum in ["normal", "hover", "pressed", "disabled"]:
 			var renk: Color = SECENEK_RENKLERI[i]
 			if durum == "hover":
 				renk = renk.lightened(0.12)
 			elif durum == "pressed":
 				renk = renk.darkened(0.15)
-			d.add_theme_stylebox_override(durum, dolu_stil(renk, 18))
+			d.add_theme_stylebox_override(durum, dolu_stil(renk, 13, renk.lightened(0.4), 2))
 		for r in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
 			d.add_theme_color_override(r, Color.WHITE)
 		d.pressed.connect(_on_secenek.bind(i))
 		izgara.add_child(d)
 		sk_dugmeler.append(d)
-	sk_sonuc = Afis.etiket("", 22, Color.WHITE)
+	sk_sonuc = Afis.etiket("", 19, Color.WHITE)
 	sk_sonuc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sag.add_child(sk_sonuc)
 	sk_devam = Button.new()
-	sk_devam.custom_minimum_size = Vector2(0, 62)
+	sk_devam.custom_minimum_size = Vector2(0, 52)
 	sk_devam.add_theme_font_size_override("font_size", 22)
 	sk_devam.pressed.connect(_on_soru_devam)
 	sag.add_child(sk_devam)
@@ -999,7 +981,7 @@ func soru_sor() -> void:
 		soru_katmanini_kur()
 	panel_modu = "soru"
 	var renk := tur_rengi(secilen_alan)
-	sk_kart.add_theme_stylebox_override("panel", dolu_stil(renk.darkened(0.55), 30, renk.lightened(0.25), 6))
+	sk_kart.add_theme_stylebox_override("panel", Cini.pano(true, 28, 24))
 	sk_rozet.text = "  %s · %s  " % [secilen_alan.get("tur", ""), secilen_alan["alan"]]
 	sk_rozet.add_theme_stylebox_override("normal", dolu_stil(renk, 14, Color(1, 1, 1, 0.7), 2))
 	sk_hak.text = "❓ Soru hakkı: %d" % Oyun.kalan_soru(secilen_alan["alan"])
@@ -1025,7 +1007,7 @@ func soru_sor() -> void:
 		d.text = "%s   %s" % [SECENEK_SEKILLERI[i], soru["secenekler"][i]]
 		d.disabled = false
 		d.modulate = Color.WHITE
-		d.add_theme_stylebox_override("disabled", dolu_stil(SECENEK_RENKLERI[i], 18))
+		d.add_theme_stylebox_override("disabled", dolu_stil(SECENEK_RENKLERI[i], 13, SECENEK_RENKLERI[i].lightened(0.4), 2))
 	sk_sonuc.visible = false
 	sk_devam.visible = false
 	soru_katmanini_ac(true)
@@ -1046,23 +1028,23 @@ func _on_secenek(i: int) -> void:
 		d.disabled = true
 		if k == soru["dogru"]:
 			d.text = "✔  " + soru["secenekler"][k]
-			d.add_theme_stylebox_override("disabled", dolu_stil(Color(0.16, 0.64, 0.30), 18, Color(1.0, 0.88, 0.35), 7))
+			d.add_theme_stylebox_override("disabled", dolu_stil(Color("147044"), 18, Color(1.0, 0.88, 0.35), 7))
 		elif k == i:
 			d.text = "✘  " + soru["secenekler"][k]
 			d.modulate = Color(1, 1, 1, 0.75)
 		else:
-			d.modulate = Color(1, 1, 1, 0.28)
+			d.modulate = Color(1, 1, 1, 0.53)
 	var sonuc: Dictionary = Oyun.cevap_ver(dogru, secilen_alan["alan"], secilen_sira, soru["metin"])
 	var urun: String = sonuc["urun"]
 	if dogru:
 		sk_sonuc.text = ("✔ Doğru! Rehberin hediyesi: %s" % urun) if urun != "" else "✔ Doğru!"
 		if sonuc["seri"] >= 3:
 			sk_sonuc.text += "   🔥 %d'li seri!" % sonuc["seri"]
-		sk_sonuc.add_theme_stylebox_override("normal", dolu_stil(Color(0.16, 0.58, 0.26), 16, Color(1, 1, 1, 0.6), 2))
+		sk_sonuc.add_theme_stylebox_override("normal", dolu_stil(Color("146f52"), 16, Color(1, 1, 1, 0.6), 2))
 		Ses.cal("seri" if sonuc["seri"] >= 3 else "dogru")
 		if urun != "":
 			Ses.cal("urun")
-			Afis.ucan_yazi(%Arayuz, "🧺 +" + urun, sk_urunler.global_position + Vector2(60, -20), Color(0.55, 1.0, 0.55))
+			Afis.ucan_yazi(%Arayuz, "🧺 +" + urun, sk_foto.global_position + Vector2(65, 130), Color(0.55, 1.0, 0.55))
 		if sonuc["bonus"] > 0:
 			Afis.ucan_yazi(%Arayuz, "+%d puan" % sonuc["bonus"], sk_sonuc.global_position + Vector2(sk_sonuc.size.x - 160, -10), Color(1, 0.85, 0.3))
 		if sonuc["damga"]:
@@ -1184,8 +1166,9 @@ func ust_bilgiyi_yaz() -> void:
 		parcalar.append(("[color=#7CFC8A]✔ %s[/color]" if urun in toplanan else "[color=#FFD27A]▢ %s[/color]") % urun)
 	var haklar: Array = []
 	for a in alanlar:
-		haklar.append("%s: %d" % [a["alan"], Oyun.kalan_soru(a["alan"])])
-	%BilgiEtiketi.text = "[color=#%s][b]● Oyuncu %d[/b][/color]  |  [b]%s[/b]  |  Ürünler: %s  |  Soru hakkı → %s" % [
+		haklar.append("%d. durak • %d" % [haklar.size() + 2, Oyun.kalan_soru(a["alan"])])
+	%BilgiEtiketi.add_theme_font_size_override("normal_font_size", 16)
+	%BilgiEtiketi.text = "[color=#%s][b]● Oyuncu %d[/b][/color]  |  [b]%s[/b]  |  %s  |  Soru hakkı   %s" % [
 		o_hex, oyuncu["no"], il["il"], "  ".join(parcalar), ", ".join(haklar)]
 	%BilgiEtiketi.text += "  |  ⭐ %d puan" % Oyun.puan(oyuncu)
 	if Oyun.olay_mu("bereket") or Oyun.festival_ili_mi(Oyun.hedef):

@@ -1,11 +1,10 @@
 # =====================================================================
-# harita.gd  -  81 İLLİ DÜZ TÜRKİYE HARİTASI (v0.9 "Lezzet Haritası")
+# harita.gd  -  81 İLLİ KABARTMA TÜRKİYE HARİTASI (v0.9 "Lezzet Haritası")
 # Yazan: Öğrenci __
 # YZ beyanı: Bu dosyanın ilk iskeleti yapay zekâ desteğiyle hazırlandı.
 #
-# v0.9'da harita sadeleşti (araştırma: harita tek bakışta okunmalı):
-#   - İller krem rengi, sınırlar ince koyu çizgi, deniz açık turkuaz.
-#     Kabartma dokusu ve ahşap çerçeve kaldırıldı.
+# Lezzet haritası:
+#   - İllerin kabartma dokusu il sınırlarıyla aynı koordinat sisteminde.
 #   - KIRMIZI IŞIK ANİMASYONU korundu: seçilen il kırmızı yanıp yükselir.
 #   - Fare üstüne gelen il parlak maviye döner (tıklamadan önce gör).
 #   - Bölge renkleri bir ödüldür: yemeği pişirilen il bölge rengine boyanır
@@ -36,15 +35,15 @@ const BOLGE_RENKLERI := {
 	"Güneydoğu Anadolu": Color(0.56, 0.22, 0.62),
 }
 
-# İllerin yükseklikleri: düz harita, yalnızca seçilen il yükselir
-const YUKSEKLIK_NORMAL := 0.02
+# İllerin yükseklikleri: vurgulanan iller kabartmanın üstüne yükselir
+const YUKSEKLIK_NORMAL := 0.04
 const YUKSEKLIK_UZERINDE := 0.05
 const YUKSEKLIK_KOMSU := 0.06
 const YUKSEKLIK_SARI := 0.10
 const YUKSEKLIK_HEDEF := 0.20
 const YUKSEKLIK_KIRMIZI := 0.34
 
-# İllerin renkleri (düz, gölgesiz boya)
+# İllerin renkleri
 const RENK_NORMAL := Color(0.985, 0.972, 0.94)
 const RENK_UZERINDE := Color(0.42, 0.82, 0.98)
 const RENK_KOMSU := Color(0.66, 0.92, 0.70)
@@ -52,7 +51,7 @@ const RENK_IZ := Color(1.0, 0.90, 0.62)
 const RENK_SARI := Color(1.0, 0.84, 0.40)
 const RENK_HEDEF := Color(0.98, 0.52, 0.30)
 const RENK_KIRMIZI := Color(0.93, 0.16, 0.14)
-const RENK_DENIZ := Color(0.80, 0.93, 0.92)
+const KABARTMA := preload("res://gorseller/harita_zemini.jpg")
 
 # Aynı ilde duran 4 piyonun birbirine girmemesi için 4 köşe yuvası
 const PIYON_YUVALARI := [
@@ -139,6 +138,7 @@ func il_sekli_yap(poligonlar: Array) -> ArrayMesh:
 	for poligon in poligonlar:
 		for sira in Geometry2D.triangulate_polygon(poligon):
 			var nokta: Vector2 = poligon[sira]
+			ust.set_uv((nokta - ZEMIN_YERI) / ZEMIN_BOYU)
 			ust.set_normal(Vector3.UP)
 			ust.add_vertex(yere_cevir(nokta, 1.0))
 		for i in poligon.size():
@@ -156,11 +156,10 @@ func il_sekli_yap(poligonlar: Array) -> ArrayMesh:
 	return sekil
 
 
-func ust_malzemesi() -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED   # düz boya: ışık/gölge yok
-	m.albedo_color = RENK_NORMAL
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+func ust_malzemesi() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://veri/atlas.gdshader")
+	m.set_shader_parameter("kabartma", KABARTMA)
 	return m
 
 
@@ -178,9 +177,8 @@ func zemini_kur() -> void:
 	duzlem.size = ZEMIN_BOYU * OLCEK * 2.2
 	zemin.mesh = duzlem
 	zemin.position = yere_cevir(ZEMIN_YERI + ZEMIN_BOYU / 2, -0.01)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = RENK_DENIZ
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://veri/deniz.gdshader")
 	zemin.material_override = m
 	add_child(zemin)
 
@@ -453,7 +451,9 @@ func yenile() -> void:
 	for plaka in il_parcalari:
 		var r := il_rengi(plaka, komsular)
 		hedef_yukseklik[plaka] = r[1]
-		il_parcalari[plaka].get_surface_override_material(0).albedo_color = r[0]
+		var m: ShaderMaterial = il_parcalari[plaka].get_surface_override_material(0)
+		m.set_shader_parameter("boya", r[0])
+		m.set_shader_parameter("secili", r[0] != RENK_NORMAL)
 
 	for plaka in durak_pullari:
 		var pul: Node3D = durak_pullari[plaka]

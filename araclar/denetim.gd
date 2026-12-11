@@ -8,7 +8,7 @@
 #   1. Her ilde 4 ürün, en az 2 miras alanı, her alanda en az 3 soru, görseller
 #   2. Soru şıkları: aynı şık iki kez yazılmış mı? Doğru şık hep en uzun mu?
 #   3. Bütün bir oyunu otomatik oynar (sipariş, ili bul, kapma, rota, soru, pişirme, kayıt)
-#   4. 21 şehir sahnesini ve 5 yol sınavı türünü açar
+#   4. 21 şehir sahnesinde lokanta ve miras panolarını, 5 yol sınavı türünü açar
 # "SORUN" yazan satır yoksa her şey yolunda demektir.
 # =====================================================================
 extends SceneTree
@@ -168,10 +168,26 @@ func _initialize() -> void:
 		O.ilerle(p)
 		var s = sehir_sahne.instantiate()
 		root.add_child(s)
-		await process_frame
+		s.set_process(false)
+		s.karakter.set_process(false)
+		for durak in ["lokanta", "bati", "dogu"]:
+			s.bulundugu_durak = durak
+			if durak == "lokanta":
+				s.lokanta_goster()
+			else:
+				s.alana_vardi(s.duraklar[durak])
+			# İç içe kapların minimum boyutlarının yerleşmesini bekle.
+			for kare in 5:
+				await process_frame
+			var pano: Rect2 = s.get_node("%SagPanel").get_global_rect()
+			for cubuk in ["UstCubuk", "AltCubuk"]:
+				if pano.intersects(s.get_node("Arayuz/" + cubuk).get_global_rect()):
+					hata("%d / %s: pano %s ile çakışıyor" % [p, durak, cubuk])
+			if not root.get_visible_rect().encloses(pano):
+				hata("%d / %s: pano ekran dışına taşıyor" % [p, durak])
 		s.queue_free()
 		await process_frame
-	print("  21 şehir açıldı")
+	print("  21 şehir ve 63 bilgi panosu açıldı")
 	O.yeni_oyun(2)
 	O.hedef = 27
 	for tur in ["sirala", "rota", "eslestir", "ikili", "harita"]:

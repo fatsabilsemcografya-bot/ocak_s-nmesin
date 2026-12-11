@@ -14,6 +14,13 @@ func _ready() -> void:
 		mod = args[0]
 		args = args.slice(1)
 	await get_tree().process_frame
+	if mod in ["hepsi", "mutfak", "kapak"]:
+		var acilis := preload("res://sahneler/mutfak.tscn").instantiate()
+		add_child(acilis)
+		await bekle(1.0)
+		await cek("kapak")
+		acilis.queue_free()
+		await get_tree().process_frame
 	if mod == "hepsi":
 		await mutfak_cek()
 		await harita_tahta_cek()

@@ -428,7 +428,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(1, 0.88, 0.65, 1)
 
-[node name="AltDugmeler" type="VBoxContainer" parent="Arayuz"]
+[node name="AltDugmeler" type="GridContainer" parent="Arayuz"]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -437,21 +437,25 @@ offset_top = -124.0
 offset_right = 314.0
 offset_bottom = -12.0
 grow_vertical = 0
-theme_override_constants/separation = 5
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
 
 [node name="NasilDugmesi" type="Button" parent="Arayuz/AltDugmeler"]
+size_flags_horizontal = 3
 unique_name_in_owner = true
 layout_mode = 2
 text = "❓ Nasıl Oynanır?"
 theme_override_font_sizes/font_size = 16
 
 [node name="KaynaklarDugmesi" type="Button" parent="Arayuz/AltDugmeler"]
+size_flags_horizontal = 3
 unique_name_in_owner = true
 layout_mode = 2
 text = "📜 Görsel ve Model Kaynakları"
 theme_override_font_sizes/font_size = 15
 
 [node name="KayitDugmesi" type="Button" parent="Arayuz/AltDugmeler"]
+size_flags_horizontal = 3
 unique_name_in_owner = true
 layout_mode = 2
 text = "📂 Kayıt Klasörü (Öğretmen)"

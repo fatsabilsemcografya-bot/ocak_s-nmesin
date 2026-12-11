@@ -12,7 +12,7 @@
 # =====================================================================
 class_name Tabela
 
-const DIREK_RENGI := Color(0.6, 0.62, 0.65)
+const DIREK_RENGI := Color("383837")
 const YAZI_TIPI := preload("res://yazitipi/kalin.tres")
 const ALTIN := Color(0.85, 0.65, 0.2)
 
@@ -97,14 +97,43 @@ static func turistik(metin: String, alt_metin: String = "") -> Node3D:
 	return t
 
 
+# Ahşap kasanın ön yüzünde pirinç çıtalar ve dört köşede dövme rozetler.
+static func kakma(t: Node3D, merkez: Vector3, en: float, boy: float) -> void:
+	var pirinc := StandardMaterial3D.new()
+	pirinc.albedo_color = Color("ffd180")
+	pirinc.metallic = 0.34
+	pirinc.roughness = 0.38
+	for yon in [-1, 1]:
+		var yatay := levha(Vector3(en, 0.038, 0.042), ALTIN, merkez + Vector3(0, yon * boy / 2, 0))
+		var dikey := levha(Vector3(0.038, boy, 0.042), ALTIN, merkez + Vector3(yon * en / 2, 0, 0))
+		for parca in [yatay, dikey]:
+			parca.material_override = pirinc
+			t.add_child(parca)
+		for y in [-1, 1]:
+			var kosede := merkez + Vector3(yon * (en / 2 - 0.08), y * (boy / 2 - 0.08), 0.016)
+			var pul := levha(Vector3(0.15, 0.15, 0.04), ALTIN, kosede)
+			pul.rotation_degrees.z = 45
+			pul.material_override = pirinc
+			t.add_child(pul)
+			t.add_child(Mekan.parca(Doga.top(0.052), Cini.DENIZ, kosede + Vector3(0, 0, 0.025)))
+
+
+static func ahsap(boy: Vector3, yer: Vector3) -> MeshInstance3D:
+	var tahta := levha(boy, Color.WHITE, yer)
+	tahta.material_override = Atolye.yuzey(Atolye.AHSAP, Color("9e6f58"), 0.52)
+	return tahta
+
+
 # Lokanta tabelası: "KAYSERİ MANTISI" (coğrafi işaretli yemek)
 static func lokanta(yemek: String) -> Node3D:
 	var t := Node3D.new()
 	var genislik := maxf(4.0, yemek.length() * 0.28 + 1.0)
-	t.add_child(levha(Vector3(genislik + 0.2, 1.4, 0.1), Color(0.95, 0.75, 0.2), Vector3.ZERO))
-	t.add_child(levha(Vector3(genislik, 1.2, 0.12), Color(0.7, 0.12, 0.08), Vector3.ZERO))
+	t.add_child(ahsap(Vector3(genislik + 0.27, 1.47, 0.11), Vector3.ZERO))
+	kakma(t, Vector3(0, 0, 0.078), genislik + 0.04, 1.24)
+	t.add_child(levha(Vector3(genislik, 1.2, 0.12), Cini.LACIVERT, Vector3.ZERO))
 	var y := yazi(buyuk_harf(yemek), 0.45, Color(1, 0.95, 0.8))
-	y.position = Vector3(0, 0.15, 0.07)
+	y.font = Cini.BASLIK
+	y.position = Vector3(0, 0.15, 0.08)
 	t.add_child(y)
 	var ci := yazi("★ Coğrafi işaretli lezzet ★", 0.2, Color(1, 0.85, 0.4))
 	ci.position = Vector3(0, -0.35, 0.07)
@@ -117,7 +146,8 @@ static func pano(resim: Texture2D, baslik: String, kaynak: String) -> Node3D:
 	var t := Node3D.new()
 	t.add_child(direk(1.4, -1.0))
 	t.add_child(direk(1.4, 1.0))
-	t.add_child(levha(Vector3(2.7, 2.2, 0.08), Color(0.3, 0.18, 0.08), Vector3(0, 2.4, 0)))   # ahşap çerçeve
+	t.add_child(ahsap(Vector3(2.7, 2.2, 0.08), Vector3(0, 2.4, 0)))   # ahşap çerçeve
+	kakma(t, Vector3(0, 2.4, 0.05), 2.56, 2.08)
 	if resim:
 		var foto := MeshInstance3D.new()
 		foto.mesh = QuadMesh.new()
@@ -146,20 +176,27 @@ static func galeri_panosu(resimler: Array, baslik: String, renk: Color) -> Node3
 	var t := Node3D.new()
 	for x in [-2.2, 2.2]:
 		t.add_child(direk(1.6, x))
-	t.add_child(levha(Vector3(5.2, 3.0, 0.12), Color(0.32, 0.2, 0.1), Vector3(0, 2.9, 0)))     # ahşap pano
+	t.add_child(ahsap(Vector3(5.36, 3.8, 0.14), Vector3(0, 3.2, 0)))     # ahşap pano
 	t.add_child(levha(Vector3(5.2, 0.7, 0.16), renk, Vector3(0, 4.65, 0)))                     # başlık şeridi
-	var b := yazi(baslik, 0.42, Color.WHITE, renk.darkened(0.5))
+	kakma(t, Vector3(0, 3.2, 0.091), 5.17, 3.57)
+	var serit := levha(Vector3(4.88, 0.26, 0.03), Color.WHITE, Vector3(0, 1.77, 0.085))
+	serit.material_override = Atolye.yuzey(Atolye.CINI, Color.WHITE, 1.9)
+	t.add_child(serit)
+	var sacak := ahsap(Vector3(5.68, 0.18, 0.50), Vector3(0, 5.16, 0))
+	t.add_child(sacak)
+	var b := yazi(baslik, minf(0.40, 7.4 / maxf(1, baslik.length())), Cini.KAGIT, renk.darkened(0.5))
+	b.font = Cini.BASLIK
 	b.position = Vector3(0, 4.67, 0.1)
 	t.add_child(b)
 	var n := mini(resimler.size(), 3)
 	for i in n:
-		var x := 0.0 if n == 1 else (-1.65 + i * 1.65 if n == 3 else -0.85 + i * 1.7)
-		var en := 2.4 if n == 1 else 1.5
+		var x := 0.0 if n == 1 else (-1.65 + i * 1.65 if n == 3 else -1.1 + i * 2.2)
+		var en := 3.1 if n == 1 else (2.06 if n == 2 else 1.54)
 		var cerceve := Node3D.new()
-		cerceve.position = Vector3(x, 2.9, 0.08)
+		cerceve.position = Vector3(x, 3.12, 0.08)
 		t.add_child(cerceve)
 		var sekiller := [2, 1, 3] if n == 3 else [2, 0]
-		cerceve.add_child(foto_cerceve(resimler[i], en, en * 0.72, sekiller[i % sekiller.size()], [-0.05, 0.03, 0.06][i % 3]))
+		cerceve.add_child(foto_cerceve(resimler[i], en, minf(en * 0.96, 2.13), sekiller[i % sekiller.size()], [-0.05, 0.03, 0.06][i % 3]))
 	return t
 
 

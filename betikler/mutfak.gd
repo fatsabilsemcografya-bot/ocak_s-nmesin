@@ -34,6 +34,8 @@ var raflar: Dictionary = {}
 var aktif_raf_plaka: int = 0
 var ders_secili: bool = true
 var mod_dugmeleri: Array = []
+var kapak: TextureRect
+var oyun_adi: Label
 var devam_dugmesi: Button
 var pasaport_dugmesi: Button
 var pasaport_paneli: Control = null
@@ -42,6 +44,13 @@ var pasaport_paneli: Control = null
 func _ready() -> void:
 	get_viewport().physics_object_picking = true
 	Ses.ortam("ates")
+	$Oda/Fayans.material_override = Atolye.yuzey(Atolye.CINI, Color.WHITE, 1.35)
+	var pencere := StandardMaterial3D.new()
+	pencere.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pencere.albedo_texture = preload("res://gorseller/anadolu/ufuk.webp")
+	pencere.uv1_scale = Vector3(0.34, 0.47, 1.0)
+	pencere.uv1_offset = Vector3(0.10, 0.19, 0)
+	$Oda/Pencere.material_override = pencere
 
 	var logo := Veri.gorsel_yukle("ui_logo_ocak.png")
 	if logo:
@@ -98,12 +107,70 @@ func _ready() -> void:
 # Başlangıç kutusuna mod seçimi ve "Kaldığın yerden devam" düğmesi eklenir
 func baslangic_kutusunu_kur() -> void:
 	var kutu: VBoxContainer = %Sayilar.get_parent()
+	kapak = TextureRect.new()
+	kapak.texture = preload("res://gorseller/anadolu/sofra.webp")
+	kapak.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	kapak.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	kapak.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	$Arayuz.add_child(kapak)
+	$Arayuz.move_child(kapak, 0)
+	for p in [$Arayuz/SolPanel, $Arayuz/KameraPaneli, $Arayuz/MesajPaneli, %RafPaneli]:
+		p.add_theme_stylebox_override("panel", Cini.pano(true, 14, 10, false))
+	for p in [%NasilPaneli, %KaynakPaneli]:
+		p.add_theme_stylebox_override("panel", Cini.pano(false, 28, 20))
+	# Yardım metni kısa ekranlarda veya daha geniş sistem yazı tipleriyle de erişilebilir.
+	var metin := $Arayuz/NasilPaneli/Kutu/NasilMetin
+	var kaydir := ScrollContainer.new()
+	kaydir.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	kaydir.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	metin.get_parent().add_child(kaydir)
+	metin.get_parent().move_child(kaydir, metin.get_index())
+	metin.reparent(kaydir)
+	metin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var perde := ColorRect.new()
+	perde.color = Color("081d29b0")
+	perde.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	$Arayuz.add_child(perde)
+	$Arayuz.move_child(perde, %NasilPaneli.get_index())
+	for panel in [%NasilPaneli, %KaynakPaneli]:
+		panel.visibility_changed.connect(func(): perde.visible = %NasilPaneli.visible or %KaynakPaneli.visible)
+	perde.hide()
+	Cini.dugme(%YolaCikDugmesi, Cini.ATES)
+	Cini.dugme(%PisirDugmesi, Cini.ATES)
+	%KaynaklarDugmesi.text = "Kaynaklar ve lisanslar"
+	%KayitDugmesi.text = "Öğretmen kayıtları"
+	%NasilDugmesi.text = "Nasıl oynanır?"
+	for d in $Arayuz/AltDugmeler.get_children():
+		Cini.dugme(d, Cini.LACIVERT)
+	for d in %Kameralar.get_children():
+		d.toggle_mode = true
+		Cini.dugme(d, Color("23464a"), true)
+	%BaslangicKutusu.add_theme_stylebox_override("panel", Cini.pano(true, 36, 26))
+	kutu.add_theme_constant_override("separation", 10)
+	var ust := Afis.cip("✦    ANADOLU LEZZET YOLCULUĞU    ✦", 17, Cini.ALTIN)
+	kutu.add_child(ust)
+	kutu.move_child(ust, 0)
+	oyun_adi = Afis.cip("Ocak Sönmesin", 56, Cini.KAGIT)
+	oyun_adi.add_theme_font_override("font", Cini.BASLIK)
+	oyun_adi.add_theme_color_override("font_shadow_color", Color("091d21"))
+	oyun_adi.add_theme_constant_override("shadow_offset_y", 4)
+	kutu.add_child(oyun_adi)
+	kutu.move_child(oyun_adi, 1)
+	%Soru.add_theme_color_override("font_color", Cini.KAGIT)
+	%Soru.add_theme_font_size_override("font_size", 21)
+	%Aciklama.add_theme_color_override("font_color", Color("ffe1a2"))
+	%Aciklama.add_theme_font_size_override("font_size", 17)
+	for d in %Sayilar.get_children():
+		Cini.dugme(d, Cini.ATES)
+		d.add_theme_font_size_override("font_size", 20)
+	%Sayilar.custom_minimum_size.y = 54
 	var modlar := HBoxContainer.new()
 	modlar.add_theme_constant_override("separation", 10)
 	kutu.add_child(modlar)
-	kutu.move_child(modlar, %Sayilar.get_index())
-	for veri in [[true, "⚡ Ders Modu\n%d tur · ~40 dk" % Kurallar.DERS_TUR_SAYISI], [false, "🏆 Tam Oyun\n%d tur" % Kurallar.TUR_SAYISI]]:
+	kutu.move_child(modlar, %Soru.get_index())
+	for veri in [[true, "Ders modu\n%d tur · ~40 dk" % Kurallar.DERS_TUR_SAYISI], [false, "Tam oyun\n%d tur" % Kurallar.TUR_SAYISI]]:
 		var d := Button.new()
+		Cini.dugme(d, Color("24494f"), true)
 		d.text = veri[1]
 		d.toggle_mode = true
 		d.button_pressed = veri[0] == ders_secili
@@ -112,6 +179,7 @@ func baslangic_kutusunu_kur() -> void:
 		d.add_theme_font_size_override("font_size", 18)
 		d.pressed.connect(func():
 			ders_secili = veri[0]
+			Ses.cal("kart")
 			for m in mod_dugmeleri:
 				m.button_pressed = (m == d))
 		modlar.add_child(d)
@@ -121,10 +189,31 @@ func baslangic_kutusunu_kur() -> void:
 	devam_dugmesi.add_theme_font_size_override("font_size", 18)
 	devam_dugmesi.pressed.connect(_on_kayittan_devam)
 	kutu.add_child(devam_dugmesi)
-	%BaslangicKutusu.offset_top = -200
-	%BaslangicKutusu.offset_bottom = 200
-	%BaslangicKutusu.offset_left = -290
-	%BaslangicKutusu.offset_right = 290
+	%BaslangicKutusu.anchor_top = 0.46
+	%BaslangicKutusu.anchor_bottom = 0.46
+	%BaslangicKutusu.anchor_left = 0.25
+	%BaslangicKutusu.anchor_right = 0.25
+	%BaslangicKutusu.offset_top = 0
+	%BaslangicKutusu.offset_bottom = 0
+	%BaslangicKutusu.offset_left = -278
+	%BaslangicKutusu.offset_right = 278
+
+
+func kapagi_goster(acik: bool) -> void:
+	kapak.visible = acik
+	for p in [$Arayuz/SolPanel, $Arayuz/KameraPaneli, $Arayuz/MesajPaneli]:
+		p.visible = not acik
+	var alt := $Arayuz/AltDugmeler
+	alt.anchor_left = 0.25 if acik else 0.0
+	alt.anchor_right = alt.anchor_left
+	alt.offset_left = -278 if acik else 14
+	alt.offset_right = 278 if acik else 314
+	alt.offset_top = -67 if acik else -135
+	alt.offset_bottom = -14
+	alt.columns = 3 if acik else 1
+	if acik:
+		kapak.modulate.a = 0.0
+		kapak.create_tween().tween_property(kapak, "modulate:a", 1.0, 0.42)
 
 
 func _process(_delta: float) -> void:
@@ -132,6 +221,8 @@ func _process(_delta: float) -> void:
 
 
 func kameraya_git(gorunum: String, sure: float = 0.8) -> void:
+	for d in %Kameralar.get_children():
+		d.set_pressed_no_signal(d.name == gorunum)
 	var yer: Vector3 = KAMERA_YERLERI[gorunum][0]
 	var bakis: Vector3 = KAMERA_YERLERI[gorunum][1]
 	var hedef := Transform3D(Basis(), yer).looking_at(bakis, Vector3.UP)
@@ -158,16 +249,17 @@ func _on_kayittan_devam() -> void:
 
 func guncelle() -> void:
 	var basladi := not Oyun.oyuncular.is_empty()
+	kapagi_goster(not basladi)
 	%BaslangicKutusu.visible = not basladi or Oyun.oyun_bitti
 	var kayit_var := Oyun.kayit_var_mi() and not basladi
 	devam_dugmesi.visible = kayit_var
 	if kayit_var:
-		devam_dugmesi.text = "▶ Kaldığınız yerden devam: " + Oyun.kayit_ozeti()
+		devam_dugmesi.text = "Devam et  ·  " + Oyun.kayit_ozeti()
 	if not basladi:
 		%SiraEtiketi.text = "Oyun başlamadı"
 		%Bilgi.text = ""
 		%Skor.text = ""
-		%Aciklama.text = "Herkes Ordu hanesinden yola çıkar. Oyun sonunda en çok ⭐ LEZZET PUANI toplayan kazanır!\n⭐ Günün Lezzeti: %s (pişirene +%d)" % [
+		%Aciklama.text = "Ordu’dan yola çık, 21 ilin lezzetlerini keşfet.\n★  Günün lezzeti   ·   %s   +%d puan" % [
 			Veri.oyun_illeri[Oyun.gunun_lezzeti()]["yemek"], Kurallar.PUAN_GUNUN_LEZZETI]
 		%Mesaj.text = "Hoş geldiniz! Oyun türünü ve oyuncu sayısını seçin."
 		for dugme in [%YolaCikDugmesi, %PisirDugmesi, %DevretDugmesi, pasaport_dugmesi]:
@@ -190,7 +282,7 @@ func guncelle() -> void:
 	%YolaCikDugmesi.visible = not Oyun.yola_cikti and not Oyun.oyun_bitti
 	%PisirDugmesi.visible = hazir_var and not Oyun.oyun_bitti
 	%DevretDugmesi.visible = Oyun.yola_cikti and not Oyun.oyun_bitti and not hazir_var
-	%YolaCikDugmesi.text = "🔔 Sipariş Al (Lezzet Haritası)"
+	%YolaCikDugmesi.text = "Sipariş Al   ›"
 	pasaport_dugmesi.visible = true
 
 	for plaka in raflar:
@@ -204,6 +296,9 @@ func guncelle() -> void:
 	%Skor.text = skor.strip_edges()
 
 	if Oyun.oyun_bitti:
+		%BaslangicKutusu.anchor_left = 0.5
+		%BaslangicKutusu.anchor_right = 0.5
+		oyun_adi.text = "Sofra hazır!"
 		var kazanan: Dictionary = Oyun.siralama_tablosu()[0]
 		%Soru.text = "🏆 KAZANAN: OYUNCU %d" % kazanan["no"]
 		%Aciklama.text = "%d puan · %d coğrafi işaretli yemek · %d ürün. Ocak sönmedi! Yeni oyun için oyun türünü ve oyuncu sayısını seçin." % [
@@ -214,7 +309,7 @@ func guncelle() -> void:
 	elif Oyun.yola_cikti:
 		%Mesaj.text = "Bu turdaki yolculuğunuz tamamlandı. '⏭ Sırayı Devret' ile sıradaki oyuncuya geçin."
 	else:
-		%Mesaj.text = "Sıra %s'de (%s). Lokantaya yeni sipariş gelecek: '🔔 Sipariş Al' düğmesine basın. 📘 Pasaportu ve dolabı da inceleyebilirsiniz." % [
+		%Mesaj.text = "%s  ·  %s\nHaritaya geçmek için Sipariş Al’a bas." % [
 			Oyun.oyuncu_adi(), Oyun.il_adi(oyuncu["konum"])]
 
 
@@ -281,7 +376,7 @@ func pasaportu_ac() -> void:
 	orta.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pasaport_paneli.add_child(orta)
 	var kitap := PanelContainer.new()
-	kitap.add_theme_stylebox_override("panel", Afis.stil(Color(0.99, 0.96, 0.88), Color(0.13, 0.22, 0.45), 8, 22))
+	kitap.add_theme_stylebox_override("panel", Cini.pano(false, 25, 20))
 	kitap.custom_minimum_size = Vector2(1160, 0)
 	orta.add_child(kitap)
 	var kutu := VBoxContainer.new()
@@ -301,7 +396,7 @@ func pasaportu_ac() -> void:
 			continue
 		var b_renk: Color = HARITA_BETIGI.bolge_rengi(bolge)
 		var sayfa := PanelContainer.new()
-		sayfa.add_theme_stylebox_override("panel", Afis.stil(Color.WHITE, b_renk, 3, 14))
+		sayfa.add_theme_stylebox_override("panel", Cini.pano(false, 12, 10, false))
 		sayfa.custom_minimum_size = Vector2(275, 0)
 		var s_kutu := VBoxContainer.new()
 		s_kutu.add_theme_constant_override("separation", 3)
@@ -312,7 +407,9 @@ func pasaportu_ac() -> void:
 				if "%d_%d" % [p, k] in damgalar:
 					toplam += 1
 		var baslik := Afis.etiket("%s  %d/%d%s" % [bolge, toplam, iller.size() * 2, "  🏅" if toplam == iller.size() * 2 else ""], 18, Color.WHITE)
-		var bs := Afis.stil(b_renk, b_renk, 0, 10)
+		var bs := Afis.stil(b_renk.darkened(0.17), b_renk, 0, 8)
+		bs.set_content_margin_all(5)
+		bs.shadow_size = 0
 		baslik.add_theme_stylebox_override("normal", bs)
 		s_kutu.add_child(baslik)
 		for p in iller:
@@ -408,6 +505,7 @@ func tabaktaki_resim(resim: Texture2D) -> MeshInstance3D:
 
 func kaynak_listesi() -> String:
 	var metin := "YZ BEYANI: Oyun yazılım iskeleti ve arka plansız stüdyo yemek/arayüz görsellerinin bir bölümü Google üretken yapay zekâ altyapısı desteğiyle hazırlanmış, ekip tarafından düzenlenip doğrulanmıştır. Yapay zekâ ile üretilen miras alanı görsellerinin altında 'Temsili çizim' uyarısı yazar; bunlar gerçek fotoğraf değildir.\n"
+	metin += "Kapak, portreler, manzara, bitki, miras, malzeme ve yüzey çizimleri OpenAI ImageGen ile üretildi. Şehir maketleri temsilidir. Gezgin ve yürüyüş animasyonu kodla oluşturuldu. Başlık yazı tipi Fraunces (SIL OFL).\n"
 	metin += "SESLER: Oyundaki bütün sesler kodla (betikler/ses.gd) üretilmiştir; ses dosyası ve telif yoktur.\n\n"
 	metin += "Harita: İl sınırları ve göller Natural Earth (naturalearthdata.com), kamu malı.\n"
 	metin += "Kabartma: Mapzen Terrain Tiles (AWS Open Data); SRTM/GMTED USGS, ETOPO1 NOAA, EU-DEM Copernicus.\n\n"
