@@ -8,6 +8,8 @@ extends Node3D
 const KARAKTER_SAHNESI := preload("res://sahneler/karakter.tscn")
 const UFUK := preload("res://gorseller/anadolu/ufuk.webp")
 const ARNAVUT := preload("res://dokular/cobblestone_floor_01.jpg")
+const PENCERE := preload("res://gorseller/anadolu/pencere.webp")
+const SAYFA := preload("res://gorseller/anadolu/sayfa.webp")
 const CERCEVE_SHADER := preload("res://veri/cerceve_ui.gdshader")
 
 const MEYDAN := Vector3(0, 0, 0)
@@ -62,16 +64,7 @@ func _ready() -> void:
 	tabelalari_kur()
 	tarlalari_ve_agaclari_kur()
 	portreleri_kur()
-	%UstCubuk.add_theme_stylebox_override("panel", Cini.pano(true, 17, 7, false))
-	$Arayuz/AltCubuk.add_theme_stylebox_override("panel", Cini.pano(true, 16, 9, false))
-	%SagPanel.add_theme_stylebox_override("panel", Cini.pano(false, 21, 15))
-	%PanelBaslik.add_theme_font_override("font", Cini.BASLIK)
-	%DevamDugmesi.add_theme_font_size_override("font_size", 18)
-	%DevamDugmesi.custom_minimum_size.y = 44
-	%DevamDugmesi.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
-	%ResimAltyazi.add_theme_font_size_override("font_size", 12)
-	%RehberYazi.add_theme_font_size_override("font_size", 15)
-	Cini.dugme(%DevamDugmesi, Cini.DENIZ)
+	albumu_kur()
 
 	karakter = KARAKTER_SAHNESI.instantiate()
 	add_child(karakter)
@@ -90,6 +83,7 @@ func _ready() -> void:
 
 	galeri_materyali = ShaderMaterial.new()
 	galeri_materyali.shader = CERCEVE_SHADER
+	galeri_materyali.set_shader_parameter("cerceve", PENCERE)
 	lokanta_cerceve_stili = (%Galeri.get_theme_stylebox("panel") as StyleBoxFlat).duplicate()
 	tepsi = Tepsi.ekle(%Resim)
 	%Resim.resized.connect(func():
@@ -116,6 +110,88 @@ func _ready() -> void:
 	ust_bilgiyi_yaz()
 
 
+# Levhanın taşlı iki ucunu ve ortadaki ahşabı ayrı çizerek uzun
+# durum şeridinde ve kısa düğmelerde aynı bakır işlemeyi koru.
+class IslemeliLevha extends StyleBox:
+	var ton := Color.WHITE
+
+	func _init(yatay: int, dikey: int, renk := Color.WHITE) -> void:
+		content_margin_left = yatay
+		content_margin_right = yatay
+		content_margin_top = dikey
+		content_margin_bottom = dikey
+		ton = renk
+
+	func _draw(tuval: RID, alan: Rect2) -> void:
+		var kaynak := Tabela.LEVHA_ALANI
+		var uc := minf(alan.size.y * 0.75, content_margin_left - 2)
+		var sol := Rect2(alan.position, Vector2(uc, alan.size.y))
+		var sag := Rect2(Vector2(alan.end.x - uc, alan.position.y), sol.size)
+		var orta := Rect2(sol.end.x, alan.position.y, alan.size.x - 2 * uc, alan.size.y)
+		Tabela.LEVHA.draw_rect_region(tuval, sol, Rect2(kaynak.position, Vector2(180, kaynak.size.y)), ton)
+		Tabela.LEVHA.draw_rect_region(tuval, orta, kaynak.grow_individual(-180, 0, -180, 0), ton)
+		Tabela.LEVHA.draw_rect_region(tuval, sag, Rect2(kaynak.end.x - 180, kaynak.position.y, 180, kaynak.size.y), ton)
+
+
+func albumu_kur() -> void:
+	%UstCubuk.add_theme_stylebox_override("panel", IslemeliLevha.new(38, 6))
+	%AltCubuk.add_theme_stylebox_override("panel", IslemeliLevha.new(60, 15))
+	var sayfa := StyleBoxTexture.new()
+	sayfa.texture = SAYFA
+	sayfa.content_margin_left = 27
+	sayfa.content_margin_right = 27
+	sayfa.content_margin_top = 32
+	sayfa.content_margin_bottom = 26
+	for yon in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		sayfa.set_expand_margin(yon, 6)
+	%SagPanel.add_theme_stylebox_override("panel", sayfa)
+	%PanelBaslik.add_theme_font_override("font", Cini.BASLIK)
+	%DevamDugmesi.add_theme_font_size_override("font_size", 18)
+	%DevamDugmesi.custom_minimum_size = Vector2(452, 46)
+	%DevamDugmesi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	%DevamDugmesi.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	%DevamDugmesi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	%ResimAltyazi.add_theme_font_size_override("font_size", 12)
+	%RehberYazi.add_theme_font_size_override("font_size", 15)
+	for durum in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var ton := Color.WHITE
+		if durum == "hover":
+			ton = Color(1.4, 1.6, 1.5)
+		elif durum != "normal":
+			ton = Color("c5bbab")
+		%DevamDugmesi.add_theme_stylebox_override(durum, IslemeliLevha.new(38, 7, ton))
+		for ok in [%GeriDugme, %IleriDugme]:
+			var halka := StyleBoxFlat.new()
+			halka.set_corner_radius_all(24)
+			halka.set_border_width_all(2)
+			halka.border_color = Cini.ALTIN
+			halka.bg_color = Cini.DENIZ if durum == "hover" else Cini.LACIVERT
+			halka.shadow_color = Color("30120080")
+			halka.shadow_size = 3
+			halka.shadow_offset = Vector2(0, 2)
+			ok.add_theme_stylebox_override(durum, halka)
+	%GeriDugme.tooltip_text = "Önceki fotoğraf"
+	%IleriDugme.tooltip_text = "Sonraki fotoğraf"
+	var sayac := StyleBoxFlat.new()
+	sayac.set_corner_radius_all(12)
+	sayac.bg_color = Cini.LACIVERT
+	sayac.border_color = Cini.ALTIN
+	sayac.set_border_width_all(1)
+	sayac.content_margin_left = 10
+	sayac.content_margin_right = 10
+	%GaleriSayac.add_theme_stylebox_override("normal", sayac)
+	%PortreCerceve.draw.connect(portre_susu)
+
+
+func portre_susu() -> void:
+	var c: PanelContainer = %PortreCerceve
+	var orta := c.size / 2
+	c.draw_arc(orta, orta.x - 1.5, 0, TAU, 72, Cini.ALTIN, 1.5, true)
+	for i in 16:
+		var nokta := orta + Vector2.RIGHT.rotated(TAU * i / 16) * (orta.x - 3)
+		c.draw_circle(nokta, 1.6, Cini.ALTIN, true, -1, true)
+
+
 func _on_balon_tiklandi(olay: InputEvent) -> void:
 	if olay is InputEventMouseButton and olay.pressed:
 		if konusma_tween and konusma_tween.is_running():
@@ -129,6 +205,26 @@ func tur_rengi(alan: Dictionary) -> Color:
 
 func dugme_rengi(d: Button, renk: Color) -> void:
 	Cini.dugme(d, renk)
+	for durum in ["normal", "pressed", "hover", "hover_pressed", "disabled"]:
+		var stil := d.get_theme_stylebox(durum) as StyleBoxFlat
+		stil.set_corner_radius_all(7)
+		stil.content_margin_top = 3
+		stil.content_margin_bottom = 3
+		stil.shadow_offset = Vector2(0, 1)
+		stil.border_color = Cini.ALTIN if durum == "hover" else Color("c58a52")
+		stil.bg_color = stil.bg_color.darkened(0.15)
+
+
+func durak_isareti() -> void:
+	var dugmeler := {"lokanta": %LokantayaGit, "bati": %BatiyaGit, "dogu": %DoguyaGit}
+	for durak in dugmeler:
+		var d: Button = dugmeler[durak]
+		var secili: bool = durak == bulundugu_durak
+		for durum in ["normal", "pressed", "hover", "hover_pressed"]:
+			var stil := d.get_theme_stylebox(durum) as StyleBoxFlat
+			stil.border_color = Cini.ALTIN if secili or durum == "hover" else Color("c58a52")
+			stil.set_border_width_all(2 if secili else 1)
+			stil.border_width_bottom = 3 if secili else 1
 
 
 # ---------------------------------------------------------------------
@@ -382,7 +478,7 @@ func alanlari_kur() -> void:
 		var resimler: Array = []
 		for dosya in Veri.galeri(Oyun.hedef, i):
 			resimler.append(Veri.gorsel_yukle(dosya))
-		var pano := Tabela.galeri_panosu(resimler, alan["alan"], tur_rengi(alan))
+		var pano := Tabela.galeri_panosu(resimler, alan["alan"])
 		pano.position = onu + Vector3(yon * 4.7, 0, 5.2)
 		pano.rotation_degrees.y = -50 * yon
 		pano.scale = Vector3.ONE * 0.73
@@ -578,6 +674,7 @@ func durak_kontrol() -> void:
 	if yakindaki == bulundugu_durak:
 		return
 	bulundugu_durak = yakindaki
+	durak_isareti()
 	if yakindaki == "":
 		%SagPanel.visible = false
 	elif yakindaki == "lokanta":
@@ -600,13 +697,16 @@ func paneli_yerlestir(solda: bool) -> void:
 		%SagPanel.anchor_right = 1.0
 		%SagPanel.offset_left = -562.0
 		%SagPanel.offset_right = -10.0
-	%SagPanel.offset_top = 54.0
+	%SagPanel.offset_top = 58.0
 
 
-func rozet(metin: String, renk: Color, simge_dosya: String = "") -> void:
+func album_basligi(ad: String, metin: String, renk: Color, simge_dosya: String) -> void:
 	%Rozet.text = metin
 	var s: StyleBoxFlat = %Rozet.get_theme_stylebox("normal").duplicate()
 	s.bg_color = renk
+	s.border_color = Cini.ALTIN
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(16)
 	%Rozet.add_theme_stylebox_override("normal", s)
 	%PanelBaslik.add_theme_color_override("font_color", renk.darkened(0.28))
 
@@ -614,6 +714,14 @@ func rozet(metin: String, renk: Color, simge_dosya: String = "") -> void:
 	%RozetSimge.visible = simge != null
 	if simge:
 		%RozetSimge.texture = simge
+	# İki çini rozet arasında kalan alanı başlıkla kategori paylaşır.
+	%Rozet.add_theme_font_size_override("font_size", 12 if metin.length() > 16 else 14)
+	var pay: float = 438.0 - %Rozet.get_combined_minimum_size().x - (44.0 if simge else 8.0)
+	var boy := 22
+	while boy > 16 and Cini.BASLIK.get_string_size(ad, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > pay:
+		boy -= 1
+	%PanelBaslik.add_theme_font_size_override("font_size", boy)
+	%PanelBaslik.text = ad
 
 
 func konusan(tur: String, ad: String, metin: String, renk: Color) -> void:
@@ -621,12 +729,16 @@ func konusan(tur: String, ad: String, metin: String, renk: Color) -> void:
 	%RehberAdi.text = ad
 	%RehberAdi.add_theme_color_override("font_color", renk)
 	var b: StyleBoxFlat = %Balon.get_theme_stylebox("panel").duplicate()
-	b.border_color = renk.lightened(0.55)
+	b.border_color = Color("cfaa70")
 	b.set_border_width_all(1)
-	b.bg_color = Color("fffaf0")
+	b.bg_color = Color("fffaf0d0")
+	b.border_width_left = 3
+	b.set_corner_radius_all(9)
+	b.corner_radius_top_left = 0
 	%Balon.add_theme_stylebox_override("panel", b)
 	var c: StyleBoxFlat = %PortreCerceve.get_theme_stylebox("panel").duplicate()
-	c.border_color = Cini.BAKIR
+	c.border_color = Cini.LACIVERT
+	c.set_border_width_all(6)
 	c.bg_color = Cini.ALTIN
 	%PortreCerceve.add_theme_stylebox_override("panel", c)
 	%RehberYazi.text = metin
@@ -648,12 +760,12 @@ func galeri_ac(dosyalar: Array, buyuk: bool, seffaf_yemek_modu: bool = false) ->
 		%Galeri.add_theme_stylebox_override("panel", lokanta_cerceve_stili)
 		%Resim.material = null
 		%Resim.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		%Resim.custom_minimum_size.y = 158 if buyuk else 110
+		%Resim.custom_minimum_size.y = 148 if buyuk else 110
 	else:
 		%Galeri.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		%Resim.material = galeri_materyali
 		%Resim.stretch_mode = TextureRect.STRETCH_SCALE
-		%Resim.custom_minimum_size.y = 204 if buyuk else 108
+		%Resim.custom_minimum_size.y = 200 if buyuk else 108
 	galeri_goster()
 
 
@@ -676,10 +788,7 @@ func galeri_goster() -> void:
 	var dosya: String = galeri_dosyalari[galeri_no]
 	%Resim.texture = Veri.gorsel_yukle(dosya)
 	if %Resim.material == galeri_materyali:
-		galeri_materyali.set_shader_parameter("sekil", [2, 0, 1, 3][galeri_no % 4])
-		galeri_materyali.set_shader_parameter("egim", [-0.02, 0.015, -0.015, 0.02][galeri_no % 4])
 		galeri_materyali.set_shader_parameter("kutu_oran", %Resim.size.x / maxf(%Resim.size.y, 1.0))
-	if %Resim.material == galeri_materyali:
 		galeri_materyali.set_shader_parameter("foto_doku", %Resim.texture)
 	%GaleriSayac.text = "%d / %d" % [galeri_no + 1, galeri_dosyalari.size()]
 	%ResimAltyazi.text = Veri.gorsel_kaynagi(dosya)
@@ -704,7 +813,9 @@ func urun_cipleri(alan_sirasi: int) -> void:
 		cip.add_theme_color_override("font_color", Color.WHITE)
 		var s := StyleBoxFlat.new()
 		s.bg_color = Color(0.18, 0.60, 0.26) if var_mi else tur_rengi(alanlar[sira]) if sira < alanlar.size() else Color.GRAY
-		s.set_corner_radius_all(7)
+		s.set_corner_radius_all(12)
+		s.border_color = Cini.ALTIN
+		s.set_border_width_all(1)
 		s.content_margin_left = 7
 		s.content_margin_right = 7
 		s.content_margin_top = 2
@@ -718,8 +829,7 @@ func lokanta_goster() -> void:
 	panel_modu = "lokanta"
 	Oyun.lokanta_goruldu = true
 	dugmeleri_guncelle()
-	rozet("Coğrafi işaretli lezzet", RENK_LOKANTA, "ui_muhur_ci.png")
-	%PanelBaslik.text = il["yemek"]
+	album_basligi(il["yemek"], "Coğrafi işaretli lezzet", RENK_LOKANTA, "ui_muhur_ci.png")
 	galeri_ac([il["gorsel"]] if Veri.gorsel_yukle(il["gorsel"]) else [], true, true)
 	%RehberSatiri.visible = true
 	konusan("asci", "Aşçı", il.get("bilgi", "") + " İki miras alanını gez. Her doğru cevap sana bir ürün kazandırır.", RENK_LOKANTA)
@@ -729,7 +839,7 @@ func lokanta_goster() -> void:
 	%Secenekler.visible = false
 	%DevamDugmesi.visible = true
 	%DevamDugmesi.disabled = false
-	%DevamDugmesi.text = "Ürünleri aramaya çık: %s ▶" % alanlar[0]["alan"]
+	%DevamDugmesi.text = "Ürünleri ara  •  %s ▶" % alanlar[0]["alan"]
 	paneli_yerlestir(false)
 	%SagPanel.visible = true
 	%Mesaj.text = "Aşçı %s yemeğini tanıttı. Şimdi ürünleri toplamak için iki miras alanını ziyaret edin." % il["yemek"]
@@ -740,8 +850,7 @@ func alana_vardi(durak: Dictionary) -> void:
 	secilen_sira = durak["sira"]
 	paneli_yerlestir(bulundugu_durak == "dogu")
 	var simge_adi := "ui_ikon_kulturel.png" if secilen_alan.get("tur", "").begins_with("Kültürel") else "ui_ikon_dogal.png"
-	rozet(secilen_alan["tur"], tur_rengi(secilen_alan), simge_adi)
-	%PanelBaslik.text = secilen_alan["alan"]
+	album_basligi(secilen_alan["alan"], secilen_alan["tur"], tur_rengi(secilen_alan), simge_adi)
 	%Mesaj.text = "%s   ·   %s     |     Rehberi dinle, soruları cevapla ve pasaportuna damga kazan." % [il["il"], secilen_alan["alan"]]
 	%SagPanel.visible = true
 	if not Oyun.lokanta_goruldu:
@@ -1115,7 +1224,7 @@ func devam_dugmesini_alan_sonuna_ayarla() -> void:
 	var oteki := "dogu" if bulundugu_durak == "bati" else "bati"
 	if duraklar.has(oteki):
 		panel_modu = "oteki_alan"
-		%DevamDugmesi.text = "Alan tamam ✔  Şimdi: %s ▶   [Enter]" % duraklar[oteki]["alan"]["alan"]
+		%DevamDugmesi.text = "Alan tamam ✔  •  %s ▶" % duraklar[oteki]["alan"]["alan"]
 	else:
 		panel_modu = "sehir_bitti"
 		%DevamDugmesi.text = "🏠 Mutfağa Dön ▶"

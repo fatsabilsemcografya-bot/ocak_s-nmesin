@@ -8,6 +8,7 @@
 - `bahce`, `tarla`, `ufuk` ve `yoresel` ağaç, tarım ürünü, gökyüzü ve uzak dağ çizimlerini içerir.
 - `doku` atlasındaki dokuz yüzey evlerde, yollarda, mutfakta ve tabelalarda kullanılır. `pazar` atlasında 16 malzeme çizimi bulunur.
 - `miras` atlasında Sümela Manastırı, Selimiye Camii, Efes Celsus Kütüphanesi ve Erciyes Dağı yer alır. Bu çizimler mimari veya coğrafi ölçüm kaynağı değildir.
+- `durak` kiremit çatılı miras panosudur. `sayfa` çini köşeli rehber sayfası, `pencere` lale işlemeli fotoğraf çerçevesi, `levha` bakır kenarlı bilgi ve yönlendirme şeritleri için kullanılır. Başlıklar, fotoğraflar ve kaynak bilgileri oyun içinde eklenir.
 - Başlıklarda [Fraunces](https://github.com/undercasetype/Fraunces) kullanılır. Copyright 2018 The Fraunces Project Authors. [SIL Open Font License 1.1](yazitipi/Fraunces-OFL.txt).
 
 ## Önceki sürümden gelen içerikler

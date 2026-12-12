@@ -124,19 +124,43 @@ static func ahsap(boy: Vector3, yer: Vector3) -> MeshInstance3D:
 	return tahta
 
 
-# Lokanta tabelası: "KAYSERİ MANTISI" (coğrafi işaretli yemek)
+const LEVHA := preload("res://gorseller/anadolu/levha.webp")
+const LEVHA_ALANI := Rect2(12, 242, 2148, 240)
+
+
+# Yazının genişliğini harf sayısı yerine gerçek yazı tipinden ölç.
+static func isimlik(metin: String, en: float, boy: float) -> Label3D:
+	var olcu := Cini.BASLIK.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, 128)
+	var harf_boyu := minf(boy, 128 * en / maxf(1.0, olcu.x))
+	var ad := yazi(metin, harf_boyu, Cini.KAGIT, Cini.LACIVERT)
+	ad.font = Cini.BASLIK
+	ad.outline_size = 10
+	return ad
+
+
+static func islemeli_pano(doku: Texture2D, alan: Rect2, en: float, boy: float) -> Sprite3D:
+	var pano := Sprite3D.new()
+	pano.texture = doku
+	pano.region_enabled = true
+	pano.region_rect = alan
+	pano.pixel_size = en / alan.size.x
+	pano.scale.y = boy / (alan.size.y * pano.pixel_size)
+	pano.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	pano.alpha_scissor_threshold = 0.44
+	pano.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	pano.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return pano
+
+
+# Lokanta tabelası uzun yemek adlarında da bilgi kartının arkasına taşmaz.
 static func lokanta(yemek: String) -> Node3D:
 	var t := Node3D.new()
-	var genislik := maxf(4.0, yemek.length() * 0.28 + 1.0)
-	t.add_child(ahsap(Vector3(genislik + 0.27, 1.47, 0.11), Vector3.ZERO))
-	kakma(t, Vector3(0, 0, 0.078), genislik + 0.04, 1.24)
-	t.add_child(levha(Vector3(genislik, 1.2, 0.12), Cini.LACIVERT, Vector3.ZERO))
-	var y := yazi(buyuk_harf(yemek), 0.45, Color(1, 0.95, 0.8))
-	y.font = Cini.BASLIK
-	y.position = Vector3(0, 0.15, 0.08)
+	t.add_child(islemeli_pano(LEVHA, LEVHA_ALANI, 6.2, 1.64))
+	var y := isimlik(buyuk_harf(yemek), 4.98, 0.46)
+	y.position = Vector3(0, 0.16, 0.06)
 	t.add_child(y)
-	var ci := yazi("★ Coğrafi işaretli lezzet ★", 0.2, Color(1, 0.85, 0.4))
-	ci.position = Vector3(0, -0.35, 0.07)
+	var ci := yazi("★ Coğrafi işaretli lezzet ★", 0.21, Cini.ALTIN)
+	ci.position = Vector3(0, -0.34, 0.06)
 	t.add_child(ci)
 	return t
 
@@ -170,64 +194,48 @@ static func pano(resim: Texture2D, baslik: String, kaynak: String) -> Node3D:
 
 
 
-# Fotoğraf galerisi panosu: 3 fotoğraf, her biri altın yaldızlı çerçevede.
-# renk: başlık şeridinin rengi (kültürel miras bordo, doğal miras yeşil)
-static func galeri_panosu(resimler: Array, baslik: String, renk: Color) -> Node3D:
-	var t := Node3D.new()
-	for x in [-2.2, 2.2]:
-		t.add_child(direk(1.6, x))
-	t.add_child(ahsap(Vector3(5.36, 3.8, 0.14), Vector3(0, 3.2, 0)))     # ahşap pano
-	t.add_child(levha(Vector3(5.2, 0.7, 0.16), renk, Vector3(0, 4.65, 0)))                     # başlık şeridi
-	kakma(t, Vector3(0, 3.2, 0.091), 5.17, 3.57)
-	var serit := levha(Vector3(4.88, 0.26, 0.03), Color.WHITE, Vector3(0, 1.77, 0.085))
-	serit.material_override = Atolye.yuzey(Atolye.CINI, Color.WHITE, 1.9)
-	t.add_child(serit)
-	var sacak := ahsap(Vector3(5.68, 0.18, 0.50), Vector3(0, 5.16, 0))
-	t.add_child(sacak)
-	var b := yazi(baslik, minf(0.40, 7.4 / maxf(1, baslik.length())), Cini.KAGIT, renk.darkened(0.5))
-	b.font = Cini.BASLIK
-	b.position = Vector3(0, 4.67, 0.1)
-	t.add_child(b)
-	var n := mini(resimler.size(), 3)
-	for i in n:
-		var x := 0.0 if n == 1 else (-1.65 + i * 1.65 if n == 3 else -1.1 + i * 2.2)
-		var en := 3.1 if n == 1 else (2.06 if n == 2 else 1.54)
-		var cerceve := Node3D.new()
-		cerceve.position = Vector3(x, 3.12, 0.08)
-		t.add_child(cerceve)
-		var sekiller := [2, 1, 3] if n == 3 else [2, 0]
-		cerceve.add_child(foto_cerceve(resimler[i], en, minf(en * 0.96, 2.13), sekiller[i % sekiller.size()], [-0.05, 0.03, 0.06][i % 3]))
-	return t
-
-
-# Şekilli (yuvarlak köşe / oval / kemer / dalgalı) yaldız çerçeveli fotoğraf.
-# Çerçeve ve kırpma veri/cerceve_3b.gdshader içinde çizilir; düz dikdörtgen görünmez.
+# Kiremit çatının altındaki boş isimlik ve ceviz panoya her durağın kendi
+# başlığı ve fotoğrafları yerleşir. Ölçüler durak.webp üzerindeki oranlardır.
+const DURAK := preload("res://gorseller/anadolu/durak.webp")
 const CERCEVE_3B := preload("res://veri/cerceve_3b.gdshader")
-static func foto_cerceve(resim: Texture2D, en: float, boy: float, sekil: int = 0, egim: float = 0.0) -> Node3D:
-	var c := Node3D.new()
-	if resim == null:
-		return c
+const PANO_EN := 6.65
+const PANO_BOY := 5.55
+
+
+static func galeri_panosu(resimler: Array, baslik: String) -> Node3D:
+	var pano := Node3D.new()
+	var ahsap_pano := islemeli_pano(DURAK, Rect2(Vector2.ZERO, DURAK.get_size()), PANO_EN, PANO_BOY)
+	ahsap_pano.position.y = PANO_BOY * 0.49
+	pano.add_child(ahsap_pano)
+
+	var ad := isimlik(baslik, PANO_EN * 0.602, 0.39)
+	ad.position = Vector3(0, PANO_BOY * 0.735, 0.045)
+	pano.add_child(ad)
+
+	var adet := mini(resimler.size(), 3)
+	for i in adet:
+		if resimler[i] == null:
+			continue
+		var aralik := PANO_EN * 0.655 / adet
+		var x := (i - (adet - 1) * 0.5) * aralik
+		var kart := foto_cerceve(resimler[i], minf(2.94, aralik - 0.065), 1.54)
+		kart.position = Vector3(x, PANO_BOY * 0.495, 0.05)
+		kart.rotation.z = x * 0.024
+		pano.add_child(kart)
+	return pano
+
+
+static func foto_cerceve(resim: Texture2D, en: float, boy: float) -> MeshInstance3D:
 	var foto := MeshInstance3D.new()
 	foto.mesh = QuadMesh.new()
-	foto.mesh.size = Vector2(en, boy) * 1.07
+	foto.mesh.size = Vector2(en, boy)
 	var m := ShaderMaterial.new()
 	m.shader = CERCEVE_3B
 	m.set_shader_parameter("resim", resim)
-	m.set_shader_parameter("sekil", sekil)
 	m.set_shader_parameter("kutu_oran", en / boy)
-	m.set_shader_parameter("egim", egim)
 	foto.material_override = m
-	foto.position = Vector3(0, 0, 0.08)
-	c.add_child(foto)
-	# Pirinç çivi: fotoğraf panoya asılı dursun
-	var civi := MeshInstance3D.new()
-	var sm := SphereMesh.new(); sm.radius = 0.06; sm.height = 0.1
-	civi.mesh = sm
-	var cm := StandardMaterial3D.new(); cm.albedo_color = ALTIN; cm.metallic = 0.8; cm.roughness = 0.3
-	civi.material_override = cm
-	civi.position = Vector3(0, boy * 0.5 + 0.02, 0.1)
-	c.add_child(civi)
-	return c
+	foto.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return foto
 
 
 # Yol gösteren kahverengi yön levhası (birden çok satır): [["↑", "Lokanta"], ["←", "Kale"]]

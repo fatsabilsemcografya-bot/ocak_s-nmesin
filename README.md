@@ -22,6 +22,6 @@ Ordu’dan yola çık, siparişin hangi ile ait olduğunu bul ve yolunu komşu i
 | **Trabzon’da lokanta** | **Sümela Manastırı** |
 | ![Akçaabat Köftesi için malzemeler](onizleme/v09_sehir_61_lokanta.webp) | ![Miras panosu ve rehber](onizleme/v09_sehir_61_alan.webp) |
 
-Miras panosunda kırpılarak gösterilen [Sümela fotoğrafı](https://commons.wikimedia.org/wiki/File:Sumela_Monastery_04.jpg) BSRF’ye aittir ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Panodaki küçük fotoğrafların yazarları ve lisansları [kaynak tablosunda](veri/gorsel_kaynaklari.csv) yer alır. Şehir maketleri temsili çizimlerdir.
+Çini köşeli sayfada kırpılarak gösterilen [Sümela fotoğrafı](https://commons.wikimedia.org/wiki/File:Sumela_From_Across_Valley.JPG) Bjørn Christian Tørrissen’e aittir ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)). Ahşap panodaki ilk ve son küçük karede BSRF’nin [Sümela fotoğrafından](https://commons.wikimedia.org/wiki/File:Sumela_Monastery_04.jpg) kesitler yer alır ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Diğer fotoğraflar [kaynak tablosunda](veri/gorsel_kaynaklari.csv) listelenmiştir. Şehir maketleri temsili çizimlerdir.
 
 [Öğrenci rehberi](OGRENCI_REHBERI.md) · [Görsel kaynakları ve yapay zekâ beyanı](GORSEL_KAYNAKLARI.md) · [Model kaynakları](MODEL_KAYNAKLARI.md)
