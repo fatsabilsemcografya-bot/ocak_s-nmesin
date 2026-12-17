@@ -52,6 +52,10 @@ func il_bolgesi(plaka: int) -> String:
 
 
 func _ready() -> void:
+	# İlk açılışta Godot temayı TTF dosyalarından önce okur.
+	# Yazı tipini içe aktarma tamamlanınca, ilk sahneden önce bağla.
+	var tema: Theme = load("res://veri/tema.tres")
+	tema.default_font = load("res://yazitipi/kalin.tres")
 	harita_yukle()
 	for satir in csv_oku("res://veri/oyun_illeri.csv"):
 		var malzemeler: Array = []

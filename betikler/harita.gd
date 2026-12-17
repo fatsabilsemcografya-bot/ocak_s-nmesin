@@ -10,7 +10,7 @@
 #   - Bölge renkleri bir ödüldür: yemeği pişirilen il bölge rengine boyanır
 #     ve üstüne yemeğin rozeti konur. Harita oyun boyunca renklenir.
 #   - Sipariş aşamasında il adları GİZLİ (isim_gizli); cevabı ele vermesin.
-#   - Piyonlar komşu illere zıplar, arkalarında altın rota izi kalır.
+#   - Piyonlar komşu illere zıplar, arkalarında kesik kırmızı rota izi kalır.
 # =====================================================================
 extends Node3D
 
@@ -26,13 +26,13 @@ const PIYON_OLCEGI := 0.95
 
 # 7 Coğrafi Bölge renkleri (yemeği pişen il bu renge boyanır)
 const BOLGE_RENKLERI := {
-	"Karadeniz": Color(0.13, 0.56, 0.32),
-	"Marmara": Color(0.16, 0.42, 0.82),
-	"Ege": Color(0.08, 0.60, 0.68),
-	"Akdeniz": Color(0.90, 0.42, 0.14),
-	"İç Anadolu": Color(0.84, 0.62, 0.12),
-	"Doğu Anadolu": Color(0.76, 0.20, 0.25),
-	"Güneydoğu Anadolu": Color(0.56, 0.22, 0.62),
+	"Karadeniz": Color("427447"),
+	"Marmara": Color("326291"),
+	"Ege": Color("138483"),
+	"Akdeniz": Color("d46436"),
+	"İç Anadolu": Color("c9972d"),
+	"Doğu Anadolu": Color("b73529"),
+	"Güneydoğu Anadolu": Color("7f425e"),
 }
 
 # İllerin yükseklikleri: vurgulanan iller kabartmanın üstüne yükselir
@@ -179,6 +179,7 @@ func zemini_kur() -> void:
 	zemin.position = yere_cevir(ZEMIN_YERI + ZEMIN_BOYU / 2, -0.01)
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://veri/deniz.gdshader")
+	m.set_shader_parameter("atlas", preload("res://gorseller/defter/atlas.webp"))
 	zemin.material_override = m
 	add_child(zemin)
 
@@ -202,10 +203,10 @@ func etiket_yap(metin: String, kenar: Color, boy: int = 44) -> Label3D:
 	yazi.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	yazi.fixed_size = true
 	yazi.no_depth_test = true
-	yazi.pixel_size = 0.00034
+	yazi.pixel_size = 0.00047
 	yazi.font_size = boy
-	yazi.outline_size = 16
-	yazi.modulate = Color(1.0, 1.0, 1.0)
+	yazi.outline_size = 20
+	yazi.modulate = Cini.KAGIT
 	yazi.outline_modulate = kenar
 	yazi.position.y = 0.16
 	return yazi
@@ -344,24 +345,27 @@ func rota_izini_sifirla(baslangic_plaka: int = 0) -> void:
 		rota_izi.append(baslangic_plaka)
 
 
-# Rota: iki il merkezi arasında kalın altın çizgi (oyuncu rengiyle kenarlı)
+# Defterdeki kesik kırmızı rota, kabartmanın hemen üstünde.
 func iz_ciz(a_plaka: int, b_plaka: int) -> void:
-	var a := yere_cevir(Veri.iller[a_plaka]["merkez"], 0.05)
-	var b := yere_cevir(Veri.iller[b_plaka]["merkez"], 0.05)
-	var cizgi := MeshInstance3D.new()
+	var a := yere_cevir(Veri.iller[a_plaka]["merkez"], 0.085)
+	var b := yere_cevir(Veri.iller[b_plaka]["merkez"], 0.085)
+	var adet := clampi(ceili(a.distance_to(b) / 0.18), 2, 24)
 	var kutu := BoxMesh.new()
-	kutu.size = Vector3(0.07, 0.012, a.distance_to(b))
-	cizgi.mesh = kutu
-	cizgi.material_override = duz_malzeme(Oyun.OYUNCU_RENKLERI[Oyun.sira % 4].lightened(0.15))
-	cizgi.position = (a + b) / 2
-	cizgi.look_at_from_position(cizgi.position, b, Vector3.UP)
-	iz_koku.add_child(cizgi)
+	kutu.size = Vector3(0.049, 0.012, a.distance_to(b) * 0.64 / adet)
+	kutu.material = duz_malzeme(Cini.ATES)
+	for i in adet:
+		var cizgi := MeshInstance3D.new()
+		cizgi.mesh = kutu
+		iz_koku.add_child(cizgi)
+		cizgi.look_at_from_position(a.lerp(b, (i + 0.5) / adet), b, Vector3.UP)
 	for uc in [a, b]:
-		var nokta := MeshInstance3D.new()
-		nokta.mesh = Piyon.silindir(0.05, 0.05, 0.016)
-		nokta.material_override = duz_malzeme(Color(1.0, 0.86, 0.3))
-		nokta.position = uc
-		iz_koku.add_child(nokta)
+		for ic in [false, true]:
+			var nokta := MeshInstance3D.new()
+			var r := 0.034 if ic else 0.069
+			nokta.mesh = Piyon.silindir(r, r, 0.012)
+			nokta.material_override = duz_malzeme(Cini.KAGIT if ic else Cini.ATES)
+			nokta.position = uc + Vector3.UP * (0.019 if ic else 0.006)
+			iz_koku.add_child(nokta)
 
 
 # ---------------------------------------------------------------------
@@ -468,8 +472,7 @@ func yenile() -> void:
 			(odul.get_node("Sahip") as MeshInstance3D).material_override = duz_malzeme(Oyun.OYUNCU_RENKLERI[pisiren % 4])
 		pul.get_node("Cerceve").visible = pisiren < 0
 		pul.get_node("Disk").visible = pisiren < 0
-		var komsu_mu: bool = plaka in komsular
-		ad_etiketi.visible = not isim_gizli and plaka != hedef and (not yolculuk_modu or komsu_mu or plaka == ustundeki)
+		ad_etiketi.visible = not isim_gizli and plaka != hedef and (not yolculuk_modu or (plaka == ustundeki and plaka not in komsular))
 		var olcek := 1.3 if (plaka == ibare or plaka in kart_illeri) else 1.0
 		pul.scale = Vector3.ONE * olcek
 
@@ -480,9 +483,10 @@ func yenile() -> void:
 		if goster:
 			var ipucu: bool = plaka in ipucu_iller
 			var ad: Label3D = kp.get_node("Ad")
-			ad.visible = not durak_pullari.has(plaka) or ipucu
+			ad.visible = true
+			ad.pixel_size = 0.00064
 			ad.text = ("🧭 " if ipucu else "➤ ") + Veri.iller[plaka]["ad"]
-			ad.outline_modulate = Color(0.45, 0.28, 0.0) if ipucu else Color(0.05, 0.30, 0.15)
+			ad.outline_modulate = Cini.BAKIR.darkened(0.3) if ipucu else Cini.LACIVERT
 			var mt: StandardMaterial3D = kp.get_node("Halka").material_override
 			mt.albedo_color = Color(1.0, 0.78, 0.15, 0.95) if ipucu else Color(0.15, 0.78, 0.42, 0.9)
 

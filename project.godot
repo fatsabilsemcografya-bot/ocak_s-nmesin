@@ -24,12 +24,11 @@ window/size/viewport_height=720
 window/size/window_width_override=1600
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep"
 
 [gui]
 
 theme/custom="res://veri/tema.tres"
-theme/custom_font="res://yazitipi/kalin.tres"
 
 [rendering]
 

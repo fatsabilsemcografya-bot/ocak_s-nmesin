@@ -612,10 +612,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -430.0
-offset_top = -245.0
-offset_right = 430.0
-offset_bottom = 245.0
+offset_left = -520.0
+offset_top = -310.0
+offset_right = 520.0
+offset_bottom = 310.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("AcikPanelStili")
@@ -626,7 +626,7 @@ theme_override_constants/separation = 10
 
 [node name="NasilBaslik" type="Label" parent="Arayuz/NasilPaneli/Kutu"]
 layout_mode = 2
-text = "🎲 Ocak Sönmesin — Nasıl Oynanır?"
+text = "Nasıl oynanır?"
 theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.32, 0.13, 0.04, 1)
 
@@ -634,7 +634,6 @@ theme_override_colors/font_color = Color(0.32, 0.13, 0.04, 1)
 layout_mode = 2
 size_flags_vertical = 3
 autowrap_mode = 3
-text = "1. BAŞLANGIÇ: 2–4 oyuncu seçilir. Her oyuncunun renkli piyonu Türkiye kutu oyunu tahtasında ★ ORDU hanesinden başlar.\n2. HEDEF ÇEK: 'Yola Çık' ile tahtaya geçin; '🎲 HEDEF ÇEK' ve '⏹ DURDUR' ile 21 coğrafi işaretli lezzet durağından birini hedefleyin.\n3. YOL SINAVI: Gelen mini sınavda 4 üzerinden ne kadar çok doğru yaparsanız piyonunuzu ilerletmek için o kadar çok süre (10–45 sn) kazanırsınız.\n4. PİYON İLERLEME: Süre bitmeden piyonunuzun çevresinde yeşil halkayla parlayan KOMŞU İLLERE tıklayarak hane hane hedef ile zıplayın.\n5. ŞEHİR KEŞFİ: Hedef şehirde ÖNCE LOKANTAYA uğrayıp aşçıdan yemeğin 4 ürününü öğrenin; ardından 2 miras alanındaki rehberi dinleyip soruları çözerek ürünleri toplayın.\n6. SOFRAYI KUR: Mutfağa dönünce 4 ürünü tamamlanan ilin rafı altın sarısı olur. '🍲 Yemeği Pişir' ile yemeği masaya koyun! 5 tur sonunda en çok yemek pişiren kazanır."
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.22, 0.12, 0.06, 1)
 
@@ -642,7 +641,7 @@ theme_override_colors/font_color = Color(0.22, 0.12, 0.06, 1)
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 8
-text = "Anladım, Kapat"
+text = "Anladım"
 
 [node name="KaynakPaneli" type="PanelContainer" parent="Arayuz"]
 unique_name_in_owner = true
@@ -665,7 +664,7 @@ layout_mode = 2
 
 [node name="KaynakBaslik" type="Label" parent="Arayuz/KaynakPaneli/Kutu"]
 layout_mode = 2
-text = "Görsel ve 3D Model Kaynakları, Lisanslar ve YZ Beyanı"
+text = "Kaynaklar, lisanslar ve yapay zekâ beyanı"
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.3, 0.12, 0.03, 1)
 

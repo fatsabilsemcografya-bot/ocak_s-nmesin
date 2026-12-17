@@ -16,7 +16,7 @@
 extends Node3D
 
 const RENK_TURUNCU := Cini.ATES
-const RENK_KOYU := Color(0.16, 0.22, 0.26)
+const RENK_KOYU := Cini.LACIVERT
 const RENK_KREM := Cini.KAGIT
 
 @onready var harita = %Harita
@@ -60,10 +60,10 @@ func _ready() -> void:
 
 
 # ---------------------------------------------------------------------
-# ARAYÜZ (yuvarlak, sade, büyük yazılı)
+# ARAYÜZ (atlas, etiketler ve posta pulları)
 # ---------------------------------------------------------------------
 func hap_stili(zemin: Color, kenar: Color, kalinlik: int = 3) -> StyleBoxFlat:
-	var s := Afis.stil(zemin, kenar, kalinlik, 26)
+	var s := Afis.stil(zemin, kenar, mini(2, kalinlik), 3)
 	s.content_margin_left = 14
 	s.content_margin_right = 14
 	s.content_margin_top = 6
@@ -73,37 +73,18 @@ func hap_stili(zemin: Color, kenar: Color, kalinlik: int = 3) -> StyleBoxFlat:
 	return s
 
 
-func yuvarlak_dugme(metin: String, renk: Color) -> Button:
+func pul_dugmesi(metin: String, renk: Color) -> Button:
 	var d := Button.new()
 	d.text = metin
 	d.custom_minimum_size = Vector2(92, 92)
 	d.add_theme_font_size_override("font_size", 16)
-	for durum in ["normal", "hover", "pressed"]:
-		var s := StyleBoxFlat.new()
-		s.bg_color = renk.lightened(0.12) if durum == "hover" else (renk.darkened(0.15) if durum == "pressed" else renk)
-		s.set_corner_radius_all(64)
-		s.set_border_width_all(4)
-		s.border_color = Cini.ALTIN
-		s.shadow_size = 6
-		s.shadow_color = Color(0, 0, 0, 0.2)
-		d.add_theme_stylebox_override(durum, s)
+	Cini.dugme(d, renk, false, Cini.Bicim.PUL)
+	d.add_theme_font_override("font", Cini.BASLIK)
 	return d
 
 
 func arayuzu_kur() -> void:
 	var katman: CanvasLayer = %Arayuz
-	var kenar := Panel.new()
-	kenar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	kenar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var stil := Cini.pano()
-	stil.zemin.draw_center = false
-	stil.zemin.border_color = Color("663822")
-	stil.zemin.set_border_width_all(6)
-	stil.zemin.shadow_size = 0
-	stil.kakma.border_color = Cini.ALTIN
-	stil.kakma.set_border_width_all(2)
-	kenar.add_theme_stylebox_override("panel", stil)
-	katman.add_child(kenar)
 	var ad := Afis.cip("Lezzet Haritası", 26, Cini.KAGIT)
 	ad.add_theme_font_override("font", Cini.BASLIK)
 	ad.add_theme_stylebox_override("normal", Cini.pano(true, 28, 10, false))
@@ -118,10 +99,11 @@ func arayuzu_kur() -> void:
 	sol_ust.add_theme_constant_override("separation", 8)
 	katman.add_child(sol_ust)
 	var ev := Button.new()
-	ev.text = "⌂"
+	ev.text = "Mutfak"
+	Cini.dugme(ev, Cini.LACIVERT)
 	ev.tooltip_text = "Mutfağa dön"
 	ev.custom_minimum_size = Vector2(52, 52)
-	ev.add_theme_font_size_override("font_size", 27)
+	ev.add_theme_font_size_override("font_size", 18)
 	ev.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	ev.pressed.connect(func(): get_tree().change_scene_to_file("res://sahneler/mutfak.tscn"))
 	sol_ust.add_child(ev)
@@ -166,10 +148,10 @@ func arayuzu_kur() -> void:
 	gsutun.alignment = BoxContainer.ALIGNMENT_CENTER
 	gsutun.add_theme_constant_override("separation", 0)
 	gsatir.add_child(gsutun)
-	gorev_ust = Afis.cip("", 16, Color(0.55, 0.30, 0.08))
+	gorev_ust = Afis.cip("", 16, Cini.DENIZ)
 	gorev_ust.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	gsutun.add_child(gorev_ust)
-	gorev_yazi = Afis.cip("", 25, Color(0.22, 0.10, 0.03))
+	gorev_yazi = Afis.cip("", 25, Cini.LACIVERT)
 	gorev_yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	gsutun.add_child(gorev_yazi)
 	hak_etiketi = Afis.cip("", 21, RENK_TURUNCU)
@@ -202,10 +184,10 @@ func arayuzu_kur() -> void:
 	mesaj.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msatir.add_child(mesaj)
 
-	# Sağ alt: büyük yuvarlak ana düğme; sol alt: ipucu
-	ana_dugme = yuvarlak_dugme("🔔\nSİPARİŞ\nAL", RENK_TURUNCU)
+	# Sağ alt: sipariş pulu; sol alt: ipucu
+	ana_dugme = pul_dugmesi("Sipariş\nal", RENK_TURUNCU)
 	ana_dugme.custom_minimum_size = Vector2(124, 124)
-	ana_dugme.add_theme_font_size_override("font_size", 19)
+	ana_dugme.add_theme_font_size_override("font_size", 23)
 	ana_dugme.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	ana_dugme.offset_left = -146
 	ana_dugme.offset_top = -146
@@ -214,7 +196,7 @@ func arayuzu_kur() -> void:
 	ana_dugme.pressed.connect(_on_ana_dugme)
 	katman.add_child(ana_dugme)
 
-	ipucu_dugmesi = yuvarlak_dugme("💡\nİpucu", Color(0.52, 0.40, 0.86))
+	ipucu_dugmesi = pul_dugmesi("💡\nİpucu", Cini.DENIZ)
 	ipucu_dugmesi.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	ipucu_dugmesi.offset_left = 22
 	ipucu_dugmesi.offset_top = -114
@@ -327,9 +309,9 @@ func siparis_asamasi() -> void:
 	harita.yenile()
 	ipucu_dugmesi.visible = false
 	gorev_kutusu.visible = false
-	ana_dugme_ayarla("🔔\nSİPARİŞ\nAL")
+	ana_dugme_ayarla("Sipariş\nal")
 	asama_yaz("1 · SİPARİŞ", RENK_TURUNCU)
-	mesaj.text = "%s, lokantaya müşteri geldi! '🔔 Sipariş Al' düğmesine bas, 3 siparişten birini seç." % Oyun.oyuncu_adi()
+	mesaj.text = "%s, lokantaya müşteri geldi! 'Sipariş al' düğmesine bas, 3 siparişten birini seç." % Oyun.oyuncu_adi()
 
 
 func _on_siparis_al() -> void:
@@ -377,11 +359,12 @@ func kartlari_goster() -> void:
 		var toplanan: int = Oyun.aktif()["dolap"].get(p, []).size()
 		var kart := PanelContainer.new()
 		kart.custom_minimum_size = Vector2(316, 0)
-		kart.add_theme_stylebox_override("panel", Cini.pano(false, 24, 25))
+		kart.add_theme_stylebox_override("panel", Cini.pano(false, 28, 36))
 		var kutu := VBoxContainer.new()
 		kutu.add_theme_constant_override("separation", 6)
 		kart.add_child(kutu)
-		var fis := Afis.cip("✦   SİPARİŞ   0%d   ✦" % (i + 1), 17, Cini.DENIZ)
+		var fis := Afis.cip("Sipariş 0%d" % (i + 1), 23, Cini.DENIZ)
+		fis.add_theme_font_override("font", Cini.BASLIK)
 		kutu.add_child(fis)
 		var resim := TextureRect.new()
 		resim.texture = Veri.gorsel_yukle(il["gorsel"])
@@ -391,25 +374,25 @@ func kartlari_goster() -> void:
 		resim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		kutu.add_child(resim)
 		Tepsi.ekle(resim)
-		var ad := Afis.etiket(Oyun.maskeli_ad(p).replace("▢▢▢", "?"), 25, Color(0.22, 0.10, 0.03))
+		var ad := Afis.etiket(Oyun.maskeli_ad(p).replace("▢▢▢", "?"), 25, Cini.LACIVERT)
 		ad.add_theme_font_override("font", Cini.BASLIK)
 		ad.custom_minimum_size.y = 68
 		ad.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		ad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		kutu.add_child(ad)
-		var etiketler: Array = []
-		if toplanan > 0:
-			etiketler.append("🧺 %d/4 ürün hazır" % toplanan)
+		var etiketler: Array = ["%d/4 ürün hazır" % toplanan]
 		if Oyun.festival_ili_mi(p):
-			etiketler.append("🎉 Festival")
+			etiketler.append("Festival")
 		if p == gunun:
-			etiketler.append("⭐ Günün Lezzeti")
+			etiketler.append("Günün lezzeti")
 		var bilgi := Afis.etiket(" · ".join(etiketler), 16, Cini.DENIZ)
-		bilgi.custom_minimum_size.y = 32
+		bilgi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bilgi.custom_minimum_size.y = 40
 		bilgi.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		kutu.add_child(bilgi)
 		var sec := Button.new()
 		sec.text = "Siparişi seç   ›"
+		Cini.dugme(sec, Cini.ATES)
 		sec.custom_minimum_size = Vector2(0, 54)
 		sec.add_theme_font_size_override("font_size", 21)
 		sec.pressed.connect(siparis_secildi.bind(p))
@@ -447,17 +430,17 @@ func bul_asamasi() -> void:
 	var resim := Veri.gorsel_yukle(Veri.oyun_illeri[Oyun.hedef]["gorsel"])
 	gorev_goster("🍽 Bu lezzet hangi ilin? Haritada bul!", Oyun.maskeli_ad(Oyun.hedef), resim, RENK_TURUNCU)
 	hak_yaz(Kurallar.BUL_HAKKI)
-	asama_yaz("2 · İLİ BUL", Color(0.20, 0.55, 0.80))
+	asama_yaz("2 · İLİ BUL", Cini.DENIZ)
 	ana_dugme.visible = false
 	ipucu_dugmesi.visible = true
-	ipucu_dugmesi.text = "💡\nBölge\nipucu"
+	ipucu_dugmesi.text = "Bölge\nipucu"
 	var bolge: String = Veri.oyun_illeri[Oyun.hedef]["bolge"]
 	if Oyun.bolge_ipucu_var_mi():
 		bolge_ipucunu_ac(false)
 		var neden := "🧭 Usta Rehber" if Oyun.olay_mu("pusula") else "🤝 Şef Desteği (geride olana yardım)"
 		mesaj.text = "%s: Bu lezzet %s Bölgesi'nden! Boyalı illerden birine tıkla." % [neden, bolge]
 	else:
-		mesaj.text = "Yemeğin ilini haritada bul ve tıkla. %d hakkın var. Zorlanırsan '💡' bölgeyi gösterir (−2 puan)." % Kurallar.BUL_HAKKI
+		mesaj.text = "Yemeğin ilini haritada bul ve tıkla. %d hakkın var. Zorlanırsan 'Bölge ipucu'na tıkla (−2 puan)." % Kurallar.BUL_HAKKI
 
 
 func hak_yaz(kalan: int) -> void:
@@ -616,7 +599,7 @@ func rota_asamasi() -> void:
 	ipucunu_guncelle(false)
 	harita.yenile()
 	harita.kamerayi_cercevele(harita.il_ustu(konum), harita.il_ustu(Oyun.hedef), 1.0)
-	asama_yaz("3 · ROTA ÇİZ", Color(0.15, 0.58, 0.32))
+	asama_yaz("3 · ROTA ÇİZ", Cini.YESIL)
 	hak_etiketi.text = "👣 0 / %d" % en_kisa
 	ipucu_dugmesi.visible = true
 	ipucu_dugmesi.text = "🧭\nPusula"

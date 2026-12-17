@@ -33,6 +33,9 @@ func _ready() -> void:
 		await harita_tahta_cek()
 	elif mod == "mutfak":
 		await mutfak_cek()
+	# Kayıt bittiğinde ateş döngüsünün ses tamponunu boşaltmasını bekle.
+	Ses.ortam("")
+	await bekle(0.35)
 	get_tree().quit()
 
 
@@ -74,7 +77,8 @@ func mutfak_cek() -> void:
 	add_child(m)
 	await bekle(1.5)
 	m.guncelle()
-	await bekle(0.6)
+	m.kameraya_git("Genel", 0.0)
+	await bekle(3.1)
 	await cek("v09_01_mutfak_genel")
 	m.kameraya_git("Masa", 0.0)
 	await bekle(1.0)

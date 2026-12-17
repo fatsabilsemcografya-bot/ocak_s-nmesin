@@ -1,15 +1,25 @@
 # Görsel kaynakları, lisanslar ve yapay zekâ beyanı
 
-## Anadolu teması
+## Gezginin Defteri
+
+`gorseller/defter/` klasöründeki sekiz temsili çizim, seçilen Gezginin Defteri tasarımından hareketle OpenAI ImageGen ile üretildi ve WebP biçiminde paketlendi.
+
+- `defter` açılış sayfasıdır. `bilet` otobüs ve tramvay seçeneklerini, `sofra` mutfağı ve aşçıyı gösterir.
+- `not` kâğıt dokusunu ve bantlı kartı, `atlas` haritanın suluboya zeminini, `levha` üç boyutlu tabelaların ve sergi panosunun çizimini içerir.
+- `gezgin` miras duraklarındaki yolcu, `sumela` Trabzon sayfasının solundaki manzara çizimidir. Bu çizimlerdeki ayrıntılar coğrafi ölçüm veya belge amacı taşımaz.
+- Diğer miras duraklarının fonları mevcut galeriden alınır. Oyun bu fonları ekrana sığdırır ve renkleri kâğıt dokusuyla harmanlar. Sağdaki kartta görselin kaynağı veya temsili çizim uyarısı yer alır. Dosya, eser, yazar ve lisans bağlantıları [görsel kaynakları tablosundadır](veri/gorsel_kaynaklari.csv). Fotoğraflardan üretilen uyarlamalar ilgili fotoğrafın lisansına tabidir.
+- Başlıklarda [Lora](https://github.com/cyrealtype/Lora-Cyrillic) ve açıklamalarda [Source Sans 3](https://github.com/adobe-fonts/source-sans) kullanılır. İkisi de SIL Open Font License 1.1 ile dağıtılır. [Lora lisansı](yazitipi/Lora-OFL.txt) ve [Source Sans 3 lisansı](yazitipi/SourceSans3-OFL.txt) projeye dâhildir.
+
+## Şehir maketleri ve önceki görsel varlıklar
 
 `gorseller/anadolu/` altındaki özgün oyun çizimleri OpenAI ImageGen ile üretildi ve WebP olarak paketlendi. Bu dosyalar temsili çizimlerdir. Bilgi kartlarındaki fotoğraflar, kaynakları ve temsili çizim uyarıları ayrı tutulur.
 
-- `sofra` açılış sahnesi, `portre` konuşma kartları, `ustalar` aşçı ve rehber figürleri için kullanılır.
+- `sofra` eski açılış sahnesidir. `portre` konuşma kartları, `ustalar` aşçı ve rehber figürleri için kullanılır.
 - `bahce`, `tarla`, `ufuk` ve `yoresel` ağaç, tarım ürünü, gökyüzü ve uzak dağ çizimlerini içerir.
 - `doku` atlasındaki dokuz yüzey evlerde, yollarda, mutfakta ve tabelalarda kullanılır. `pazar` atlasında 16 malzeme çizimi bulunur.
 - `miras` atlasında Sümela Manastırı, Selimiye Camii, Efes Celsus Kütüphanesi ve Erciyes Dağı yer alır. Bu çizimler mimari veya coğrafi ölçüm kaynağı değildir.
-- `durak` kiremit çatılı miras panosudur. `sayfa` çini köşeli rehber sayfası, `pencere` lale işlemeli fotoğraf çerçevesi, `levha` bakır kenarlı bilgi ve yönlendirme şeritleri için kullanılır. Başlıklar, fotoğraflar ve kaynak bilgileri oyun içinde eklenir.
-- Başlıklarda [Fraunces](https://github.com/undercasetype/Fraunces) kullanılır. Copyright 2018 The Fraunces Project Authors. [SIL Open Font License 1.1](yazitipi/Fraunces-OFL.txt).
+- `durak` kiremit çatılı miras panosuydu. `sayfa` çini köşeli rehber sayfası, `pencere` lale işlemeli fotoğraf çerçevesi, `levha` bakır kenarlı bilgi ve yönlendirme şeritleri için hazırlanmıştı. Bu dosyalar önceki sürüme aittir.
+- Önceki sürümde başlıklarda [Fraunces](https://github.com/undercasetype/Fraunces) kullanılıyordu. Copyright 2018 The Fraunces Project Authors. [SIL Open Font License 1.1](yazitipi/Fraunces-OFL.txt).
 
 ## Önceki sürümden gelen içerikler
 Önceki sürümdeki görseller açık lisanslı kaynaklardan (Wikimedia Commons: CC0, Kamu Malı, CC BY, CC BY-SA) veya TÜBİTAK 2204 Yapay Zekâ Beyanı kapsamında Google üretken görsel altyapısı desteğiyle özgün oyun varlığı olarak hazırlanmıştır.

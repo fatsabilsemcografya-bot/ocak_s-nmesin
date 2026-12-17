@@ -3,11 +3,8 @@
 # Yazan: Öğrenci __
 # YZ beyanı: Bu dosyanın ilk iskeleti yapay zekâ desteğiyle hazırlandı.
 #
-# Türkiye'deki gerçek yol tabelalarından esinlendik:
-#   giris(il, plaka)      : şehir girişi - beyaz zemin, siyah yazı, plaka numarası
-#   turistik(metin)       : KAHVERENGİ turistik tabela - beyaz yazı (miras alanları)
-#   lokanta(yemek)        : lokantanın üstündeki tabela
-#   pano(resim, baslik)   : miras alanının önündeki fotoğraflı bilgi panosu
+# Giriş, yön ve lokanta tabelaları defterin lacivert isimliğini paylaşır.
+# Gezi panosunun boş kâğıdına her alanın gerçek fotoğrafları asılır.
 # Yazılar Label3D ile yazılır; büyük yazı tipi + kalın kenar = uzaktan okunur.
 # =====================================================================
 class_name Tabela
@@ -59,41 +56,32 @@ static func direk(yukseklik: float, x: float) -> MeshInstance3D:
 	return d
 
 
-# Şehir girişi: "38 KAYSERİ" (Türkiye'deki il giriş tabelaları gibi)
+# Yol kenarındaki levhaların pirinç halkası ve dağları yazı dışında kalır.
+static func etiket(t: Node3D, en: float, boy: float, y: float, metin: String, alt := "") -> void:
+	var pano := islemeli_pano(LEVHA, LEVHA_ALANI, en, boy)
+	pano.position.y = y
+	t.add_child(pano)
+	var ad := isimlik(metin, en * 0.58, boy * (0.46 if alt.is_empty() else 0.31))
+	ad.position = Vector3(-en * 0.085, y + boy * (0.12 if not alt.is_empty() else 0.0), 0.06)
+	t.add_child(ad)
+	if not alt.is_empty():
+		var aciklama := yazi(alt, boy * 0.17, Cini.ALTIN, Cini.LACIVERT)
+		aciklama.position = Vector3(ad.position.x, y - boy * 0.19, 0.06)
+		t.add_child(aciklama)
+
+
 static func giris(il: String, plaka: int) -> Node3D:
 	var t := Node3D.new()
-	t.add_child(direk(3.4, -1.6))
-	t.add_child(direk(3.4, 1.6))
-	t.add_child(levha(Vector3(4.2, 1.7, 0.1), Color(0.1, 0.1, 0.1), Vector3(0, 2.7, 0)))      # siyah çerçeve
-	t.add_child(levha(Vector3(4.0, 1.5, 0.12), Color(0.97, 0.97, 0.97), Vector3(0, 2.7, 0)))  # beyaz zemin
-	var ad := yazi(buyuk_harf(il), 0.55, Color(0.05, 0.05, 0.05))
-	ad.position = Vector3(0.35, 2.85, 0.07)
-	t.add_child(ad)
-	var hos := yazi("Hoş geldiniz", 0.28, Color(0.2, 0.2, 0.2))
-	hos.position = Vector3(0.35, 2.3, 0.07)
-	t.add_child(hos)
-	# Plaka kutusu (mavi şeritli)
-	t.add_child(levha(Vector3(0.95, 0.6, 0.13), Color(0.1, 0.25, 0.7), Vector3(-1.45, 2.7, 0)))
-	var no := yazi("%02d" % plaka, 0.42, Color.WHITE)
-	no.position = Vector3(-1.45, 2.7, 0.08)
-	t.add_child(no)
+	for x in [-1.6, 1.6]:
+		t.add_child(direk(3.2, x))
+	etiket(t, 5.1, 1.55, 2.7, "%02d · %s" % [plaka, il], "Hoş geldiniz")
 	return t
 
 
-# Kahverengi turistik tabela (Türkiye'de müze, ören yeri, tabiat alanı tabelaları)
 static func turistik(metin: String, alt_metin: String = "") -> Node3D:
 	var t := Node3D.new()
 	t.add_child(direk(3.0, 0))
-	var genislik := maxf(2.4, metin.length() * 0.2 + 0.6)
-	t.add_child(levha(Vector3(genislik + 0.12, 1.12, 0.08), Color.WHITE, Vector3(0, 2.6, 0)))
-	t.add_child(levha(Vector3(genislik, 1.0, 0.1), Color(0.45, 0.25, 0.1), Vector3(0, 2.6, 0)))
-	var y := yazi(metin, 0.36, Color.WHITE)
-	y.position = Vector3(0, 2.75 if alt_metin != "" else 2.6, 0.06)
-	t.add_child(y)
-	if alt_metin != "":
-		var a := yazi(alt_metin, 0.2, Color(1, 0.92, 0.75))
-		a.position = Vector3(0, 2.38, 0.06)
-		t.add_child(a)
+	etiket(t, clampf(metin.length() * 0.29, 4.2, 6.0), 1.2, 2.6, metin, alt_metin)
 	return t
 
 
@@ -124,8 +112,8 @@ static func ahsap(boy: Vector3, yer: Vector3) -> MeshInstance3D:
 	return tahta
 
 
-const LEVHA := preload("res://gorseller/anadolu/levha.webp")
-const LEVHA_ALANI := Rect2(12, 242, 2148, 240)
+const LEVHA := preload("res://gorseller/defter/levha.webp")
+const LEVHA_ALANI := Rect2(42, 45, 1166, 211)
 
 
 # Yazının genişliğini harf sayısı yerine gerçek yazı tipinden ölç.
@@ -155,13 +143,7 @@ static func islemeli_pano(doku: Texture2D, alan: Rect2, en: float, boy: float) -
 # Lokanta tabelası uzun yemek adlarında da bilgi kartının arkasına taşmaz.
 static func lokanta(yemek: String) -> Node3D:
 	var t := Node3D.new()
-	t.add_child(islemeli_pano(LEVHA, LEVHA_ALANI, 6.2, 1.64))
-	var y := isimlik(buyuk_harf(yemek), 4.98, 0.46)
-	y.position = Vector3(0, 0.16, 0.06)
-	t.add_child(y)
-	var ci := yazi("★ Coğrafi işaretli lezzet ★", 0.21, Cini.ALTIN)
-	ci.position = Vector3(0, -0.34, 0.06)
-	t.add_child(ci)
+	etiket(t, 6.2, 1.55, 0.0, yemek, "Coğrafi işaretli lezzet")
 	return t
 
 
@@ -194,9 +176,7 @@ static func pano(resim: Texture2D, baslik: String, kaynak: String) -> Node3D:
 
 
 
-# Kiremit çatının altındaki boş isimlik ve ceviz panoya her durağın kendi
-# başlığı ve fotoğrafları yerleşir. Ölçüler durak.webp üzerindeki oranlardır.
-const DURAK := preload("res://gorseller/anadolu/durak.webp")
+# Kâğıt üzerindeki başlık ve fotoğrafların boyutları levha.webp ile orantılı.
 const CERCEVE_3B := preload("res://veri/cerceve_3b.gdshader")
 const PANO_EN := 6.65
 const PANO_BOY := 5.55
@@ -204,22 +184,22 @@ const PANO_BOY := 5.55
 
 static func galeri_panosu(resimler: Array, baslik: String) -> Node3D:
 	var pano := Node3D.new()
-	var ahsap_pano := islemeli_pano(DURAK, Rect2(Vector2.ZERO, DURAK.get_size()), PANO_EN, PANO_BOY)
+	var ahsap_pano := islemeli_pano(LEVHA, Rect2(Vector2.ZERO, LEVHA.get_size()), PANO_EN, PANO_BOY)
 	ahsap_pano.position.y = PANO_BOY * 0.49
 	pano.add_child(ahsap_pano)
 
-	var ad := isimlik(baslik, PANO_EN * 0.602, 0.39)
-	ad.position = Vector3(0, PANO_BOY * 0.735, 0.045)
+	var ad := isimlik(baslik, PANO_EN * 0.493, 0.40)
+	ad.position = Vector3(-PANO_EN * 0.087, PANO_BOY * 0.865, 0.045)
 	pano.add_child(ad)
 
 	var adet := mini(resimler.size(), 3)
 	for i in adet:
 		if resimler[i] == null:
 			continue
-		var aralik := PANO_EN * 0.655 / adet
+		var aralik := PANO_EN * 0.778 / adet
 		var x := (i - (adet - 1) * 0.5) * aralik
-		var kart := foto_cerceve(resimler[i], minf(2.94, aralik - 0.065), 1.54)
-		kart.position = Vector3(x, PANO_BOY * 0.495, 0.05)
+		var kart := foto_cerceve(resimler[i], minf(2.94, aralik - 0.08), 1.85)
+		kart.position = Vector3(x, PANO_BOY * 0.54, 0.05)
 		kart.rotation.z = x * 0.024
 		pano.add_child(kart)
 	return pano
@@ -238,7 +218,7 @@ static func foto_cerceve(resim: Texture2D, en: float, boy: float) -> MeshInstanc
 	return foto
 
 
-# Yol gösteren kahverengi yön levhası (birden çok satır): [["↑", "Lokanta"], ["←", "Kale"]]
+# Yol gösteren yön levhası (birden çok satır): [["↑", "Lokanta"], ["←", "Kale"]]
 static func yon_levhasi(satirlar: Array) -> Node3D:
 	var t := Node3D.new()
 	t.add_child(direk(3.4, 0))
@@ -247,13 +227,13 @@ static func yon_levhasi(satirlar: Array) -> Node3D:
 		en = maxf(en, s[1].length() * 0.24 + 1.2)
 	for i in satirlar.size():
 		var y := 3.2 - i * 0.78
-		var renk: Color = satirlar[i][2] if satirlar[i].size() > 2 else Color(0.45, 0.25, 0.1)
-		t.add_child(levha(Vector3(en + 0.1, 0.72, 0.08), Color.WHITE, Vector3(0, y, 0)))
+		var renk: Color = satirlar[i][2] if satirlar[i].size() > 2 else Cini.LACIVERT
+		t.add_child(levha(Vector3(en + 0.1, 0.72, 0.08), Cini.KAGIT, Vector3(0, y, 0)))
 		t.add_child(levha(Vector3(en, 0.62, 0.1), renk, Vector3(0, y, 0)))
 		var ok := yazi(satirlar[i][0], 0.42, Color.WHITE)
 		ok.position = Vector3(-en / 2 + 0.35, y, 0.06)
 		t.add_child(ok)
-		var ad := yazi(satirlar[i][1], 0.34, Color.WHITE)
+		var ad := isimlik(satirlar[i][1], en - 1, 0.34)
 		ad.position = Vector3(0.2, y, 0.06)
 		t.add_child(ad)
 	return t

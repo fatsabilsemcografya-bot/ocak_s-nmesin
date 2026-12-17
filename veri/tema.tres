@@ -1,25 +1,23 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontVariation" path="res://yazitipi/kalin.tres" id="1"]
-
 [sub_resource type="StyleBoxFlat" id="Dugme"]
 content_margin_left = 12.0
 content_margin_top = 4.0
 content_margin_right = 12.0
 content_margin_bottom = 4.0
-bg_color = Color(0.04, 0.40, 0.39, 1)
+bg_color = Color(0.078, 0.412, 0.396, 1)
 border_width_top = 1
 border_width_left = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.44, 0.75, 0.67, 0.7)
+border_color = Color(1, 0.95, 0.85, 0.85)
 shadow_color = Color(0.01, 0.13, 0.15, 0.8)
 shadow_size = 1
 shadow_offset = Vector2(0, 2)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="DugmeUstunde"]
 content_margin_left = 12.0
@@ -31,33 +29,33 @@ border_width_top = 1
 border_width_left = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.44, 0.75, 0.67, 0.7)
+border_color = Color(1, 0.95, 0.85, 0.85)
 shadow_color = Color(0.01, 0.13, 0.15, 0.8)
 shadow_size = 1
 shadow_offset = Vector2(0, 2)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="DugmeBasili"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 2.0
-bg_color = Color(0.03, 0.29, 0.31, 1)
+bg_color = Color(0.063, 0.208, 0.298, 1)
 border_width_top = 1
 border_width_left = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.44, 0.75, 0.67, 0.7)
+border_color = Color(1, 0.95, 0.85, 0.85)
 shadow_color = Color(0.01, 0.13, 0.15, 0.8)
 shadow_size = 1
 shadow_offset = Vector2(0, 2)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="DugmeKapali"]
 content_margin_left = 12.0
@@ -69,14 +67,14 @@ border_width_top = 1
 border_width_left = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.44, 0.75, 0.67, 0.7)
+border_color = Color(1, 0.95, 0.85, 0.85)
 shadow_color = Color(0.01, 0.13, 0.15, 0.8)
 shadow_size = 1
 shadow_offset = Vector2(0, 2)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="CubukZemin"]
 bg_color = Color(0.2, 0.12, 0.06, 1)
@@ -85,17 +83,17 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(1, 0.85, 0.5, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="CubukDolgu"]
 bg_color = Color(0.3, 0.8, 0.3, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="Odak"]
 draw_center = false
@@ -103,18 +101,17 @@ border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(1, 0.8, 0.35, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.965, 0.73, 0.294, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 expand_margin_left = 2.0
 expand_margin_top = 2.0
 expand_margin_right = 2.0
 expand_margin_bottom = 2.0
 
 [resource]
-default_font = ExtResource("1")
 default_font_size = 19
 Button/colors/font_color = Color(1, 1, 1, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)

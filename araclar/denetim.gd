@@ -185,9 +185,20 @@ func _initialize() -> void:
 					hata("%d / %s: pano %s ile çakışıyor" % [p, durak, cubuk])
 			if not root.get_visible_rect().encloses(pano):
 				hata("%d / %s: pano ekran dışına taşıyor" % [p, durak])
+			if durak == "lokanta":
+				var liste: Rect2 = s.gezi.liste.get_global_rect()
+				if liste.intersects(pano) or liste.intersects(s.get_node("%AltCubuk").get_global_rect()):
+					hata("%d: alışveriş listesi diğer panolarla çakışıyor" % p)
+			else:
+				s.soru_sor()
+				for kare in 5:
+					await process_frame
+				if s.sk_kart.size.x > root.get_visible_rect().size.x or s.sk_kart.size.y > root.get_visible_rect().size.y:
+					hata("%d / %s: soru kartı ekran dışına taşıyor" % [p, durak])
+				s.soru_katmanini_ac(false)
 		s.queue_free()
 		await process_frame
-	print("  21 şehir ve 63 bilgi panosu açıldı")
+	print("  21 şehir, 63 bilgi panosu ve 42 soru kartı açıldı")
 	O.yeni_oyun(2)
 	O.hedef = 27
 	for tur in ["sirala", "rota", "eslestir", "ikili", "harita"]:

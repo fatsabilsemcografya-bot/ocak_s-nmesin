@@ -11,12 +11,12 @@ Araştırma özeti (forumlar ve oyun inceleme siteleri): harita tek bakışta ok
 | Ne değişti? | Neden? | Hangi dosya? |
 |---|---|---|
 | **Düz harita.** İller krem, sınırlar ince koyu çizgi, deniz açık turkuaz. Kabartma dokusu ve ahşap çerçeve kalktı. **Kırmızı ışık animasyonu korundu:** seçilen il kırmızı yanıp yükselir. Fare üstündeki il maviye döner. | Kalabalık 3B harita küçük ekranda okunmuyordu. | harita.gd, harita_ekrani.tscn |
-| **Sipariş kartı.** "🔔 Sipariş Al" → kırmızı ışık illerde koşar → 3 kart: yemeğin fotoğrafı ve adı, ama il adı **▢▢▢** ile gizli (ör. "▢▢▢ Mantısı"). | Coğrafi işaretli yemeği tanımak oyunun ilk hamlesi oldu. | oyun.gd → kart_cek(), maskeli_ad() |
-| **İli bul.** Yemeğin ilini haritada tıklayın: 2 hak, 1. tıklama +5, 2. tıklama +3. Yanlışta **sıcak/soğuk** ipucu ("♨ Sıcak! 2 il uzakta"). 💡 bölge ipucu −2 puan. | Yakınlık ipucu, yanlışı öğrenmeye çevirir. | oyun.gd → ul_dene(), sicaklik() |
+| **Sipariş kartı.** "Sipariş Al" → kırmızı ışık illerde koşar → 3 kart: yemeğin fotoğrafı ve adı, ama il adı **▢▢▢** ile gizli (ör. "▢▢▢ Mantısı"). | Coğrafi işaretli yemeği tanımak oyunun ilk hamlesi oldu. | oyun.gd → kart_cek(), maskeli_ad() |
+| **İli bul.** Yemeğin ilini haritada tıklayın: 2 hak, 1. tıklama +5, 2. tıklama +3. Yanlışta **sıcak/soğuk** ipucu ("♨ Sıcak! 2 il uzakta"). 💡 bölge ipucu −2 puan. | Yakınlık ipucu, yanlışı öğrenmeye çevirir. | oyun.gd → bul_dene(), sicaklik() |
 | **Kapma.** Bulamazsanız öteki oyuncular sırayla birer kez dener; bulan +3. Kimse bulamazsa doğru il kırmızı yanıp söner. | Bekleyen oyuncu sıkılmasın. | harita_ekrani.gd |
-| **Rota çiz.** Komşu illere tıklayarak hedefe gidin. En kısa yol = 🐪 **Kervan Ustası** +3. Yanlış yöne gidince 🧭 pusula kendiliğinden açılır. (Eski "yol sınavı = zar" kaldırıldı.) | Komşuluk bilgisi doğrudan hamle oldu. | oyun.gd → ota_puani() |
-| **Soru kartı.** Şehirde soru ekranın ortasında açılır: solda miras alanının fotoğrafı kartpostal olarak, sağda büyük soru ve 4 renkli, şekilli cevap (▲ ◆ ● ■, 1-2-3-4 tuşları). Doğru cevap yeşil yanar. | Eski ekranda yazılar küçük ve dağınıktı. Şekil, renk körü çocuklara da yardım eder. | sehir.gd → soru_sor() |
-| **📘 Gezi pasaportu.** Her doğru cevap o miras alanının **damgasını** basar (21 il × 2 = 42 damga, bölge bölge). Mutfakta "📘 Pasaport" düğmesi. | Koleksiyon, oyuna geri dönme isteği yaratır. | oyun.gd → damgalar, mutfak.gd → pasaportu_ac() |
+| **Rota çiz.** Komşu illere tıklayarak hedefe gidin. En kısa yol = 🐪 **Kervan Ustası** +3. Yanlış yöne gidince 🧭 pusula kendiliğinden açılır. (Eski "yol sınavı = zar" kaldırıldı.) | Komşuluk bilgisi doğrudan hamle oldu. | oyun.gd → rota_puani() |
+| **Soru kartı.** Şehirde soru ekranın ortasında açılır: solda miras alanının fotoğrafı kartpostal olarak, sağda büyük soru ve 4 renkli, numaralı cevap (1-2-3-4 tuşları). Doğru cevap yeşil yanar. | Eski ekranda yazılar küçük ve dağınıktı. Her seçenek kendi numarasıyla ayırt edilebilir. | sehir.gd → soru_sor() |
+| **📘 Gezi pasaportu.** Her doğru cevap o miras alanının **damgasını** basar (21 il × 2 = 42 damga, bölge bölge). Mutfakta "Gezi pasaportum" düğmesi. | Koleksiyon, oyuna geri dönme isteği yaratır. | oyun.gd → damgalar, mutfak.gd → pasaportu_ac() |
 | **Harita renklenir.** Yemeği pişirilen il bölge rengine boyanır, üstüne yemek rozeti konur. | Oyun boyunca ilerleme görünür. | harita.gd → il_rengi() |
 | **Yeni olaylar.** 🐪 Kervan Yolu (rota bonusu ×2), ⏱ Hızlı Servis (10 sn içinde bulana +2), 🧭 Usta Rehber (herkese bölge ipucu). | Her tur farklı hissettirsin. | kurallar.gd → OLAYLAR |
 | **Şef Desteği.** Puanı en düşük oyuncu bölge ipucunu bedava alır. | Geride kalan oyundan kopmasın. | oyun.gd → geride_mi() |
@@ -61,28 +61,29 @@ Araştırma özeti (forumlar ve oyun inceleme siteleri): harita tek bakışta ok
 3. ▶ (F5) ile oyunu başlatın.
 
 ## 2. Oyun nasıl oynanır?
-1. **Mutfak:** Oyun türünü (Ders modu 3 tur / Tam oyun 5 tur) ve oyuncu sayısını (2–4) seçin. Herkes **Ordu**'dan yola çıkar. Her tur bir **olay kartıyla** başlar.
-2. **Hedef kartı:** "Yola çık" deyince tahta açılır. **🎲 KART ÇEK** ile 3 Lezzet Tapu Kartı açılır; her kartta uzaklık ve kaç ürününüzün hazır olduğu yazar. Birini seçin.
-3. **Yol sınavı = zar:** 5 farklı mini oyundan biri gelir (sıralama, rota bilmecesi, eşleştirme, "hangisi daha...?", haritada bul). **Adım = 2 + doğru sayısı.** 4/4 yapana altın 🧭 pusula en kısa yolu gösterir.
-4. **Yolculuk:** Yeşil halkalı **komşu illere** tıklayın; her zıplama 1 adım. Adım biterse piyon bekler; sonraki turunuzda **aynı hedefe** kaldığınız yerden devam edersiniz.
-5. **Hedef şehir:** Karakter hedefe varınca o ilin coğrafyasına göre kurulmuş **şehir** açılır. **Önce LOKANTA:** aşçı coğrafi işaretli yemeği ve **4 ürününü** tanıtır, hangi ürünün hangi miras alanında olduğunu söyler. Sonra iki **miras alanına** gidilir: **rehber** orayı anlatır, çerçeveli **fotoğraf galerisi** açılır. Her alanda **3 soru hakkı** vardır; her doğru cevap o alanın **2 ürününden** birini kazandırır. Her ilde aynı: **4 ürün, 6 soru**. Sonra **Mutfağa dön**.
-6. **Mutfağa dönüş:** Malzemeler **dolapta, ilin rafında** saklanır. Bir yemeğin 4 ürünü tamamlanınca yemek **kendiliğinden pişer** ve masaya konur.
-7. **Kazanan:** Son tur bitince en çok **⭐ Lezzet Puanı** olan kazanır (yemek 10, ürün 1, Bölge Şefi +5, 4/4 sınav +2, seri +1). Eşitlikte en çok yemek yapan kazanır.
+
+1. Defterden **Ders modu** (3 tur) veya **Tam oyun** (5 tur) biletini seçin. **2, 3 veya 4** oyuncu puluna dokunup **Yola çık** düğmesine basın. Herkes Ordu’dan başlar.
+2. Mutfakta **Sipariş Al** ile haritaya geçin. Olay kartını okuyun ve sağ alttaki **Sipariş al** puluna basın. İl adı gizlenen üç yemekten birini seçin.
+3. Yemeğin ilini haritada bulun. İki deneme hakkınız var. Bulamazsanız diğer oyuncular sırayla birer deneme yapar.
+4. Hedefe ulaşmak için komşu illeri seçin. Kesik kırmızı çizgi geçtiğiniz yolu gösterir. En kısa yol size Kervan Ustası bonusu kazandırır.
+5. Şehirde önce lokantaya gidin. Aşçının **alışveriş listesi** dört ürünü iki durağa ayırır. Her durakta rehberin notunu okuyup soruları cevaplayın. **1–4** ile cevap verip **Enter** ile ilerleyebilirsiniz. Her alanda normalde üç soru hakkınız vardır.
+6. Mutfağa dönünce tamamlanan yemekler pişer. **Masa** ile bütün tabakları, **Dolap** ile eksik ürünleri ve **Gezi pasaportum** ile damgaları görün. **Sırayı Devret** ile diğer oyuncuya geçin.
+7. Son tur bittiğinde en çok lezzet puanı toplayan kazanır. Puanlar eşitse daha çok yemek pişiren öne geçer.
 
 ## 2a. v0.6'da yeni olanlar (danışman geri bildirimi, 8 Aralık)
 
 | Geri bildirim | Ne yaptık? |
 |---|---|
 | Şehirlerin hepsi aynı görünüyor | Her il için **coğrafya profili** yazıldı (`veri/sehir_profilleri.csv`): zemin (çimen, ova, bozkır, kar, kurak toprak), ufuk (deniz, göl, yeşil dağ, karlı dağ, volkan, tepe, düz ova), ağaç türü (ladin, fındık, zeytin, kavak, narenciye, palmiye, fıstık, elma...), tarla (gül, bağ, pamuk, ayçiçeği, haşhaş, buğday, karpuz), nehir ve hava. Kenney evleri yerine **9 yöresel ev tipi** kodla yapıldı (`betikler/ev.gd`): Karadeniz ahşap evi, Osmanlı çıkmalı evi, Ege badanalı evi, Akdeniz taş evi, Kayseri koyu kesme taş, Konya kerpiç, Doğu taş evi (toprak dam, kışın kar), Diyarbakır **siyah bazalt** (beyaz taş şeritli), Antep krem kesme taş. |
-| Tabelalar çok uzak | Giriş tabelası ve yön levhası artık **yolun hemen yanında**, kamera girişte alçaktan ve yakından bakıyor. Direkler levhanın arkasına alındı, yazılar Baloo 2 yazı tipiyle. |
+| Tabelalar çok uzak | Giriş tabelası ve yön levhası artık **yolun hemen yanında**, kamera girişte alçaktan ve yakından bakıyor. Direkler levhanın arkasına alındı, yazılar Lora ve Source Sans 3 ile yazıldı. |
 | Dokularda sıkıntı | Asıl sebep bulundu: dokularda **mipmap kapalıydı**, uzaktaki tuğla/taş karıncalanıyordu. 115 dokuda açıldı. |
-| Bilgi panosunda tek resim | Miras alanında **altın çerçeveli fotoğraf galerisi** (◀ ▶, kendiliğinden kayar) ve 3D'de 3 çerçeveli **sergi panosu**. Galeri fotoğrafları `gorseller/galeri_<plaka>_<alan sırası>_<n>.jpg`; yenisi eklenince oyun kendisi bulur. |
+| Bilgi panosunda tek resim | Miras alanında **kartpostal biçimli fotoğraf galerisi** (◀ ▶, kendiliğinden kayar) ve 3D'de 3 çerçeveli **sergi panosu**. Galeri fotoğrafları `gorseller/galeri_<plaka>_<alan sırası>_<n>.jpg`; yenisi eklenince oyun kendisi bulur. |
 | Rehber anlatsın | Yeşil yelekli **rehber karakter** panonun yanında bekler; yuvarlak çerçevede konuşan portresi ve harf harf yazılan 2-3 cümlelik anlatımı var (`miras_alanlari.csv` → `rehber` sütunu). Lokantada beyaz şapkalı **aşçı** yemeği anlatır (`oyun_illeri.csv` → `bilgi`). |
 | Sıralama soruları çok klasik | **Yol sınavı**: 5 oyun türü (`betikler/yol_oyunu.gd`). Aynı tür arka arkaya gelmez. Sıralamada cevaptan sonra yıllar/yükseklikler görünür. |
 | Miras ürünlerini şekillendir | Her ürünün **3D şekli** var (`betikler/urun.gd`): un çuvalı, domates, biber, patlıcan, sarımsak, soğan, kâsede yoğurt/pirinç/nohut, et, kaburga, döner, peynir tekerleği, süt güğümü, ekmek, pide, tereyağı, baharat kapları, tarçın, şerbet, kadayıf, ot demeti, meşe odunu... Lokanta tezgahında, alanlardaki sehpada ve **mutfak dolabında** bu şekiller duruyor. Kazanılan ürün karakterin üstünde büyüyüp döner. |
 | Soru/ürün sayısı eşit olsun | Her il **4 ürün**; her miras alanı **2 ürün + 3 soru** (`Kurallar.ALAN_URUN`, `ALAN_SORU_HAKKI`). `sorular.csv`'de `alan` sütunu eklendi: **42 alanın her birinde tam 3 soru** (126 soru) + 24 genel soru. |
 | Önce lokanta | Lokanta giriş yolunun üstünde; oraya gidilmeden miras alanı düğmeleri kilitli. |
-| Renkler | Kültürel miras bordo, doğal miras yeşil, lokanta kırmızı; düğmeler, rozetler, panel kenarları bu renklerde. Evlerde renkli pencere kanatları ve saksı çiçekleri, yollarda arnavut kaldırımı ve renkli çiçeklikler. |
+| Renkler | Kültürel miras turkuaz, doğal miras yeşil, lokanta kırmızı. Düğmeler, rozetler, panel kenarları bu renklerde. Evlerde renkli pencere kanatları ve saksı çiçekleri, yollarda arnavut kaldırımı ve renkli çiçeklikler. |
 
 **Öğrencilere iş:** `sehir_profilleri.csv` ve `miras_alanlari.csv`'deki rehber metinleri ile yeni soruları kaynaklardan (il kültür turizm müdürlüğü, TÜRKPATENT, Kültür Portalı) **doğrulayın**; yanlış bulursanız CSV'yi düzeltin.
 
@@ -92,11 +93,11 @@ Kurallar **değişmedi**. Değişenler:
 | Geri bildirim | Ne yaptık? |
 |---|---|
 | Çözünürlükler çok düşük | Oyun artık ekranın kendi çözünürlüğünde çiziliyor (1080p'de 1920×1080). Harita zemini 1280'den **5120 piksele** çıktı; gerçek yükselti verisinden yeniden çizildi. 3D model dokuları 512'den 1024 piksele çıktı. Kenar yumuşatma (MSAA 4x) ve doku süzme açıldı. Fotoğraflar 480'den 1600 piksele indiriliyor. |
-| Yazılar okunmuyor | Yeni yazı tipi **Baloo 2** (Türkçe harfli, kalın, OFL lisanslı). Bütün yazılar büyütüldü ve koyu kenarlıklı. Haritadaki il adları **sabit boyutlu**: kamera uzaklaşsa da küçülmez. |
+| Yazılar okunmuyor | Başlıklarda **Lora**, diğer metinlerde **Source Sans 3** kullanılır. Bütün yazılar büyütüldü ve koyu kenarlıklı. Haritadaki il adları **sabit boyutlu**: kamera uzaklaşsa da küçülmez. |
 | Haritadaki görseller kötü | Harita üstündeki bulanık fotoğraf kartları kaldırıldı. Yerine her oyun ilinde **küçük bayrak + il adı** var. Fareyi bir ilin üstüne getirince sol üstte yemeğin **büyük fotoğrafı** çıkıyor. |
 | Sorular hep aynı | Soru bankası **10'dan 87 soruya** çıktı (her il için 3 soru + 24 genel soru), sıralama soruları **4'ten 14'e**. Oyun ayrıca kendisi soru üretiyor. **Bir oyunda sorulan soru tekrar sorulmuyor**; şıkların yeri her seferinde karışıyor. |
 | Hareket eden karakter | Her oyuncunun **yürüyen bir karakteri** var (renkli halka ve numara ile). Haritada ile tıklayınca o ile yürüyor; şehirde fareyle tıklayarak ya da **W A S D** tuşlarıyla yürüyor. |
-| Tabelalar ve mekânlar | Şehir girişinde Türkiye'deki gibi **il giriş tabelası** (plaka + "Hoş geldiniz"), miras alanlarında **kahverengi turistik yer tabelası**, lokantada **"Coğrafi işaretli lezzet"** tabelası. Her miras alanı için türüne göre bir **3D yapı**: kale, cami, antik kent, köprü, medrese, türbe, anıt, manastır, höyük, dağ, göl, şelale (akan su), kanyon, delta, bahçe. |
+| Tabelalar ve mekânlar | Şehir girişinde Türkiye'deki gibi **il giriş tabelası** (plaka + "Hoş geldiniz"), miras alanlarında **lacivert turistik yer tabelası**, lokantada **"Coğrafi işaretli lezzet"** tabelası. Her miras alanı için türüne göre bir **3D yapı**: kale, cami, antik kent, köprü, medrese, türbe, anıt, manastır, höyük, dağ, göl, şelale (akan su), kanyon, delta, bahçe. |
 
 ### Şehirde nasıl oynanır?
 - **Fareyle:** Yola tıklayın, karakter oraya yürür. Binaya ya da tabelaya tıklayınca oraya gider. Alttaki **Batıdaki alan / Lokanta / Doğudaki alan** düğmeleri de aynı işi yapar.
@@ -115,7 +116,7 @@ Oyunun kuralları **hiç değişmedi**. Değişen, görünüşü:
 - **3D mutfak:** Ahşap zeminli, fayanslı bir mutfak. Solda **ocak** (üstünde tencere, altında yanan ateş, titreyen ışık), ortada örtülü **masa** ve sandalyeler, arka duvarda **malzeme dolabı**, tavanda lamba.
 - **Masa:** Pişen her yemek için masaya gerçek bir **ahşap tabak** konur; tabağın içinde yemeğin fotoğrafı, üstünde adı yazar.
 - **Dolap:** 21 il için 21 bölmeli raf. Toplanan her malzeme rafa renkli bir **kavanoz** olarak konur. Rafın arkasında yemeğin fotoğrafı durur (pişince tam renkli olur). Raf rengi: krem = eksik, sarı = pişirmeye hazır, yeşil = pişti. Farenizi bir rafın üstüne getirin: sağ altta o ilin malzeme listesi çıkar.
-- **Kamera düğmeleri** (sağ alt): **Mutfak** (genel bakış), **Masa** (tabaklara yakın), **Dolap** (raflara yakın). Kamera yumuşakça kayar. Yemek pişince kamera kendiliğinden masaya döner.
+- **Kamera düğmeleri** (sağ alt): **Mutfak** (genel bakış), **Masa** (tabaklara yakın), **Dolap** (raflara yakın). Kamera yumuşakça kayar. Yemek pişince mutfak sayfasında son beş tabak görünür.
 - **3D harita (oyun tahtası):** Türkiye haritası tahta bir masanın üstünde duran **kabartmalı bir oyun tahtasıdır**. Her il ayrı bir 3D parçadır ve üstünde gerçek dağlar/ovalar görünür.
   - Gidilebilecek iller **sarı** olur ve **yükselir**; üstlerinde bayrak ve il adı durur (v0.5).
   - RASTGELE'ye basınca kırmızı il **yukarı fırlayarak** iller arasında gezer.
@@ -147,7 +148,7 @@ Düğmeler ve yazılar hâlâ 2D'dir: `Arayuz` adlı katmandadır (CanvasLayer) 
 ## 2c. v0.3'te gelenler
 - **Gerçek harita:** Haritanın zemininde gerçek bir kabartma haritası var: dağlar, ovalar, göller ve akarsular görünür. İller yarı saydam boyanır, böylece altlarındaki yer şekilleri görünür. Kaynak: Natural Earth (kamu malı).
 - **Fotoğraflar:** İl ekranında yemeğin fotoğrafı çıkar. Bir miras alanına gidince o alanın fotoğrafı gelir. Mutfaktaki raflarda yemeklerin soluk fotoğrafı durur, yemek pişince renklenir. Masada pişen yemekler fotoğraflarıyla görünür.
-- **Görsel kaynakları:** Mutfaktaki "Görsel kaynakları" düğmesi her fotoğrafın sahibini ve lisansını gösterir. Lisanslar bunu şart koşar: **bu ekranı ve fotoğrafların altındaki küçük yazıları silmeyin.** Tam liste: `GORSEL_KAYNAKLARI.md`.
+- **Görsel kaynakları:** Mutfaktaki "Kaynaklar ve lisanslar" düğmesi her fotoğrafın sahibini ve lisansını gösterir. Lisanslar bunu şart koşar: **bu ekranı ve fotoğrafların altındaki küçük yazıları silmeyin.** Tam liste: `GORSEL_KAYNAKLARI.md`.
 - **Fotoğraf değiştirmek / eklemek:** Resmi `gorseller/` klasörüne, CSV'nin `gorsel` sütunundaki adla koyun ve `veri/gorsel_kaynaklari.csv`'ye bir satır ekleyin. Kendi çektiğiniz fotoğraflarda yazar olarak ekip kodunuzu yazın. İnternetten alacağınız fotoğraf **yalnızca** CC0, kamu malı, CC BY ya da CC BY-SA lisanslı olmalı.
 
 ## 3. Projenin haritası
@@ -173,7 +174,7 @@ Düğmeler ve yazılar hâlâ 2D'dir: `Arayuz` adlı katmandadır (CanvasLayer) 
 | `sahneler/sehir.tscn` + `betikler/sehir.gd` | Hedef şehir: yollar, lokanta, miras alanları, sorular | Öğrenci 1 ve 2 |
 | `betikler/mekan.gd` | Miras alanı türüne göre 3D yapı (kale, cami, şelale...) | Öğrenci 1 |
 | `betikler/tabela.gd` | İl giriş, turistik yer ve lokanta tabelaları | Öğrenci 1 |
-| `yazitipi/` | Baloo 2 yazı tipi (OFL) | – |
+| `yazitipi/` | Lora ve Source Sans 3 yazı tipleri (OFL) | – |
 | `betikler/veri.gd`, `betikler/kayit.gd` | Dosyaları okur; anonim oyun kaydı tutar | (dokunmanız gerekmez) |
 
 Jüriye: **"İçerik tablolarda, kurallar bir dosyada, ekran ayrı dosyalarda."**
@@ -188,7 +189,7 @@ CSV dosyalarını Excel'de açın. **Kaydederken "CSV UTF-8 (virgülle ayrılmı
 > ⚠ **21 ilin yemekleri, malzemeleri, miras alanları ve 87 soru ÖRNEKTİR.** Her satırı TÜRKPATENT Coğrafi İşaret Platformu'ndan ve resmî kaynaklardan doğrulayın; kaynağı envanter tablosuna yazın. Listeniz farklıysa satırları kendi illerinizle değiştirin.
 
 ## 5. Oyun kaydı (öğretmen için)
-Mutfaktaki **Kayıt klasörü (öğretmen)** düğmesi kayıt klasörünü açar (Windows: `%APPDATA%\Godot\app_userdata\Ocak Sönmesin\`). Dosyalar Excel'de açılır: `oturum;saat;sure_sn;oyuncu;eylem;il;sonuc` (v0.8: `sure_sn` oyunun açılışından beri geçen saniye; bir turun kaç dakika sürdüğünü buradan hesaplayın). İsim yoktur. Örneğin `siralama` satırında doğru oranı, `soru_...` satırında doğru (1) / yanlış (0) yazar.
+Mutfaktaki **Öğretmen kayıtları** düğmesi kayıt klasörünü açar (Windows: `%APPDATA%\Godot\app_userdata\Ocak Sönmesin\`). Dosyalar Excel'de açılır: `oturum;saat;sure_sn;oyuncu;eylem;il;sonuc` (v0.8: `sure_sn` oyunun açılışından beri geçen saniye; bir turun kaç dakika sürdüğünü buradan hesaplayın). İsim yoktur. Örneğin `siralama` satırında doğru oranı, `soru_...` satırında doğru (1) / yanlış (0) yazar.
 
 ## 6. 18 Aralık'a kadar plan
 | Tarih | İş | Bitti mi? |
