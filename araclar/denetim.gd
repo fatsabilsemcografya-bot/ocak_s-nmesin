@@ -170,6 +170,7 @@ func _initialize() -> void:
 		root.add_child(s)
 		s.set_process(false)
 		s.karakter.set_process(false)
+		var portreler := []
 		for durak in ["lokanta", "bati", "dogu"]:
 			s.bulundugu_durak = durak
 			if durak == "lokanta":
@@ -179,6 +180,12 @@ func _initialize() -> void:
 			# İç içe kapların minimum boyutlarının yerleşmesini bekle.
 			for kare in 5:
 				await process_frame
+			var portre = s.get_node("%Portre").texture
+			if portre == null or portre in portreler:
+				hata("%d / %s: aşçı ve iki gezgin için ayrı portreler bekleniyor" % [p, durak])
+			portreler.append(portre)
+			if s.gezi.gezgin.visible != (durak != "lokanta"):
+				hata("%d / %s: gezgin çiziminin görünürlüğü yanlış" % [p, durak])
 			var pano: Rect2 = s.get_node("%SagPanel").get_global_rect()
 			for cubuk in ["UstCubuk", "AltCubuk"]:
 				if pano.intersects(s.get_node("Arayuz/" + cubuk).get_global_rect()):

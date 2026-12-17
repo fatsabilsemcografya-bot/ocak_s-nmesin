@@ -8,6 +8,7 @@ extends Node3D
 const KARAKTER_SAHNESI := preload("res://sahneler/karakter.tscn")
 const UFUK := preload("res://gorseller/anadolu/ufuk.webp")
 const ARNAVUT := preload("res://dokular/cobblestone_floor_01.jpg")
+const REHBERLER := preload("res://gorseller/defter/rehber.webp")
 const GEZI_SAYFASI := preload("res://betikler/gezi_sayfasi.gd")
 var gezi := GEZI_SAYFASI.new()
 const CERCEVE_SHADER := preload("res://veri/cerceve_ui.gdshader")
@@ -37,7 +38,7 @@ var galeri_dosyalari: Array = []
 var galeri_no: int = 0
 var galeri_sayaci: float = 0.0
 var panel_modu: String = ""
-var portreler: Dictionary = {}
+static var portreler: Dictionary = {}
 var tezgah_urunleri: Dictionary = {}
 var galeri_materyali: ShaderMaterial
 var lokanta_cerceve_stili := StyleBoxEmpty.new()
@@ -451,7 +452,7 @@ func alanlari_kur() -> void:
 		pano.rotation_degrees.y = -50 * yon
 		pano.scale = Vector3.ONE * 0.73
 		dunya.add_child(pano)
-		var rehber := Atolye.maket(Atolye.USTALAR, 1, 2, 1, 2.0)
+		var rehber := Atolye.maket(REHBERLER, 0, 1, 1, 1.8)
 		rehber.position += onu + Vector3(yon * 3.0, 0, 2.45)
 		dunya.add_child(rehber)
 		var sehpa_yeri := onu + Vector3(yon * 1.2, 0, -3.0)
@@ -508,8 +509,15 @@ func tarlalari_ve_agaclari_kur() -> void:
 
 # Yakın planda rehberler, sahnede hareketli 3B karakterler.
 func portreleri_kur() -> void:
-	portreler["asci"] = Atolye.hucre(Atolye.PORTRE, 0, 2, 1)
-	portreler["rehber"] = Atolye.hucre(Atolye.PORTRE, 1, 2, 1)
+	if portreler.is_empty():
+		portreler["asci"] = Atolye.hucre(Atolye.PORTRE, 0, 2, 1)
+		# Panodaki iki çocuk ilk ve ikinci miras alanını sırayla anlatır.
+		var resim := REHBERLER.get_image()
+		var yuzler := {"kiz": Rect2i(206, 66, 354, 354), "erkek": Rect2i(498, 0, 348, 348)}
+		for kim in yuzler:
+			var yuz := resim.get_region(yuzler[kim])
+			yuz.generate_mipmaps()
+			portreler[kim] = ImageTexture.create_from_image(yuz)
 	var maske := ShaderMaterial.new()
 	maske.shader = preload("res://veri/portre.gdshader")
 	%Portre.material = maske
@@ -793,6 +801,7 @@ func lokanta_goster() -> void:
 func alana_vardi(durak: Dictionary) -> void:
 	secilen_alan = durak["alan"]
 	secilen_sira = durak["sira"]
+	var anlatan := "kiz" if secilen_sira == 0 else "erkek"
 	sayfayi_ac(secilen_sira)
 	album_basligi(secilen_alan["alan"], secilen_alan["tur"])
 	%Mesaj.text = "%s   •   %s     |     Rehberi dinle, soruları cevapla ve pasaportuna damga kazan." % [secilen_alan["tur"], secilen_alan["alan"]]
@@ -801,7 +810,7 @@ func alana_vardi(durak: Dictionary) -> void:
 		panel_modu = "kilitli"
 		galeri_ac([], false, false)
 		%RehberSatiri.visible = true
-		konusan("rehber", "Rehber", "Hoş geldiniz! Önce LOKANTAYA uğrayın: aşçı size hangi ürünleri arayacağınızı anlatacak.", RENK_DOGAL)
+		konusan(anlatan, "Gezgin rehber", "Hoş geldiniz! Önce LOKANTAYA uğrayın: aşçı size hangi ürünleri arayacağınızı anlatacak.", RENK_DOGAL)
 		%Urunler.visible = false
 		%SoruMetni.visible = false
 		%SoruSonuc.visible = false
@@ -816,7 +825,7 @@ func alana_vardi(durak: Dictionary) -> void:
 		seri.push_front(seri.pop_at(1))
 	galeri_ac(seri, true, false)
 	%RehberSatiri.visible = true
-	konusan("rehber", "Rehber", secilen_alan.get("rehber", ""), tur_rengi(secilen_alan))
+	konusan(anlatan, "Gezgin rehber", secilen_alan.get("rehber", ""), tur_rengi(secilen_alan))
 	urun_cipleri(secilen_sira)
 	%SoruMetni.visible = false
 	%SoruSonuc.visible = false

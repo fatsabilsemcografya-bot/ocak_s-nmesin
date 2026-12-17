@@ -6,9 +6,11 @@ Ordu’dan yola çık, siparişin hangi ile ait olduğunu bul ve yolunu komşu i
 
 ## Gezginin Defteri
 
+Kapakta haritayı inceleyen iki çocuk yolculuk boyunca sana eşlik eder. Her şehirde ilk miras alanını kız gezgin, ikinciyi erkek gezgin tanıtır.
+
 Defterin sağ sayfasındaki otobüs bileti ders modunu, tramvay bileti tam oyunu açar. Oyuncu sayısını pullardan seç. Kayıtlı bir oyun varsa **Devam et** ile kaldığın turu açabilirsin.
 
-![Ocak Sönmesin açılış ekranı](onizleme/kapak.webp)
+![Ocak Sönmesin kapağında haritayı inceleyen iki çocuk gezgin](onizleme/kapak.webp)
 
 ## Oyunu çalıştırma
 
@@ -26,7 +28,7 @@ Aşçının alışveriş listesi her malzemeyi bulacağın durağı gösterir. D
 | --- | --- |
 | ![İl sınırları ve kabartma](onizleme/v09_04_lezzet_haritasi.webp) | ![Üç sipariş kartı](onizleme/v09_06_siparis_kartlari.webp) |
 | **Trabzon’da lokanta** | **Sümela Manastırı** |
-| ![Akçaabat Köftesi için malzemeler](onizleme/v09_sehir_61_lokanta.webp) | ![Miras panosu ve rehber](onizleme/v09_sehir_61_alan.webp) |
+| ![Akçaabat Köftesi için malzemeler](onizleme/v09_sehir_61_lokanta.webp) | ![Sümela Manastırı önündeki iki çocuk gezgin ve bilgi kartı](onizleme/v09_sehir_61_alan.webp) |
 | **Mutfak ve sofra** | **Gezi pasaportu** |
 | ![Mutfakta beş tabak](onizleme/v09_01_mutfak_genel.webp) | ![Bölgelere göre toplanan damgalar](onizleme/v09_03b_pasaport.webp) |
 | **Komşu illerden rota çizimi** | **Soru ve kartpostal** |

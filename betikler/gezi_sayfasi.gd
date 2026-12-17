@@ -2,7 +2,7 @@
 # alttaki 3B dünya ve kamera çalışmaya devam eder.
 extends Control
 
-const GEZGIN := preload("res://gorseller/defter/gezgin.webp")
+const GEZGINLER := preload("res://gorseller/defter/gezgin.webp")
 const SUMELA := preload("res://gorseller/defter/sumela.webp")
 const LOKANTA := preload("res://gorseller/defter/sofra.webp")
 var zemin := TextureRect.new()
@@ -35,13 +35,14 @@ func _ready() -> void:
 	manzara.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	baski.shader = preload("res://veri/suluboya.gdshader")
 	baski.set_shader_parameter("kagit", Cini.SAYFA)
-	gezgin.texture = GEZGIN
+	gezgin.texture = GEZGINLER
 	gezgin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	gezgin.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
-	gezgin.offset_left = 20
-	gezgin.offset_right = 322
-	gezgin.offset_top = -465
-	gezgin.offset_bottom = -62
+	# İki gezginin kare çizimini sayfanın sol altına, manzaranın önüne yerleştir.
+	gezgin.offset_left = 8
+	gezgin.offset_right = 368
+	gezgin.offset_top = -438
+	gezgin.offset_bottom = -78
 	etiket.position = Vector2(36, 91)
 	etiket.rotation_degrees = -5
 	etiket.add_theme_font_override("font", Cini.BASLIK)
@@ -69,13 +70,16 @@ func ac(il: String, plaka: int, sira: int) -> void:
 	if lokanta:
 		listeyi_yaz(plaka)
 	gezgin.visible = not lokanta
-	manzara.flip_h = lokanta
+	manzara.offset_left = 0
 	manzara.material = null
 	manzara.anchor_right = 1
 	manzara.offset_right = 0
 	manzara.visible = true
 	kaynak.text = "Temsili çizim   ·   Gezginin Defteri"
 	if lokanta:
+		# Mutfakta sağda duran çocukları lokantada da aynalamadan göster.
+		manzara.offset_left = -520
+		manzara.offset_right = -520
 		manzara.texture = LOKANTA
 	elif sumela:
 		manzara.texture = SUMELA
@@ -94,7 +98,7 @@ func ac(il: String, plaka: int, sira: int) -> void:
 	kaynak.size.x = minf(632.0, kaynak.get_theme_font("font").get_string_size(kaynak.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 23)
 	etiket.text = "%02d  ·  %s" % [plaka, il]
 	etiket.reset_size()
-	# Lokantada aşçının yüzünü açık bırak.
+	# Lokantada gezginlerin yüzlerini açık bırak.
 	etiket.position = Vector2(18, 76) if lokanta else Vector2(36, 91)
 	etiket.scale = Vector2.ONE * minf(0.74, 194.0 / etiket.size.x) if lokanta else Vector2.ONE
 	show()
