@@ -1,21 +1,28 @@
-; Ocak Sönmesin - proje ayar dosyası (Godot 4.7)
-; Bu dosyayı elle değiştirmeyin; ayarları Godot'ta Proje > Proje Ayarları menüsünden yapın.
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
 [application]
 
-config/name="Ocak Sönmesin"
-run/main_scene="res://sahneler/mutfak.tscn"
+config/name="Ocak Sönmesin v1.0"
+run/main_scene="res://sahneler/uygulama.tscn"
 config/features=PackedStringArray("4.7")
 
 [autoload]
 
 Kurallar="*res://betikler/kurallar.gd"
 Veri="*res://betikler/veri.gd"
+Dokunma="*res://betikler/dokunma.gd"
 Kayit="*res://betikler/kayit.gd"
 Oyun="*res://betikler/oyun.gd"
 Ses="*res://betikler/ses.gd"
+Olcme="*res://betikler/olcme.gd"
 
 [display]
 
@@ -34,5 +41,11 @@ theme/custom="res://veri/tema.tres"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-anti_aliasing/quality/msaa_3d=2
 textures/default_filters/anisotropic_filtering_level=3
+anti_aliasing/quality/msaa_3d=2
+
+[importer_defaults]
+
+texture={
+"mipmaps/generate": true
+}

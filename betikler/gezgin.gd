@@ -10,6 +10,7 @@ const BOT := Color("482c25")
 const KOT := Color("1d485a")
 
 var yuruyor := false
+var tempo := 1.0          # adım hızı çarpanı (karakter.gd verir)
 var adim := 0.0
 var agirlik := 0.0
 var govde := Node3D.new()
@@ -92,7 +93,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	agirlik = move_toward(agirlik, 1.0 if yuruyor else 0.0, delta * 8.0)
-	adim = fmod(adim + delta * 15.0, TAU)
+	adim = fmod(adim + delta * 15.0 * tempo, TAU)
 	var vurus := sin(adim) * agirlik
 	govde.position.y = 0.46 + absf(vurus) * 0.045
 	govde.rotation.x = 0.12 * agirlik + 0.02 * sin(Time.get_ticks_msec() * 0.003)

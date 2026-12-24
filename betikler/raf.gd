@@ -5,7 +5,7 @@
 #
 # Rafın arkasında ilin arka plansız (şeffaf PNG) yemek görseli durur.
 # Toplanan her ürün rafa kendi 3B ŞEKLİYLE konur (urun.gd).
-# Fare rafın üstüne gelince bilgi kutusu açılır, ayrılınca kapanır.
+# Fare rafın üstüne gelince (ya da rafa dokununca) bilgi kutusu açılır.
 # =====================================================================
 extends Node3D
 

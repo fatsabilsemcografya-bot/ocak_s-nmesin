@@ -33,6 +33,7 @@ var secilen_alan: Dictionary = {}
 var secilen_sira: int = 0
 var soru: Dictionary = {}
 var kamera_bakisi := Vector3.ZERO
+var kamera_yonu: float = PI      # v0.9.1: kamera karakteri arkasından izler; PI = kuzeye
 var rng := RandomNumberGenerator.new()
 var galeri_dosyalari: Array = []
 var galeri_no: int = 0
@@ -69,7 +70,10 @@ func _ready() -> void:
 
 	karakter = KARAKTER_SAHNESI.instantiate()
 	add_child(karakter)
-	karakter.hiz = 8.5   # v0.8: daha hızlı yürüyüş, daha az bekleme
+	karakter.scale = Vector3.ONE * 1.3   # v0.9.1: sokakta daha rahat görünsün
+	karakter.hiz = 5.0                    # v0.8 hızlı yürüyüş korunur (1.3 x 5 ≈ 6,5 m/sn)
+	karakter.yurunur_mu = yurunur_mu      # v0.9.1: klavyeyle evlerin / çeşmenin içine girilmesin
+	yol_agini_kur()
 	var o_renk: Color = Oyun.OYUNCU_RENKLERI[Oyun.sira % 4]
 	karakter.renk_ver(o_renk)
 	karakter.isinla(GIRIS + Vector3(0, 0, 5))
@@ -103,7 +107,7 @@ func _ready() -> void:
 	%SagPanel.visible = false
 	%MutfagaDonDugmesi.visible = false
 	dugmeleri_guncelle()
-	%Mesaj.text = "%s'e hoş geldiniz! %s ÖNCE LOKANTAYA uğrayın: aşçı size hangi ürünleri arayacağınızı anlatacak.  (Kısayollar: cevaplar için 1-2-3-4, devam için Enter)" % [il["il"], profil.get("aciklama", "")]
+	%Mesaj.text = "%s hoş geldiniz! %s ÖNCE LOKANTAYA uğrayın: aşçı size hangi ürünleri arayacağınızı anlatacak.  (Kısayollar: cevaplar için 1-2-3-4, devam için Enter)" % [Veri.ekli(il["il"], "e"), profil.get("aciklama", "")]
 	ust_bilgiyi_yaz()
 
 
@@ -527,36 +531,121 @@ func portreleri_kur() -> void:
 # ---------------------------------------------------------------------
 # YÜRÜME VE KAMERA
 # ---------------------------------------------------------------------
-func yol_kollari() -> Array:
-	return [[MEYDAN, GIRIS], [MEYDAN, BATI_ALAN_ONU], [MEYDAN, DOGU_ALAN_ONU], [Vector3(0, 0, 16), LOKANTA_ONU]]
+# ---------------------------------------------------------------------
+# YÜRÜME: tıklanan yere yollardan git (v0.9.1: çeşmenin içinden geçmez)
+# ---------------------------------------------------------------------
+# Yürünebilir alan: yollar + meydan, ortadaki çeşme hariç. Dikdörtgenler, karakterin
+# MERKEZİNİN gidebileceği yerdir (kenarlardan karakter yarıçapı kadar içeride).
+#   [x_en_az, x_en_cok, z_en_az, z_en_cok]
+const YURUNUR_YOLLAR := [
+	[-1.85, 1.85, -1.0, 45.5],       # giriş yolu (güney-kuzey)
+	[-22.6, 22.6, -1.85, 1.85],      # doğu-batı yolu (miras alanlarına)
+	[1.0, 3.2, 14.6, 17.4],          # lokanta önü (tezgaha kadar)
+]
+const MEYDAN_ICI := 6.65             # meydan diski (yarıçap)
+const CESME_DISI := 2.6              # çeşmenin çevresine bu kadar yaklaşılamaz
+const HALKA := 3.6                   # çeşmenin çevresinden dolaşılan halka
+
+var yol_agi := AStar3D.new()          # meydandaki halka + yolların uçları
 
 
-func yola_yansit(nokta: Vector3) -> Array:
-	var en_iyi := [0, MEYDAN, INF]
-	var kollar := yol_kollari()
-	for i in kollar.size():
-		var y := Geometry3D.get_closest_point_to_segment(Vector3(nokta.x, 0, nokta.z), kollar[i][0], kollar[i][1])
-		var uzaklik := y.distance_to(Vector3(nokta.x, 0, nokta.z))
-		if uzaklik < en_iyi[2]:
-			en_iyi = [i, y, uzaklik]
+func yurunur_mu(yer: Vector3) -> bool:
+	var uzaklik := Vector2(yer.x, yer.z).length()
+	if uzaklik < CESME_DISI:
+		return false
+	if uzaklik <= MEYDAN_ICI:
+		return true
+	for d in YURUNUR_YOLLAR:
+		if yer.x >= d[0] and yer.x <= d[1] and yer.z >= d[2] and yer.z <= d[3]:
+			return true
+	return false
+
+
+# İki nokta arası düz çizgide yürünebilir mi? (30 cm'de bir bakılır)
+func dogrudan_gidilir(a: Vector3, b: Vector3) -> bool:
+	var adim := maxi(2, ceili(a.distance_to(b) / 0.3))
+	for i in adim + 1:
+		if not yurunur_mu(a.lerp(b, float(i) / adim)):
+			return false
+	return true
+
+
+# Tıklanan yer yürünebilir değilse (ev, çimen, çeşme) ona en yakın yürünebilir nokta
+func en_yakin_yurunur(yer: Vector3) -> Vector3:
+	yer.y = 0
+	if yurunur_mu(yer):
+		return yer
+	var adaylar: Array = []
+	for d in YURUNUR_YOLLAR:
+		adaylar.append(Vector3(clampf(yer.x, d[0], d[1]), 0, clampf(yer.z, d[2], d[3])))
+	var duz := Vector2(yer.x, yer.z)
+	var yon := duz.normalized() if duz.length() > 0.01 else Vector2(0, 1)
+	adaylar.append(Vector3(yon.x, 0, yon.y) * clampf(duz.length(), CESME_DISI + 0.05, MEYDAN_ICI - 0.05))
+	var en_iyi: Vector3 = adaylar[0]
+	for aday in adaylar:
+		if yurunur_mu(aday) and (not yurunur_mu(en_iyi) or aday.distance_to(yer) < en_iyi.distance_to(yer)):
+			en_iyi = aday
 	return en_iyi
 
 
+# Yol ağı: çeşmenin çevresinde 12 noktalı halka; giriş, lokanta ve iki miras alanı
+# bu halkaya bağlanır. Karakter çeşmenin İÇİNDEN değil ÇEVRESİNDEN dolaşır.
+func yol_agini_kur() -> void:
+	yol_agi.clear()
+	var n := 12
+	for i in n:
+		var aci := TAU * i / n
+		yol_agi.add_point(i, Vector3(sin(aci), 0, cos(aci)) * HALKA)
+		if i > 0:
+			yol_agi.connect_points(i, i - 1)
+	yol_agi.connect_points(0, n - 1)
+	var uclar := {"giris": GIRIS + Vector3(0, 0, 5), "kavsak": Vector3(0, 0, 16), "lokanta": LOKANTA_ONU,
+		"bati": BATI_ALAN_ONU, "dogu": DOGU_ALAN_ONU}
+	var no := n
+	var kimlik := {}
+	for ad in uclar:
+		yol_agi.add_point(no, uclar[ad])
+		kimlik[ad] = no
+		no += 1
+	yol_agi.connect_points(kimlik["giris"], kimlik["kavsak"])
+	yol_agi.connect_points(kimlik["kavsak"], kimlik["lokanta"])
+	yol_agi.connect_points(kimlik["kavsak"], 0)              # halkanın güney noktası (+z)
+	yol_agi.connect_points(kimlik["bati"], n * 3 / 4)        # batı noktası (-x)
+	yol_agi.connect_points(kimlik["dogu"], n / 4)            # doğu noktası (+x)
+
+
+# Bir noktadan düz çizgiyle ulaşılabilen en yakın ağ noktası
+func gorunen_dugum(yer: Vector3) -> int:
+	var liste: Array = Array(yol_agi.get_point_ids())
+	liste.sort_custom(func(a, b): return yol_agi.get_point_position(a).distance_to(yer) < yol_agi.get_point_position(b).distance_to(yer))
+	for id in liste:
+		if dogrudan_gidilir(yer, yol_agi.get_point_position(id)):
+			return id
+	return liste[0]
+
+
+# Başlangıçtan hedefe yürünecek noktalar (A* + gereksiz köşeleri atma)
+func yol_bul(bas: Vector3, son: Vector3) -> Array:
+	bas = en_yakin_yurunur(bas)
+	son = en_yakin_yurunur(son)
+	if dogrudan_gidilir(bas, son):
+		return [son]
+	var ara: Array = Array(yol_agi.get_point_path(gorunen_dugum(bas), gorunen_dugum(son)))
+	var noktalar: Array = [bas] + ara + [son]
+	# İp germe: bir noktadan, düz gidilebilen EN UZAK noktaya atla (zikzak olmasın)
+	var sade: Array = []
+	var i := 0
+	while i < noktalar.size() - 1:
+		var j := noktalar.size() - 1
+		while j > i + 1 and not dogrudan_gidilir(noktalar[i], noktalar[j]):
+			j -= 1
+		sade.append(noktalar[j])
+		i = j
+	return sade
+
+
 func yerine_yuru(hedef_nokta: Vector3) -> void:
-	var simdi := yola_yansit(karakter.position)
-	var hedef := yola_yansit(hedef_nokta)
-	var noktalar: Array = []
-	if simdi[0] != hedef[0] and simdi[1].distance_to(MEYDAN) > 1.0:
-		var kavsak: Vector3 = Vector3(0, 0, 16) if (simdi[0] == 3 and hedef[0] == 0) or (simdi[0] == 0 and hedef[0] == 3) else MEYDAN
-		if simdi[0] == 3 and kavsak == MEYDAN:
-			noktalar.append(Vector3(0, 0, 16))
-		noktalar.append(kavsak)
-		if hedef[0] == 3 and kavsak == MEYDAN:
-			noktalar.append(Vector3(0, 0, 16))
-	elif hedef[0] == 3 and simdi[0] != 3:
-		noktalar.append(Vector3(0, 0, 16))
-	noktalar.append(hedef[1])
-	karakter.yol_izle(noktalar)
+	karakter.yol_izle(yol_bul(karakter.position, hedef_nokta))
 
 
 func duraga_git(ad: String) -> void:
@@ -615,15 +704,27 @@ func _unhandled_input(olay: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if soru_katmani and soru_katmani.visible:
 		return
-	var yon := Vector3(Input.get_axis("ui_left", "ui_right"), 0, Input.get_axis("ui_up", "ui_down"))
-	for tus in [[KEY_A, Vector3.LEFT], [KEY_D, Vector3.RIGHT], [KEY_W, Vector3.FORWARD], [KEY_S, Vector3.BACK]]:
+	# Klavye: yönler KAMERAYA göre (W = ekranın içine doğru)
+	var tuslar := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+	for tus in [[KEY_A, Vector2.LEFT], [KEY_D, Vector2.RIGHT], [KEY_W, Vector2.UP], [KEY_S, Vector2.DOWN]]:
 		if Input.is_physical_key_pressed(tus[0]):
-			yon += tus[1]
+			tuslar += tus[1]
+	var bakis_yonu := -kamera.global_basis.z
+	bakis_yonu.y = 0
+	bakis_yonu = bakis_yonu.normalized() if bakis_yonu.length() > 0.01 else Vector3.FORWARD
+	var sag := Vector3(-bakis_yonu.z, 0, bakis_yonu.x)
+	var yon := sag * tuslar.x - bakis_yonu * tuslar.y
 	if yon.length() > 0.1 or (not karakter.yuruyor and karakter.elle_yuruyor):
 		karakter.elle_yuru(yon, delta)
-	var kamera_yeri := karakter.position + Vector3(0, 5.5, 9.0)
-	var bakis := karakter.position + Vector3(0, 1.2, -2.0)
-	if karakter.position.z > 30:
+	# Kamera: karakteri ARKASINDAN izler. Tıklayıp yürürken karakterin baktığı yöne
+	# yavaşça döner (klavyeyle yürürken dönmez, yoksa tuşların yönü değişirdi).
+	if karakter.yuruyor:
+		kamera_yonu = lerp_angle(kamera_yonu, karakter.rotation.y, clampf(1.6 * delta, 0, 1))
+	var ileri := Vector3(sin(kamera_yonu), 0, cos(kamera_yonu))
+	var uzaklik := kamera_uzakligi(karakter.position, -ileri)
+	var kamera_yeri := karakter.position - ileri * uzaklik + Vector3(0, 3.2 + uzaklik * 0.25 + (KAMERA_UZAKLIK - uzaklik) * 0.4, 0)
+	var bakis := karakter.position + ileri * 2.0 + Vector3(0, 1.0, 0)
+	if karakter.position.z > 30:   # girişte tabelalar okunsun diye biraz geride ve alçakta
 		kamera_yeri = karakter.position + Vector3(-1.0, 3.8, 10.0)
 		bakis = karakter.position + Vector3(0.5, 2.2, -4.0)
 	if bulundugu_durak == "bati":
@@ -644,6 +745,27 @@ func _process(delta: float) -> void:
 		galeri_sayaci += delta
 		if galeri_sayaci > 4.5:
 			galeri_kaydir(1)
+
+
+# Kamera evlerin / çatıların içine girmesin: karakterin arkasında, açık alanda
+# (yollar ve meydan, iki yana 2 m pay) kalabildiği en uzak mesafe.
+const KAMERA_UZAKLIK := 7.0
+func kamera_uzakligi(merkez: Vector3, geri: Vector3) -> float:
+	var d := KAMERA_UZAKLIK
+	while d > 2.5:
+		if acik_alan(merkez + geri * d):
+			return d
+		d -= 0.25
+	return d
+
+
+func acik_alan(yer: Vector3) -> bool:
+	if Vector2(yer.x, yer.z).length() < MEYDAN_ICI + 2.0:
+		return true
+	for d in YURUNUR_YOLLAR:
+		if yer.x >= d[0] - 2.0 and yer.x <= d[1] + 2.0 and yer.z >= d[2] - 2.0 and yer.z <= d[3] + 4.0:
+			return true
+	return false
 
 
 func durak_kontrol() -> void:
@@ -1208,7 +1330,7 @@ func ust_bilgiyi_yaz() -> void:
 	var toplanan: Array = oyuncu["dolap"].get(Oyun.hedef, [])
 	var parcalar: Array = []
 	for urun in il["malzemeler"]:
-		parcalar.append(("[color=#7CFC8A]✔ %s[/color]" if urun in toplanan else "[color=#FFD27A]▢ %s[/color]") % urun)
+		parcalar.append(("[color=#7CFC8A]✔ %s[/color]" if urun in toplanan else "[color=#FFD27A]□ %s[/color]") % urun)
 	var haklar: Array = []
 	for a in alanlar:
 		haklar.append("%d. durak • %d" % [haklar.size() + 2, Oyun.kalan_soru(a["alan"])])

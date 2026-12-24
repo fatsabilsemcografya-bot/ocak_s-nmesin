@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://betikler/harita_etkinligi.gd" id="1"]
+[ext_resource type="Script" path="res://betikler/harita.gd" id="2"]
+
+[sub_resource type="Environment" id="Ortam"]
+background_mode = 1
+background_color = Color(0.8, 0.93, 0.92, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.98, 0.95, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 0
+
+[node name="HaritaEtkinligi" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Ortam" type="WorldEnvironment" parent="."]
+environment = SubResource("Ortam")
+
+[node name="Gunes" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-1.1, -0.5, 0)
+light_energy = 0.75
+shadow_enabled = true
+directional_shadow_max_distance = 22.0
+
+[node name="Kamera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(0.15, 9.6, 2.7)
+rotation = Vector3(-1.29, 0, 0)
+fov = 45.0
+
+[node name="Harita" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2")
+
+[node name="HedefYazisi" type="Label3D" parent="Harita"]
+visible = false
+fixed_size = true
+pixel_size = 0.00045
+billboard = 1
+no_depth_test = true
+font_size = 80
+outline_size = 24
+modulate = Color(1, 1, 1, 1)
+outline_modulate = Color(0.62, 0.16, 0.06, 1)
+
+[node name="KonumYazisi" type="Label3D" parent="Harita"]
+fixed_size = true
+pixel_size = 0.00036
+billboard = 1
+no_depth_test = true
+font_size = 70
+outline_size = 20
+modulate = Color(1, 1, 1, 1)
+outline_modulate = Color(0.12, 0.18, 0.22, 1)
+
+[node name="Arayuz" type="CanvasLayer" parent="."]
+unique_name_in_owner = true

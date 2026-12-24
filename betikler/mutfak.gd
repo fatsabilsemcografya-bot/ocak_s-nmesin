@@ -28,7 +28,7 @@ const NASIL_METNI := """1. BAŞLANGIÇ: Ders modu (3 tur, ~40 dk) ya da Tam oyun
 7. SOFRA: Mutfağa dönünce ürünleri tamam olan yemek kendiliğinden pişer; haritada o il bölge rengine boyanır.
 ⭐ LEZZET PUANI: yemek 10 · ürün 1 · ili bulma 5/3 · kapma 3 · Kervan Ustası 3 · Bölge Şefi 5 · ⭐ Günün Lezzeti 5 · 3'lü seri 1. En çok puan kazanır!
 🤝 Şef Desteği: puanı en düşük olan oyuncu bölge ipucunu bedava alır.
-M tuşu: sesi aç/kapat."""
+Harita: tek parmakla (farede sağ tuşla) kaydırın, iki parmakla (tekerlekle) yakınlaştırın. M tuşu ya da 🔊: sesi aç/kapat."""
 
 var raflar: Dictionary = {}
 var aktif_raf_plaka: int = 0
@@ -86,7 +86,9 @@ func _ready() -> void:
 	%YolaCikDugmesi.pressed.connect(_on_yola_cik)
 	%PisirDugmesi.pressed.connect(_on_pisir)
 	%DevretDugmesi.pressed.connect(_on_devret)
-	%KayitDugmesi.pressed.connect(Kayit.klasoru_ac)
+	# v1.0: ön test / son test ve kayıtlar öğretmen panelinden yönetilir
+	%KayitDugmesi.text = "Öğretmen paneli"
+	%KayitDugmesi.pressed.connect(func(): get_tree().change_scene_to_file("res://sahneler/ogretmen.tscn"))
 	%NasilDugmesi.pressed.connect(func(): %NasilPaneli.visible = true)
 	%NasilKapatDugmesi.pressed.connect(func(): %NasilPaneli.visible = false)
 	%KaynaklarDugmesi.pressed.connect(func(): %KaynakPaneli.visible = true)
@@ -103,6 +105,8 @@ func _ready() -> void:
 	pasaport_dugmesi.add_theme_font_size_override("font_size", 18)
 	pasaport_dugmesi.pressed.connect(pasaportu_ac)
 	%YolaCikDugmesi.get_parent().add_child(pasaport_dugmesi)
+	%Kameralar.add_child(Ses.dugme())
+	$Arayuz/MesajPaneli.offset_right = -350   # ses düğmesine yer aç
 	kameraya_git("Genel", 0.0)
 	guncelle()
 
@@ -226,7 +230,6 @@ func baslangic_kutusunu_kur() -> void:
 	Cini.dugme(%YolaCikDugmesi, Cini.ATES)
 	Cini.dugme(%PisirDugmesi, Cini.ATES)
 	%KaynaklarDugmesi.text = "Kaynaklar ve lisanslar"
-	%KayitDugmesi.text = "Öğretmen kayıtları"
 	%NasilDugmesi.text = "Nasıl oynanır?"
 	for d in $Arayuz/AltDugmeler.get_children():
 		Cini.dugme(d, Cini.LACIVERT)
@@ -597,8 +600,15 @@ func _on_raf_uzerinde(plaka: int) -> void:
 	%RafPaneli.visible = true
 
 
+# Dokunmatikte: başka yere dokununca raf bilgisi kapanır (rafa dokunulduysa hemen yenisi açılır)
+func _unhandled_input(olay: InputEvent) -> void:
+	if olay is InputEventScreenTouch and olay.pressed:
+		%RafPaneli.visible = false
+
+
 func _on_raf_cikildi(plaka: int) -> void:
-	if aktif_raf_plaka == plaka:
+	# Parmak ekrandan kalkınca "fare ayrıldı" sinyali gelir; bilgi okunabilsin diye açık kalsın
+	if aktif_raf_plaka == plaka and not Dokunma.parmakla:
 		%RafPaneli.visible = false
 
 

@@ -255,26 +255,25 @@ func kur_eslestir() -> void:
 	var ciftler: Array = []
 	var soru := ""
 	var kaynak := randi() % 3
-	if kaynak == 0:
-		var iller: Array = Veri.oyun_illeri.values()
-		iller.shuffle()
-		for o in iller.slice(0, 4):
-			ciftler.append([o["yemek"], o["il"]])
-		soru = "Coğrafi işaretli yemeği ait olduğu ille eşleştirin."
-	elif kaynak == 1:
+	if kaynak == 0:   # yemek - malzeme ("Tokat Kebabı - Tokat" cevabı söylerdi)
+		ciftler = yemek_malzeme_ciftleri()
+		soru = "Coğrafi işaretli yemeği, içine giren malzemeyle eşleştirin."
+		if ciftler.is_empty():
+			kaynak = 1
+	if kaynak == 1:
 		var alanlar_havuz: Array = Veri.miras_alanlari.duplicate()
 		alanlar_havuz.shuffle()
 		var kullanilan: Array = []
 		for a in alanlar_havuz:
 			var il_adi: String = Veri.oyun_illeri[int(a["plaka"])]["il"]
-			if il_adi in kullanilan:
+			if il_adi in kullanilan or Veri.ili_ele_veriyor(a["alan"], int(a["plaka"])):
 				continue
 			kullanilan.append(il_adi)
 			ciftler.append([a["alan"], il_adi])
 			if ciftler.size() == 4:
 				break
 		soru = "Miras alanını bulunduğu ille eşleştirin."
-	else:
+	elif kaynak == 2:
 		var konular: Array = []
 		for s in Veri.eslestirme:
 			if not s["konu"] in konular:
@@ -284,7 +283,7 @@ func kur_eslestir() -> void:
 		satirlar.shuffle()
 		var saglar_kontrol: Array = []
 		for s in satirlar:
-			if s["sag"] in saglar_kontrol:
+			if s["sag"] in saglar_kontrol or Veri.adi_ele_veriyor(s["sol"], s["sag"]):
 				continue
 			saglar_kontrol.append(s["sag"])
 			ciftler.append([s["sol"], s["sag"]])
@@ -340,6 +339,29 @@ func kur_eslestir() -> void:
 
 
 # --- HANGİSİ DAHA...? (4 tur) ---------------------------------------------
+# 4 yemek ve her birine YALNIZ ONDA bulunan bir malzeme (eşleştirme tek çözümlü olsun).
+# Yemek adı il adını taşısa da sorun olmaz: sağ sütunda il değil malzeme vardır.
+func yemek_malzeme_ciftleri() -> Array:
+	var plakalar: Array = Veri.oyun_illeri.keys()
+	for deneme in 30:
+		plakalar.shuffle()
+		var secilen: Array = plakalar.slice(0, 4)
+		var ciftler: Array = []
+		for p in secilen:
+			var digerleri: Array = []
+			for q in secilen:
+				if q != p:
+					digerleri += Veri.oyun_illeri[q]["malzemeler"].map(func(x): return Veri.kucuk_harf(x))
+			var adaylar: Array = Veri.oyun_illeri[p]["malzemeler"].filter(
+				func(m): return Veri.ayirt_edici_mi(m) and not Veri.kucuk_harf(m) in digerleri)
+			if adaylar.is_empty():
+				break
+			ciftler.append([Veri.oyun_illeri[p]["yemek"], adaylar.pick_random()])
+		if ciftler.size() == 4:
+			return ciftler
+	return []
+
+
 func kur_ikili() -> void:
 	alan.visible = true
 	alt_satir.visible = false

@@ -64,6 +64,7 @@ func yeni_oyun(oyuncu_sayisi: int, ders: bool = false) -> void:
 	olay_cek()
 	sira_gosterilecek = true
 	Kayit.yaz(0, "oyun_basladi", "", "%d oyuncu, %s" % [oyuncu_sayisi, "ders modu" if ders else "tam oyun"])
+	Olcme.oyuncu_kodlarini_yaz()   # v1.0: ölçme sırasında oyuncuların kodları (isim değil)
 	kaydet()
 
 
@@ -132,14 +133,24 @@ func mesafe(a: int, b: int) -> int:
 	return maxi(0, Veri.rota(a, b).size() - 1)
 
 
-# Yemek adındaki yer adını gizler: "Kayseri Mantısı" -> "▢▢▢ Mantısı"
+# Sipariş kartında ve "İli bul" görevinde yemeğin adı ili ele vermesin.
+# Eskiden il adı "▢▢▢" ile kapatılıyordu; yazı tipinde bu işaret olmadığı için
+# ekranda "?" çıkıyordu. Artık yemeği anlatan bir "tarif adı" gösterilir
+# (veri/oyun_illeri.csv, tarif_adi sütunu; öğrenciler değiştirebilir).
+# Sütun boşsa ve yemeğin adı ili ele vermiyorsa (ör. İskender Kebabı) gerçek ad yazılır.
 func maskeli_ad(plaka: int) -> String:
-	var ad: String = Veri.oyun_illeri[plaka]["yemek"]
-	var kelimeler := ad.split(" ")
-	if kelimeler.size() < 2 or kelimeler[0] in MASKESIZ_ILK_KELIMELER:
-		return ad
-	kelimeler[0] = "▢▢▢"
-	return " ".join(kelimeler)
+	var il: Dictionary = Veri.oyun_illeri[plaka]
+	var tarif: String = il.get("tarif_adi", "")
+	if tarif != "" and not Veri.ili_ele_veriyor(tarif, plaka):
+		return tarif
+	if not Veri.ili_ele_veriyor(il["yemek"], plaka) and il["yemek"].split(" ")[0] in MASKESIZ_ILK_KELIMELER:
+		return il["yemek"]
+	return "Gizemli Lezzet"
+
+
+# Görev kartında adın altına yazılan malzeme ipucu
+func malzeme_ipucu(plaka: int) -> String:
+	return "Malzemeler: " + ", ".join(Veri.oyun_illeri[plaka]["malzemeler"])
 
 
 # 3 kart: biri ürün toplamaya başlanmış il (varsa), festival turunda biri
@@ -461,6 +472,7 @@ func yukle() -> bool:
 		oyuncular.append(y)
 	sira = int(v["sira"])
 	tur = int(v["tur"])
+	Olcme.oyuncu_kodlarini_yaz()
 	# Yarım kalan sipariş yeniden başlasın (mutfaktan "Sipariş Al")
 	hedef = 0
 	yola_cikti = false

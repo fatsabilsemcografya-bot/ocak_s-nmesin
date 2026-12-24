@@ -39,6 +39,7 @@ var gorev_kutusu: PanelContainer
 var gorev_resmi: TextureRect
 var gorev_ust: Label
 var gorev_yazi: Label
+var gorev_alt: Label   # görev kartında küçük ipucu satırı (malzemeler)
 var hak_etiketi: Label
 var olay_cipi: Label
 var mesaj_kutusu: PanelContainer
@@ -52,6 +53,9 @@ var kart_paneli: HBoxContainer = null
 func _ready() -> void:
 	arayuzu_kur()
 	harita.il_tiklandi.connect(_on_il_tiklandi)
+	harita.secim_acik = func(): return asama in ["bul", "kapma", "rota"]
+	harita.yakinlasti.connect(func(): mesaj.text = "🔍 Burada iller küçük, haritayı büyüttüm. Şimdi ilin üstüne dokun.")
+	harita.yakinlik_dugmelerini_kur(%Arayuz, false)
 	oyuncu_seridini_guncelle()
 	harita.kamerayi_tam_haritaya_al(0)
 	Ses.ortam("")
@@ -107,6 +111,7 @@ func arayuzu_kur() -> void:
 	ev.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	ev.pressed.connect(func(): get_tree().change_scene_to_file("res://sahneler/mutfak.tscn"))
 	sol_ust.add_child(ev)
+	sol_ust.add_child(Ses.dugme())
 	oyuncu_seridi = GridContainer.new()
 	oyuncu_seridi.columns = 2
 	oyuncu_seridi.add_theme_constant_override("h_separation", 6)
@@ -154,6 +159,10 @@ func arayuzu_kur() -> void:
 	gorev_yazi = Afis.cip("", 25, Cini.LACIVERT)
 	gorev_yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	gsutun.add_child(gorev_yazi)
+	gorev_alt = Afis.cip("", 16, Cini.BAKIR.darkened(0.35))
+	gorev_alt.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	gorev_alt.visible = false
+	gsutun.add_child(gorev_alt)
 	hak_etiketi = Afis.cip("", 21, RENK_TURUNCU)
 	gsatir.add_child(hak_etiketi)
 
@@ -241,9 +250,11 @@ func oyuncu_seridini_guncelle(vurgu: int = -1) -> void:
 	olay_cipini_yaz()
 
 
-func gorev_goster(ust: String, yazi: String, resim: Texture2D, kenar: Color) -> void:
+func gorev_goster(ust: String, yazi: String, resim: Texture2D, kenar: Color, alt_yazi: String = "") -> void:
 	gorev_ust.text = ust
-	gorev_yazi.text = yazi.replace("▢▢▢", "?")
+	gorev_yazi.text = yazi
+	gorev_alt.text = alt_yazi
+	gorev_alt.visible = alt_yazi != ""
 	gorev_resmi.texture = resim
 	gorev_resmi.visible = resim != null
 	gorev_kutusu.add_theme_stylebox_override("panel", hap_stili(RENK_KREM, kenar, 4))
@@ -374,12 +385,13 @@ func kartlari_goster() -> void:
 		resim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		kutu.add_child(resim)
 		Tepsi.ekle(resim)
-		var ad := Afis.etiket(Oyun.maskeli_ad(p).replace("▢▢▢", "?"), 25, Cini.LACIVERT)
+		var ad := Afis.etiket(Oyun.maskeli_ad(p), 25, Cini.LACIVERT)
 		ad.add_theme_font_override("font", Cini.BASLIK)
 		ad.custom_minimum_size.y = 68
 		ad.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		ad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		kutu.add_child(ad)
+		kutu.add_child(Afis.etiket(Oyun.malzeme_ipucu(p), 16, Cini.BAKIR.darkened(0.35)))
 		var etiketler: Array = ["%d/4 ürün hazır" % toplanan]
 		if Oyun.festival_ili_mi(p):
 			etiketler.append("Festival")
@@ -428,7 +440,7 @@ func bul_asamasi() -> void:
 	harita.isim_gizli = true
 	harita.fare_vurgusu = true
 	var resim := Veri.gorsel_yukle(Veri.oyun_illeri[Oyun.hedef]["gorsel"])
-	gorev_goster("🍽 Bu lezzet hangi ilin? Haritada bul!", Oyun.maskeli_ad(Oyun.hedef), resim, RENK_TURUNCU)
+	gorev_goster("🍽 Bu lezzet hangi ilin? Haritada bul!", Oyun.maskeli_ad(Oyun.hedef), resim, RENK_TURUNCU, Oyun.malzeme_ipucu(Oyun.hedef))
 	hak_yaz(Kurallar.BUL_HAKKI)
 	asama_yaz("2 · İLİ BUL", Cini.DENIZ)
 	ana_dugme.visible = false
@@ -603,8 +615,8 @@ func rota_asamasi() -> void:
 	hak_etiketi.text = "👣 0 / %d" % en_kisa
 	ipucu_dugmesi.visible = true
 	ipucu_dugmesi.text = "🧭\nPusula"
-	mesaj.text = "%s'dan %s'ye rota çiz: yeşil halkalı KOMŞU illere tıkla. En kısa yol %d il → 🐪 Kervan Ustası +%d!" % [
-		Oyun.il_adi(konum), Oyun.il_adi(Oyun.hedef), en_kisa, Kurallar.PUAN_ROTA * (2 if Oyun.olay_mu("ruzgar") else 1)]
+	mesaj.text = "%s %s rota çiz: yeşil halkalı KOMŞU illere tıkla. En kısa yol %d il → 🐪 Kervan Ustası +%d!" % [
+		Veri.ekli(Oyun.il_adi(konum), "den"), Veri.ekli(Oyun.il_adi(Oyun.hedef), "e"), en_kisa, Kurallar.PUAN_ROTA * (2 if Oyun.olay_mu("ruzgar") else 1)]
 
 
 func ipucunu_guncelle(goster: bool) -> void:
@@ -656,6 +668,6 @@ func rota_tiklandi(plaka: int) -> void:
 	else:
 		Ses.cal("dogru")
 		Afis.goster(%Arayuz, "🎉 %s" % Tabela.buyuk_harf(Oyun.il_adi(Oyun.hedef)), "Lezzet durağına hoş geldin!", Color(0.84, 0.28, 0.14), 1.0)
-	mesaj.text = "%s'ye %d adımda vardın. Şehir açılıyor..." % [Oyun.il_adi(Oyun.hedef), atilan_adim]
+	mesaj.text = "%s %d adımda vardın. Şehir açılıyor..." % [Veri.ekli(Oyun.il_adi(Oyun.hedef), "e"), atilan_adim]
 	await get_tree().create_timer(1.5).timeout
 	get_tree().change_scene_to_file("res://sahneler/sehir.tscn")

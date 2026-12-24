@@ -16,6 +16,7 @@ extends Node3D
 
 signal il_tiklandi(plaka: int)
 signal ustune_gelindi(plaka: int)
+signal yakinlasti          # parmak iki ilin arasına denk geldi: il seçilmedi, harita büyütüldü
 
 const OLCEK := 0.01                       # 1 harita pikseli = 1 cm (harita ~12,8 m genişlikte)
 const ZEMIN_YERI := Vector2(-20, -10)
@@ -543,7 +544,7 @@ func il_ustu(plaka: int) -> Vector3:
 
 
 # ---------------------------------------------------------------------
-# FARE ETKİLEŞİMİ
+# FARE VE DOKUNMA ETKİLEŞİMİ
 # ---------------------------------------------------------------------
 func il_bul_ekrandan(ekran_noktasi: Vector2) -> int:
 	var baslangic := kamera.project_ray_origin(ekran_noktasi)
@@ -562,10 +563,30 @@ func il_bul(nokta: Vector2) -> int:
 	return 0
 
 
+# İl seçilebilir mi? (parmak iki ilin arasındaysa boşuna yakınlaşmasın)
+var secim_acik: Callable = func(): return true
+
+const EN_YAKIN_ACI := 15.0          # kamera açısı (küçük = yakın)
+const EN_UZAK_ACI := 60.0
+const NET_SECIM_ACISI := 24.0       # bu kadar yakındaysa parmağın altındaki il doğrudan seçilir
+
+var parmaklar: Dictionary = {}      # parmak no -> ekrandaki yeri
+var dokunus_basi := Vector2.ZERO
+var dokunma_secimi := false         # parmak kaymadan kalkarsa il seçilir
+
 var surukleme := false   # sağ tuşla harita kaydırılırken yanlışlıkla tıklama sayılmasın
 
 
 func _unhandled_input(olay: InputEvent) -> void:
+	if olay is InputEventScreenTouch:
+		parmak_degisti(olay)
+		return
+	if olay is InputEventScreenDrag:
+		parmak_kaydi(olay)
+		return
+	# Godot her dokunuşu bir de fare tıklaması olarak gönderir; il iki kez seçilmesin
+	if olay is InputEventMouse and olay.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if olay is InputEventMouseMotion:
 		if olay.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			kamera.position -= Vector3(olay.relative.x, 0, olay.relative.y) * 0.01
@@ -587,3 +608,152 @@ func _unhandled_input(olay: InputEvent) -> void:
 			kamera.fov = maxf(kamera.fov - 3, 15)
 		elif olay.button_index == MOUSE_BUTTON_WHEEL_DOWN and olay.pressed:
 			kamera.fov = minf(kamera.fov + 3, 60)
+
+
+# ---------------------------------------------------------------------
+# DOKUNMA: tek parmak = seç / kaydır, iki parmak = yakınlaştır
+# ---------------------------------------------------------------------
+func parmak_degisti(olay: InputEventScreenTouch) -> void:
+	if olay.pressed:
+		parmaklar[olay.index] = olay.position
+		dokunma_secimi = parmaklar.size() == 1
+		dokunus_basi = olay.position
+		ustundekini_yaz(il_bul_ekrandan(olay.position) if dokunma_secimi else 0)
+		return
+	if not parmaklar.erase(olay.index):
+		return
+	if dokunma_secimi and not olay.canceled:
+		parmakla_sec(dokunus_basi)
+	dokunma_secimi = false
+
+
+func parmak_kaydi(olay: InputEventScreenDrag) -> void:
+	if not parmaklar.has(olay.index):
+		return
+	var eski: Array = parmaklar.values()
+	if dokunma_secimi:
+		if olay.position.distance_to(dokunus_basi) < Dokunma.parmak_birimi() * 0.6:
+			return      # parmak yalnızca titredi, hâlâ dokunma sayılır
+		dokunma_secimi = false
+		ustundekini_yaz(0)
+	parmaklar[olay.index] = olay.position
+	if kamera_tween and kamera_tween.is_running():
+		return
+	var yeni: Array = parmaklar.values()
+	if yeni.size() == 1:
+		haritayi_tasi(eski[0], yeni[0])
+	elif yeni.size() == 2:
+		# Parmakların arası açıldıkça yakınlaş; parmakların ortasındaki yer sabit kalır
+		var oran: float = eski[0].distance_to(eski[1]) / maxf(yeni[0].distance_to(yeni[1]), 1.0)
+		var tutulan := zemin_noktasi((eski[0] + eski[1]) / 2)
+		kamera.fov = aciyi_oranla(oran)
+		kamera.position += tutulan - zemin_noktasi((yeni[0] + yeni[1]) / 2)
+		haritada_kal()
+
+
+func _notification(ne: int) -> void:
+	if ne == NOTIFICATION_APPLICATION_FOCUS_OUT:   # parmak kalkışı kaybolabilir
+		parmaklar.clear()
+		dokunma_secimi = false
+
+
+func ustundekini_yaz(plaka: int) -> void:
+	if plaka != ustundeki:
+		ustundeki = plaka
+		yenile()
+		ustune_gelindi.emit(plaka)
+
+
+# Ekrandaki noktanın harita düzlemindeki yeri
+func zemin_noktasi(ekran_noktasi: Vector2) -> Vector3:
+	var kesisme = Plane(Vector3.UP, YUKSEKLIK_NORMAL).intersects_ray(
+		kamera.project_ray_origin(ekran_noktasi), kamera.project_ray_normal(ekran_noktasi))
+	return kesisme if kesisme != null else Vector3.ZERO
+
+
+func haritayi_tasi(eski: Vector2, yeni: Vector2) -> void:
+	kamera.position += zemin_noktasi(eski) - zemin_noktasi(yeni)
+	haritada_kal()
+
+
+# Harita ekrandan kaçmasın: ekranın ortası hep Türkiye'nin üstünde kalır
+func haritada_kal() -> void:
+	var orta := zemin_noktasi(ekran_ortasi())
+	kamera.position += Vector3(clampf(orta.x, -6.4, 6.4), orta.y, clampf(orta.z, -2.8, 2.8)) - orta
+
+
+func ekran_ortasi() -> Vector2:
+	return get_viewport().get_visible_rect().size / 2
+
+
+func aciyi_oranla(oran: float) -> float:
+	return clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(kamera.fov) / 2.0) * oran)), EN_YAKIN_ACI, EN_UZAK_ACI)
+
+
+# Verilen yeri ekranın ortasına alarak yumuşakça yakınlaşır / uzaklaşır
+func yakinlas(yer: Vector3, oran: float) -> void:
+	if kamera_tween and kamera_tween.is_running():
+		return
+	var kayma := yer - zemin_noktasi(ekran_ortasi())
+	kamera_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	kamera_tween.tween_property(kamera, "fov", aciyi_oranla(oran), 0.35)
+	kamera_tween.tween_property(kamera, "position", kamera.position + kayma, 0.35)
+
+
+# Parmak, fare gibi tek bir noktayı değil bir daireyi gösterir. Dairenin içinde
+# hangi ilden ne kadar var diye 17 noktaya bakılır:
+#   - Denize / boşluğa dokunulduysa dairedeki il seçilir.
+#   - Rota çizerken gidilebilen komşu il öne geçer.
+#   - Dairede birden çok il varsa seçim yapılmaz, harita oraya yakınlaşır.
+func parmakla_sec(yer: Vector2) -> void:
+	var tam_alti := il_bul_ekrandan(yer)
+	var paylar := {}
+	var noktalar: Array = [yer]
+	for i in 8:
+		for r in [0.5, 1.0]:
+			noktalar.append(yer + Vector2.from_angle(TAU * i / 8) * Dokunma.parmak_birimi() * r)
+	for n in noktalar:
+		var p := il_bul_ekrandan(n)
+		if p != 0:
+			paylar[p] = paylar.get(p, 0) + 1
+	var komsular := aktif_komsular()
+	if komsular.any(func(p): return paylar.get(p, 0) >= 4):
+		for p in paylar.keys():
+			if not p in komsular:
+				paylar.erase(p)
+	if paylar.is_empty():
+		return
+	var secilen: int = paylar.keys().reduce(func(a, b): return a if paylar[a] >= paylar[b] else b)
+	if paylar.has(tam_alti):
+		secilen = tam_alti
+	var digerleri := 0
+	for p in paylar:
+		if p != secilen:
+			digerleri = maxi(digerleri, paylar[p])
+	if not secim_acik.call():
+		return
+	if digerleri >= 4 and paylar[secilen] < 11 and kamera.fov > NET_SECIM_ACISI:
+		ustundekini_yaz(0)
+		yakinlas(zemin_noktasi(yer), 0.45)
+		yakinlasti.emit()
+		return
+	ustundekini_yaz(secilen)
+	il_tiklandi.emit(secilen)
+
+
+# Dokunmatik ekranda görünen ＋ / － düğmeleri (iki parmak kullanamayanlar için)
+func yakinlik_dugmelerini_kur(katman: CanvasLayer, sol: bool) -> void:
+	var sutun := VBoxContainer.new()
+	sutun.add_theme_constant_override("separation", 10)
+	sutun.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT if sol else Control.PRESET_CENTER_RIGHT)
+	sutun.offset_left = 18 if sol else -86
+	sutun.offset_right = sutun.offset_left + 64
+	sutun.offset_top = 114 if sol else -69
+	sutun.offset_bottom = sutun.offset_top + 138
+	katman.add_child(sutun)
+	for veri in [["＋", 0.6], ["－", 1.0 / 0.6]]:
+		var d := Form.dugme(veri[0], Form.MAVI, func(): yakinlas(zemin_noktasi(ekran_ortasi()), veri[1]), 30)
+		d.custom_minimum_size = Vector2(64, 64)
+		sutun.add_child(d)
+	sutun.visible = Dokunma.acik
+	Dokunma.acildi.connect(sutun.show)
