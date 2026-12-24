@@ -91,21 +91,48 @@ static func agac(tur: String, yer: Vector3, boy: float, r: RandomNumberGenerator
 	var a := Node3D.new()
 	a.position = yer
 	a.rotation.y = r.randf() * TAU
-	var turler := {"cam": 0, "ladin": 0, "zeytin": 1, "narenciye": 2,
-		"palmiye": 3, "cinar": 4, "kestane": 4, "elma": 5, "meyve": 5,
-		"findik": 6, "fistik": 7, "kavak": 8}
-	var no: int = turler.get(tur, 4)
-	var yukseklik: float = [5.0, 3.1, 3.0, 5.8, 5.0, 3.2, 2.2, 2.8, 6.0][no]
-	var atlas := Atolye.BAHCE if no < 6 else Atolye.TARLA
-	var kart := Atolye.maket(atlas, no % 6, 3, 2, boy * yukseklik)
-	kart.flip_h = r.randf() < 0.5
-	kart.modulate = Color.WHITE.darkened(r.randf_range(0.0, 0.14))
-	a.add_child(kart)
-	# Alçak gölge, kameraya dönen kartın zeminden kopmasını önler.
-	var golge := parca(top(1.0), Color(0.06, 0.15, 0.12, 0.32),
-		Vector3(0, 0.01, 0), Vector3(0.9 * boy, 0.025, 0.65 * boy))
-	golge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	a.add_child(golge)
+	var govde := Color(0.42, 0.28, 0.16)
+	match tur:
+		"ladin", "cam":
+			var yesil := Color(0.1, 0.32, 0.18) if tur == "ladin" else Color(0.18, 0.42, 0.2)
+			a.add_child(parca(koni(0.15, 0.12, 1.0), govde, Vector3(0, 0.5, 0) * boy, Vector3.ONE * boy))
+			for k in 3:
+				a.add_child(parca(koni(1.3 - k * 0.35, 0.05, 1.6), yesil, Vector3(0, 1.2 + k * 0.9, 0) * boy, Vector3.ONE * boy))
+		"kavak":
+			a.add_child(parca(koni(0.12, 0.1, 1.0), govde.lightened(0.3), Vector3(0, 0.5, 0) * boy, Vector3.ONE * boy))
+			a.add_child(parca(top(0.7), Color(0.4, 0.62, 0.2), Vector3(0, 3.2, 0) * boy, Vector3(1, 3.6, 1) * boy))
+		"zeytin":
+			a.add_child(parca(koni(0.22, 0.12, 1.4), Color(0.4, 0.35, 0.28), Vector3(0, 0.7, 0) * boy, Vector3.ONE * boy))
+			for i in 3:
+				a.add_child(parca(top(0.8), Color(0.45, 0.55, 0.38), Vector3(cos(i * 2.1) * 0.5, 1.8, sin(i * 2.1) * 0.5) * boy, Vector3(1, 0.7, 1) * boy))
+		"palmiye":
+			a.add_child(parca(koni(0.2, 0.15, 5.0), Color(0.55, 0.42, 0.28), Vector3(0, 2.5, 0) * boy, Vector3.ONE * boy))
+			for i in 7:
+				var yaprak := parca(BoxMesh.new(), Color(0.2, 0.55, 0.2), Vector3(0, 5.0, 0) * boy, Vector3(0.5, 0.06, 2.4) * boy)
+				yaprak.rotation = Vector3(deg_to_rad(25), i * TAU / 7, 0)
+				yaprak.position += Vector3(sin(i * TAU / 7), -0.3, cos(i * TAU / 7)) * boy
+				a.add_child(yaprak)
+		"findik":   # fındık: yerden çok gövdeli çalı (ocak)
+			for i in 4:
+				a.add_child(parca(top(0.75), Color(0.25, 0.55, 0.2), Vector3(cos(i * 1.6) * 0.5, 0.9 + (i % 2) * 0.4, sin(i * 1.6) * 0.5) * boy, Vector3.ONE * boy))
+		"fistik":
+			a.add_child(parca(koni(0.14, 0.1, 1.0), govde, Vector3(0, 0.5, 0) * boy, Vector3.ONE * boy))
+			a.add_child(parca(top(0.9), Color(0.45, 0.6, 0.3), Vector3(0, 1.5, 0) * boy, Vector3(1.2, 0.7, 1.2) * boy))
+			for i in 5:   # kırmızımsı fıstık salkımları
+				a.add_child(parca(top(0.12, 6), Color(0.85, 0.35, 0.3), Vector3(cos(i * 1.3) * 0.9, 1.35, sin(i * 1.3) * 0.9) * boy, Vector3.ONE * boy))
+		"narenciye", "elma", "meyve":
+			a.add_child(parca(koni(0.14, 0.1, 1.2), govde, Vector3(0, 0.6, 0) * boy, Vector3.ONE * boy))
+			a.add_child(parca(top(1.0), Color(0.15, 0.45, 0.15) if tur == "narenciye" else Color(0.3, 0.58, 0.22), Vector3(0, 1.8, 0) * boy, Vector3.ONE * boy))
+			var meyve_rengi := Color(1.0, 0.55, 0.05)
+			if tur == "elma": meyve_rengi = Color(0.9, 0.1, 0.1)
+			if tur == "meyve": meyve_rengi = [Color(0.95, 0.75, 0.1), Color(0.85, 0.15, 0.25)][r.randi() % 2]
+			for i in 8:
+				var aci := i * 0.8
+				a.add_child(parca(top(0.12, 6), meyve_rengi, Vector3(cos(aci) * 0.95, 1.5 + (i % 3) * 0.3, sin(aci) * 0.95) * boy, Vector3.ONE * boy))
+		_:   # cinar, kestane ve diğerleri: geniş yuvarlak taç
+			a.add_child(parca(koni(0.25, 0.18, 2.0), govde, Vector3(0, 1.0, 0) * boy, Vector3.ONE * boy))
+			a.add_child(parca(top(1.6), Color(0.28, 0.55, 0.2), Vector3(0, 3.0, 0) * boy, Vector3(1, 0.8, 1) * boy))
+			a.add_child(parca(top(1.1), Color(0.34, 0.62, 0.24), Vector3(0.8, 3.6, 0.3) * boy, Vector3.ONE * boy))
 	return a
 
 
@@ -121,9 +148,13 @@ static func tarla(tur: String, merkez: Vector3, boy: Vector2, r: RandomNumberGen
 	t.add_child(zemin)
 	var sira_arasi := 1.6
 	var sira_sayisi := int(boy.y / sira_arasi)
-	var tarla_mat := Atolye.yuzey(Atolye.TOPRAK, Color("b39d7a")).duplicate() as StandardMaterial3D
-	tarla_mat.uv1_scale = Vector3(boy.x, 1, boy.y) / 4
-	zemin.material_override = tarla_mat
+	if tur == "bugday":
+		zemin.material_override = mat(Color(0.95, 0.78, 0.3))
+		zemin.scale.y = 0.6 / 0.04 * 0.04
+		zemin.position.y = 0.3
+		for i in sira_sayisi:   # rüzgârda dalgalanan başak çizgileri
+			t.add_child(parca(BoxMesh.new(), Color(0.85, 0.66, 0.22), Vector3(0, 0.62, -boy.y / 2 + (i + 0.5) * sira_arasi), Vector3(boy.x, 0.04, 0.3)))
+		return t
 	if tur == "tuz":
 		zemin.material_override = mat(Color(1.3, 1.3, 1.32))
 		return t
@@ -136,15 +167,13 @@ static func tarla(tur: String, merkez: Vector3, boy: Vector2, r: RandomNumberGen
 		while x < boy.x / 2 - 0.4:
 			var yer := Vector3(x + r.randf_range(-0.1, 0.1), 0, z)
 			match tur:
-				"gul", "bag", "bugday":
-					var no: int = {"bugday": 3, "gul": 4, "bag": 5}[tur]
-					var ekin := Atolye.maket(Atolye.TARLA, no, 3, 2, r.randf_range(1.1, 1.45))
-					ekin.position += yer
-					ekin.flip_h = r.randf() > 0.5
-					if tur == "bugday":
-						ekin.scale.x = 1.9
-						adim = 1.9
-					t.add_child(ekin)
+				"gul":
+					t.add_child(parca(top(0.45, 8), Color(0.2, 0.45, 0.18), yer + Vector3(0, 0.45, 0)))
+					for k in 3:
+						t.add_child(parca(top(0.13, 6), [Color(0.95, 0.25, 0.55), Color(1, 0.5, 0.7), Color(0.85, 0.1, 0.35)][k], yer + Vector3(cos(k * 2.1) * 0.3, 0.75, sin(k * 2.1) * 0.3)))
+				"bag":
+					t.add_child(parca(top(0.5, 8), Color(0.35, 0.6, 0.15), yer + Vector3(0, 0.8, 0), Vector3(1.4, 0.8, 0.7)))
+					t.add_child(parca(top(0.12, 6), Color(0.45, 0.15, 0.45), yer + Vector3(0.2, 0.5, 0.3)))
 				"pamuk":
 					t.add_child(parca(top(0.35, 8), Color(0.3, 0.5, 0.2), yer + Vector3(0, 0.35, 0)))
 					for k in 3:
@@ -199,12 +228,11 @@ static func kum_seridi(boy: Vector2, yer: Vector3) -> MeshInstance3D:
 static func dag(yer: Vector3, yaricap: float, boy: float, renk: Color, karli: bool, r: RandomNumberGenerator) -> Node3D:
 	var d := Node3D.new()
 	d.position = yer
-	var siluet := Atolye.maket(Atolye.YORESEL, 1 if karli else 0, 2, 2, boy)
-	siluet.position.y = boy * 0.42
-	siluet.scale.x = yaricap * 1.35 / boy
-	siluet.modulate = Color.WHITE.lerp(renk, 0.22)
-	siluet.flip_h = r.randf() > 0.5
-	d.add_child(siluet)
+	d.add_child(parca(koni(yaricap, yaricap * 0.08, boy, 9), renk, Vector3(0, boy / 2, 0)))
+	if karli:
+		var kar_boy := boy * 0.32
+		d.add_child(parca(koni(yaricap * 0.36, yaricap * 0.07, kar_boy, 9), Color(0.97, 0.98, 1.0), Vector3(0, boy - kar_boy / 2 + 0.05, 0)))
+	d.rotation.y = r.randf() * TAU
 	return d
 
 

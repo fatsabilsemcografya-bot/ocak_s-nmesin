@@ -13,21 +13,10 @@
 class_name Urun
 
 
-# Çizimi bulunmayan yöresel ürünler için 3B modelleri koru.
-const TEZGAH := {"un": 0, "domates": 1, "sarımsak": 2, "soğan": 3,
-	"kıyma": 4, "dana kıyma": 4, "dana eti": 5, "kuzu eti": 5, "yoğurt": 6,
-	"tereyağı": 7, "tuz": 8, "kırmızı biber": 9, "pul biber": 9, "karabiber": 10,
-	"pide": 11, "bayat ekmek": 11, "pirinç": 12, "nohut": 13, "süt": 14,
-	"koyun sütü": 14, "sirmo otu": 15}
-
-
 static func yap(ad: String) -> Node3D:
 	var k := ad.to_lower()
 	var u := Node3D.new()
 	u.name = "Urun"
-	if TEZGAH.has(k):
-		u.add_child(Atolye.maket(Atolye.PAZAR, TEZGAH[k], 4, 4, 0.36))
-		return u
 	if has(k, ["un"]) and not has(k, ["kimyon", "tuz"]) and k.length() <= 3:
 		cuval(u, Color(0.93, 0.88, 0.75), Color(1, 1, 0.97))
 	elif has(k, ["döner"]):

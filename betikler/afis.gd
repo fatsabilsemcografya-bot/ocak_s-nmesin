@@ -48,22 +48,14 @@ static func cip(metin: String, boy: int, renk: Color) -> Label:
 # Kısa süre görünen büyük afiş (ör. "SIRA: OYUNCU 2")
 static func goster(katman: Node, baslik: String, alt: String, renk: Color, sure: float = 1.6) -> void:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Cini.pano(false, 44, 34))
+	panel.add_theme_stylebox_override("panel", stil(renk.darkened(0.25), Color(1, 0.85, 0.35), 5, 18))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var kutu := VBoxContainer.new()
 	kutu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(kutu)
-	var ad := etiket(baslik, 34, Cini.LACIVERT)
-	ad.add_theme_font_override("font", Cini.BASLIK)
-	kutu.add_child(ad)
-	var serit := ColorRect.new()
-	serit.color = renk.lightened(0.23)
-	serit.custom_minimum_size = Vector2(104, 3)
-	serit.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	serit.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	kutu.add_child(serit)
+	kutu.add_child(etiket(baslik, 46, Color.WHITE))
 	if alt != "":
-		kutu.add_child(etiket(alt, 22, Cini.DENIZ))
+		kutu.add_child(etiket(alt, 22, Color(1, 0.95, 0.82)))
 	panel.custom_minimum_size = Vector2(620, 0)
 	var orta := ortala(katman)
 	orta.add_child(panel)
@@ -99,26 +91,23 @@ static func olay_karti(katman: Node) -> void:
 	Oyun.olay_gosterilecek = false
 	Ses.cal("olay")
 	var perde := ColorRect.new()
-	perde.color = Color("071d29aa")
+	perde.color = Color(0, 0, 0, 0.55)
 	perde.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	katman.add_child(perde)
 	var orta := CenterContainer.new()
 	orta.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	perde.add_child(orta)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Cini.pano(false, 42, 34))
+	panel.add_theme_stylebox_override("panel", stil(KREM, Color(0.72, 0.42, 0.10), 6, 18))
 	panel.custom_minimum_size = Vector2(560, 0)
 	var kutu := VBoxContainer.new()
 	kutu.add_theme_constant_override("separation", 12)
 	panel.add_child(kutu)
 	kutu.add_child(etiket("TUR %d · OLAY KARTI" % Oyun.tur, 18, Color(0.6, 0.35, 0.1)))
-	var baslik := etiket(o["baslik"], 36, Cini.LACIVERT)
-	baslik.add_theme_font_override("font", Cini.BASLIK)
-	kutu.add_child(baslik)
-	kutu.add_child(etiket(o["metin"], 22, Cini.LACIVERT))
+	kutu.add_child(etiket(o["baslik"], 40, KAHVE))
+	kutu.add_child(etiket(o["metin"], 22, Color(0.25, 0.14, 0.06)))
 	var tamam := Button.new()
-	tamam.text = "Yola devam   ›"
-	Cini.dugme(tamam, Cini.ATES)
+	tamam.text = "Tamam, yola devam! ▶"
 	tamam.custom_minimum_size = Vector2(0, 54)
 	tamam.add_theme_font_size_override("font_size", 22)
 	kutu.add_child(tamam)
@@ -135,7 +124,7 @@ static func olay_karti(katman: Node) -> void:
 # Ekran boyunca renkli kâğıt yağmuru (yemek pişince, oyun bitince)
 static func konfeti(katman: Node, adet: int = 90) -> void:
 	var boyut: Vector2 = katman.get_viewport().get_visible_rect().size
-	var renkler := [Cini.ATES, Cini.ALTIN, Cini.DENIZ, Cini.KAGIT, Cini.YESIL]
+	var renkler := [Color(0.95, 0.25, 0.2), Color(1, 0.8, 0.2), Color(0.2, 0.7, 0.35), Color(0.2, 0.5, 0.95), Color(0.7, 0.3, 0.85), Color.WHITE]
 	for i in adet:
 		var k := ColorRect.new()
 		k.color = renkler.pick_random()

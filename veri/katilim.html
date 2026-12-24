@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<!-- katilim.html: QR kodu okutan telefonun gördüğü sayfa (sunucu.gd gönderir).
+     Yazan: Öğrenci __   YZ beyanı: Bu dosya yapay zekâ desteğiyle hazırlandı. -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lezzet ve Miras Testi</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #ccedeb; color: #29383f; font: 18px/1.45 system-ui, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 14px; }
+.kart { background: #fffdf5; border: 3px solid #ed7821; border-radius: 16px; padding: 18px; }
+h1 { font-size: 24px; margin: 0 0 8px; }
+button { font: inherit; border: 2px solid #b9c2c4; border-radius: 12px; background: #fff; color: inherit; padding: 12px; min-height: 48px; }
+button:disabled { opacity: .45; }
+.ana { background: #298c52; border-color: #1c6b3c; color: #fff; font-weight: 600; width: 100%; margin-top: 14px; }
+.gri { background: #64727a; border-color: #4d585e; color: #fff; width: 100%; margin-top: 10px; }
+.kodlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; margin-top: 12px; }
+.ust { position: sticky; top: 0; background: #ccedeb; padding: 8px 0; display: flex; justify-content: space-between; font-weight: 600; }
+.numaralar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-bottom: 10px; }
+.numaralar button { padding: 0; min-height: 38px; font-size: 15px; border-radius: 8px; }
+.numaralar .dolu { background: #298c52; color: #fff; }
+.numaralar .simdi { outline: 3px solid #ed7821; }
+.sik { display: block; width: 100%; text-align: left; margin-top: 10px; }
+.sik.secili { background: #b94f08; border-color: #8c3b05; color: #fff; }
+.soru { font-size: 20px; font-weight: 600; white-space: pre-line; }
+img { width: 100%; margin-top: 10px; border-radius: 8px; }
+.gecis { display: flex; gap: 10px; margin-top: 14px; }
+.gecis button { flex: 1; }
+.uyari { color: #b3261e; min-height: 1.5em; margin: 10px 0 0; }
+label { display: block; margin-top: 14px; }
+textarea { font: inherit; width: 100%; border: 2px solid #64727a; border-radius: 10px; padding: 10px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<main id="ekran"><div class="kart"><h1>Bağlanıyor…</h1></div></main>
+<script>
+"use strict";
+const ekran = document.getElementById("ekran");
+const yol = location.pathname;
+const HARFLER = ["a", "b", "c", "d"];
+let ben = JSON.parse(localStorage.getItem(yol) || "null");   // {kod, anahtar}
+let sorular = [], cevaplar = [], no = 0, bitisAni = 0, saat = null, bitiyor = false;
+
+// Sunucuya istek; bağlantı yoksa null döner
+async function iste(is, ek) {
+  try {
+    const c = await fetch(yol + "/istek", { method: "POST", body: JSON.stringify(Object.assign({ is }, ben, ek)) });
+    return await c.json();
+  } catch (hata) { return null; }
+}
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+
+// Öge oluşturucu (metinler textContent ile yazılır)
+function oge(ad, sinif, metin, tik) {
+  const e = document.createElement(ad);
+  if (sinif) e.className = sinif;
+  if (metin !== undefined) e.textContent = metin;
+  if (tik) e.addEventListener("click", tik);
+  return e;
+}
+function kart(baslik, metin) {
+  const k = oge("div", "kart");
+  k.append(oge("h1", "", baslik));
+  if (metin) k.append(oge("p", "", metin));
+  ekran.replaceChildren(k);
+  return k;
+}
+
+// 1) Kod seçme
+async function kodSec(uyari) {
+  ben = null; localStorage.removeItem(yol);
+  const c = await iste("kodlar");
+  if (!c) { kart("Bağlantı yok", "Wi-Fi'ya bağlı olduğundan emin ol. Yeniden deneniyor…"); await bekle(3000); return kodSec(uyari); }
+  const k = kart(c.grup + " Grubu · " + c.asama, "Öğretmeninin sana verdiği koda dokun. Adını yazma.");
+  k.append(oge("p", "uyari", uyari || ""));
+  const g = oge("div", "kodlar");
+  c.kodlar.forEach(kod => g.append(oge("button", "", kod, () => onayla(kod))));
+  k.append(g);
+}
+function onayla(kod) {
+  const k = kart("Senin kodun " + kod + " mi?", "Bu test not için değildir. Bilmediğin soruyu boş bırakabilirsin. İstemezsen katılmayabilir ya da yarıda bırakabilirsin.");
+  k.append(oge("button", "ana", "Evet, gruba katıl", async () => {
+    const c = await iste("katil", { kod });
+    if (!c) return onayla(kod);
+    if (c.hata) return kodSec(c.hata);
+    ben = { kod, anahtar: c.anahtar };
+    localStorage.setItem(yol, JSON.stringify(ben));
+    beklemeOdasi();
+  }));
+  k.append(oge("button", "gri", "Hayır, geri dön", () => kodSec()));
+}
+
+// 2) Öğretmen başlatana kadar bekleme
+async function beklemeOdasi() {
+  let gosterilen = "";
+  while (true) {
+    const c = await iste("durum");
+    if (c && c.yeniden) return kodSec(c.hata);
+    if (c && c.durum === "bitti") return c.gorus ? gorusFormu() : bitti();
+    if (c && c.basladi) return testiAc();
+    const yazi = c ? "Öğretmenin başlatınca test kendiliğinden açılacak." : "Bağlantı koptu, yeniden deneniyor…";
+    if (yazi !== gosterilen) { kart(ben.kod + " olarak katıldın ✓", yazi); gosterilen = yazi; }
+    await bekle(1500 + Math.random() * 1000);
+  }
+}
+
+// 3) Test
+async function testiAc() {
+  const c = await iste("sorular");
+  if (!c || c.hata) { await bekle(1500); return beklemeOdasi(); }
+  sorular = c.sorular; cevaplar = c.cevaplar; no = 0; bitiyor = false;
+  bitisAni = Date.now() + c.kalan * 1000;
+  soruyuCiz();
+  clearInterval(saat);
+  saat = setInterval(sureyiYaz, 1000);
+}
+function sureyiYaz() {
+  const sn = Math.max(0, Math.round((bitisAni - Date.now()) / 1000));
+  const e = document.getElementById("sure");
+  if (e) e.textContent = "⏱ " + String(Math.floor(sn / 60)).padStart(2, "0") + ":" + String(sn % 60).padStart(2, "0");
+  if (sn === 0 && !bitiyor) bitir();
+}
+function soruyuCiz() {
+  const s = sorular[no];
+  const ust = oge("div", "ust");
+  const sure = oge("span"); sure.id = "sure";
+  ust.append(oge("span", "", "Kod: " + ben.kod), sure);
+  const num = oge("div", "numaralar");
+  sorular.forEach((_, i) => num.append(oge("button", (cevaplar[i] !== "-" ? "dolu " : "") + (i === no ? "simdi" : ""), i + 1, () => { no = i; soruyuCiz(); })));
+  const k = oge("div", "kart");
+  k.append(oge("div", "soru", (no + 1) + ". " + s.soru));
+  if (s.resim) { const r = oge("img"); r.alt = "Türkiye haritası"; r.src = yol + "/resim/" + no; k.append(r); }
+  HARFLER.forEach(h => k.append(oge("button", "sik" + (cevaplar[no] === h ? " secili" : ""), h.toUpperCase() + ") " + s[h], () => isaretle(h))));
+  const p = oge("p", "uyari"); p.id = "uyari"; k.append(p);
+  const gecis = oge("div", "gecis");
+  const once = oge("button", "", "◀ Önceki", () => { no--; soruyuCiz(); }); once.disabled = no === 0;
+  const sonra = oge("button", "", "Sonraki ▶", () => { no++; soruyuCiz(); }); sonra.disabled = no === sorular.length - 1;
+  gecis.append(once, sonra);
+  k.append(gecis, oge("button", "ana", "Testi bitir", bitirmeyiSor));
+  ekran.replaceChildren(ust, num, k);
+  sureyiYaz();
+}
+async function isaretle(h) {
+  cevaplar[no] = cevaplar[no] === h ? "-" : h;      // ikinci dokunuş cevabı siler
+  soruyuCiz();
+  const c = await iste("kaydet", { cevaplar });
+  const u = document.getElementById("uyari");
+  if (c && c.yeniden) { clearInterval(saat); return kodSec(c.hata); }
+  if (u) u.textContent = c ? (c.hata || "") : "Bağlantı koptu. Devam et, cevapların telefonunda duruyor. Sayfayı kapatma.";
+}
+function bitirmeyiSor() {
+  const bos = cevaplar.filter(c => c === "-").length;
+  const k = kart("Testi bitiriyor musun?", (bos ? bos + " soruyu boş bıraktın. " : "Bütün soruları cevapladın. ") + "Bitirince geri dönemezsin.");
+  k.append(oge("button", "ana", "Evet, bitir", bitir), oge("button", "gri", "Sorulara dön", soruyuCiz));
+}
+async function bitir() {
+  if (bitiyor) return;
+  bitiyor = true;
+  clearInterval(saat);
+  kart("Gönderiliyor…", "Sayfayı kapatma.");
+  while (true) {
+    const c = await iste("bitir", { cevaplar });
+    if (c && c.yeniden) return kodSec(c.hata);
+    if (c && c.bitti) return c.gorus ? gorusFormu() : bitti();
+    kart("Cevapların henüz gönderilemedi", (c && c.hata) || "Bağlantı bekleniyor. Sayfayı kapatma, Wi-Fi'ı kontrol et.");
+    await bekle(3000);
+  }
+}
+
+// 4) Görüş formu (yalnızca oyun grubu, son test)
+function gorusFormu() {
+  const k = kart("Test bitti. Şimdi sıra senin görüşünde!", "Adını yazma. Doğru ya da yanlış cevap yoktur.");
+  const alanlar = ["Oyunda en çok ne öğrendin?", "Oyunda zorlandığın bir yer oldu mu? Neresi?",
+    "Yemeğin ilini haritada bularak puan kazanmak sence adil miydi? Neden?",
+    "Bu oyunu bir arkadaşına önerir misin? Neden?"].map(soru => {
+    const l = oge("label", "", soru), t = oge("textarea");
+    t.rows = 2; t.maxLength = 300; l.append(t); k.append(l);
+    return t;
+  });
+  const u = oge("p", "uyari");
+  k.append(u, oge("button", "ana", "Gönder", async () => {
+    const c = await iste("gorus", { cevaplar: alanlar.map(a => a.value) });
+    if (c && c.tamam) bitti(); else u.textContent = "Gönderilemedi, yeniden dokun.";
+  }));
+}
+function bitti() {
+  kart("Teşekkürler! ✓", "Cevapların kaydedildi. Bu sayfayı kapatabilirsin.")
+    .append(oge("button", "gri", "Bu telefonu başka bir öğrenci kullanacak", () => kodSec()));
+}
+
+ben ? beklemeOdasi() : kodSec();
+</script>
+</body>
+</html>

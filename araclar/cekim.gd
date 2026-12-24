@@ -14,13 +14,6 @@ func _ready() -> void:
 		mod = args[0]
 		args = args.slice(1)
 	await get_tree().process_frame
-	if mod in ["hepsi", "mutfak", "kapak"]:
-		var acilis := preload("res://sahneler/mutfak.tscn").instantiate()
-		add_child(acilis)
-		await bekle(1.0)
-		await cek("kapak")
-		acilis.queue_free()
-		await get_tree().process_frame
 	if mod == "hepsi":
 		await mutfak_cek()
 		await harita_tahta_cek()
@@ -33,9 +26,6 @@ func _ready() -> void:
 		await harita_tahta_cek()
 	elif mod == "mutfak":
 		await mutfak_cek()
-	# Kayıt bittiğinde ateş döngüsünün ses tamponunu boşaltmasını bekle.
-	Ses.ortam("")
-	await bekle(0.35)
 	get_tree().quit()
 
 
@@ -77,8 +67,7 @@ func mutfak_cek() -> void:
 	add_child(m)
 	await bekle(1.5)
 	m.guncelle()
-	m.kameraya_git("Genel", 0.0)
-	await bekle(3.1)
+	await bekle(0.6)
 	await cek("v09_01_mutfak_genel")
 	m.kameraya_git("Masa", 0.0)
 	await bekle(1.0)

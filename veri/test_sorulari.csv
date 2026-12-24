@@ -1,0 +1,27 @@
+﻿no;bolum;konu;soru;gorsel;a;b;c;d;dogru;kullan
+1;A;Coğrafi işaret kavramı;Bir yemeğin “coğrafi işaret” tescili alması ne anlama gelir?;;Yalnızca tek bir lokantada satılabilir.;Tarifi gizlidir, kimseye söylenmez.;Belirli bir yöreye bağlı özellikleri korunur.;Türkiye'nin en sevilen yemeği seçilmiş demektir.;c;evet
+2;A;Coğrafi işaret tescili;Bir köyde yüzyıllardır özel bir peynir yapılıyor. Köylüler bu peynire coğrafi işaret almak istiyor. Nereye başvurmalıdırlar?;;Türk Patent ve Marka Kurumu;Birleşmiş Milletler (UNESCO);Meteoroloji Genel Müdürlüğü;Devlet Su İşleri Genel Müdürlüğü;a;evet
+3;A;İl – yemek;Etin yatay bir şişe dizilip odun ateşinde döndürülerek pişirildiği coğrafi işaretli kebap hangi ilimizindir?;;Adana;Tokat;Bursa;Erzurum;d;evet
+4;A;İl – yemek;Arasında tuzsuz peynir bulunan, sıcak yenen tel kadayıf tatlısıyla ünlü ilimiz hangisidir?;;Isparta;Hatay;Samsun;Kayseri;b;evet
+5;A;Yemek – malzeme;Aşağıdaki yemek ve malzeme eşleştirmelerinden hangisi YANLIŞTIR?;;Konya etli ekmeği – un;Isparta kabune pilavı – nohut;Van otlu peyniri – kuyruk yağı;Diyarbakır kaburga dolması – pirinç;c;evet
+6;A;Yemek – malzeme;Aşağıdaki yemeklerden hangisi hamur açılarak YAPILMAZ?;;Kayseri mantısı;Siirt büryanı;Bafra pidesi;İzmir boyozu;b;evet
+7;A;Kültürel / doğal miras ayrımı;Hangi seçenekteki yerlerin İKİSİ DE doğal miras alanıdır?;;Selimiye Camii – Uludağ;Amisos Tepesi – Meriç Nehri;Gök Medrese – Erciyes Dağı;Uzungöl – Ballıca Mağarası;d;evet
+8;A;Kültürel / doğal miras ayrımı;Bir öğrenci “Kültürel Miras Alanları” başlıklı bir liste yapıyor. Hangisini listeye YAZMAMALIDIR?;;Botan Vadisi;Rakoczi Müzesi;Adana Taşköprü;Afyonkarahisar Kalesi;a;evet
+9;A;Miras alanı – il;Nil, yaz tatilinde aynı ilde hem Efes Antik Kenti'ni gezdi hem de Gediz Deltası'nda flamingoları izledi. Nil hangi ildeydi?;;Muğla;Manisa;İzmir;Aydın;c;evet
+10;A;Miras alanı – il;Miras alanı ve il eşleştirmelerinden hangisi DOĞRUDUR?;;Sümela Manastırı – Tokat;Hevsel Bahçeleri – Diyarbakır;Sardes Antik Kenti – Bursa;Zeugma mozaikleri – Van;b;evet
+11;A;Somut / somut olmayan miras;Manisa'daki mesir macunu saçma geleneği neden “somut olmayan” kültürel mirastır?;;Çok eski bir yapı olduğu için;Doğada kendiliğinden oluştuğu için;Bir müzede sergilendiği için;Kuşaktan kuşağa aktarıldığı için;d;evet
+12;A;Somut / somut olmayan miras;Konya'daki Mevlana Müzesi'nin binası ile orada yapılan sema töreni için hangisi doğrudur?;;Bina somut, tören somut olmayan mirastır.;Bina somut olmayan, tören somut mirastır.;İkisi de doğal mirastır.;İkisi de somut mirastır.;a;evet
+13;B;İlin haritadaki yeri;Haritada kırmızı ile gösterilen il hangisidir?;test_harita_1.png;Ankara;Konya;Kayseri;Sivas;c;evet
+14;B;İlin haritadaki yeri;Haritada numara verilen illerden hangisi Diyarbakır'dır?;test_harita_2.png;1;2;3;4;d;evet
+15;B;Komşu iller;Aşağıdaki illerden hangisi Konya'nın komşusu DEĞİLDİR?;;Ankara;Kayseri;Isparta;Karaman;b;evet
+16;B;Rota;Yalnızca komşu illerden geçerek Samsun'dan Kayseri'ye EN AZ il ile gitmek isteyen biri hangi yolu izlemelidir?;;Samsun – Tokat – Sivas – Kayseri;Samsun – Amasya – Kayseri;Samsun – Ordu – Giresun – Sivas – Kayseri;Samsun – Çorum – Kırıkkale – Kırşehir – Nevşehir – Kayseri;a;evet
+17;B;Yön;Erzurum'dan Gaziantep'e giden bir otobüs genel olarak hangi yöne doğru yol alır?;;Kuzeybatı;Kuzeydoğu;Güneybatı;Güneydoğu;c;evet
+18;B;Yön;Batıdan doğuya doğru düz uçan bir uçak bu illerin üzerinden hangi sırayla geçer?;;Van – Kayseri – Afyonkarahisar – İzmir;İzmir – Kayseri – Afyonkarahisar – Van;Afyonkarahisar – İzmir – Van – Kayseri;İzmir – Afyonkarahisar – Kayseri – Van;d;evet
+19;B;Fiziki özellik karşılaştırma;Bir dağcı Erciyes (3917 m), Palandöken (3176 m) ve Uludağ'a (2543 m) ALÇAKTAN YÜKSEĞE doğru tırmanacak. Sırasıyla hangi illere gitmelidir?;;Kayseri – Erzurum – Bursa;Bursa – Erzurum – Kayseri;Erzurum – Bursa – Kayseri;Bursa – Kayseri – Erzurum;b;evet
+20;B;Coğrafi bölge;Hangi seçenekteki illerin ÜÇÜ DE aynı coğrafi bölgededir?;;Edirne – Tekirdağ – Bursa;Samsun – Tokat – Ankara;Isparta – Hatay – Konya;Van – Erzincan – Siirt;a;evet
+Y1;A;Coğrafi işaret kavramı;Aşağıdakilerden hangisi bir ürünün coğrafi işaret alması için en önemli özelliktir?;;Ucuz olması;Yöresine bağlı olması;Yurt dışında satılması;Büyük bir fabrikada üretilmesi;b;yedek
+Y2;A;İl – yemek;Yemek ve il eşleştirmelerinden hangisi DOĞRUDUR?;;Cağ kebabı – Edirne;Künefe – Samsun;Mesir macunu – Manisa;Boyoz – Van;c;yedek
+Y3;A;Miras alanı – il;Uzungöl ve Sümela Manastırı'nı aynı gün gezen bir aile hangi ilimizdedir?;;Rize;Artvin;Giresun;Trabzon;d;yedek
+Y4;A;Kültürel / doğal miras ayrımı;Tuz Gölü neden kültürel değil, DOĞAL miras alanıdır?;;Doğa olaylarıyla oluştuğu için;Çok eski olduğu için;Turistler gezdiği için;Büyük bir alan olduğu için;a;yedek
+Y5;B;Komşu iller;Aşağıdaki illerden hangisi Erzurum'un komşusudur?;;Van;Sivas;Erzincan;Diyarbakır;c;yedek
+Y6;B;Rota;Yalnızca komşu illerden geçerek Ankara'dan Isparta'ya EN AZ il ile hangi yoldan gidilir?;;Ankara – Burdur – Isparta;Ankara – Konya – Isparta;Ankara – Eskişehir – Afyonkarahisar – Isparta;Ankara – Aksaray – Konya – Isparta;b;yedek

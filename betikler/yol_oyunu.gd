@@ -15,17 +15,17 @@ extends PanelContainer
 signal bitti(dogru: int)
 
 const TURLER := {
-	"sirala": ["SIRALAMA", Cini.LACIVERT],
-	"rota": ["ROTA BİLMECESİ", Cini.DENIZ],
-	"eslestir": ["EŞLEŞTİRME", Color("83435c")],
-	"ikili": ["HANGİSİ DAHA...?", Cini.ATES],
-	"harita": ["HARİTADA BUL", Cini.YESIL],
+	"sirala": ["SIRALAMA", Color(0.15, 0.40, 0.80)],
+	"rota": ["ROTA BİLMECESİ", Color(0.06, 0.52, 0.54)],
+	"eslestir": ["EŞLEŞTİRME", Color(0.52, 0.20, 0.65)],
+	"ikili": ["HANGİSİ DAHA...?", Color(0.86, 0.42, 0.08)],
+	"harita": ["HARİTADA BUL", Color(0.14, 0.54, 0.24)],
 }
 const ESLESME_RENKLERI := [
-	Cini.ATES,
-	Cini.LACIVERT,
-	Cini.BAKIR,
-	Cini.YESIL,
+	Color(0.88, 0.28, 0.28),
+	Color(0.18, 0.52, 0.88),
+	Color(0.90, 0.62, 0.10),
+	Color(0.24, 0.68, 0.34),
 ]
 
 # İl adını ele vermeyen özgün gastronomi ipuçları (Haritada Bul modu için)
@@ -79,7 +79,13 @@ var onayla_dugmesi: Button
 
 
 func _ready() -> void:
-	var stil := Cini.pano(false, 22, 28)
+	var stil := StyleBoxFlat.new()
+	stil.bg_color = Color(0.99, 0.96, 0.90, 0.97)
+	stil.set_border_width_all(4)
+	stil.set_corner_radius_all(16)
+	stil.set_content_margin_all(16)
+	stil.shadow_color = Color(0, 0, 0, 0.42)
+	stil.shadow_size = 12
 	add_theme_stylebox_override("panel", stil)
 
 	kutu = VBoxContainer.new()
@@ -102,8 +108,7 @@ func _ready() -> void:
 	puan_etiketi.autowrap_mode = TextServer.AUTOWRAP_OFF
 	ust_satir.add_child(puan_etiketi)
 
-	soru_etiketi = etiket("", 21, Cini.LACIVERT)
-	soru_etiketi.add_theme_font_override("font", Cini.BASLIK)
+	soru_etiketi = etiket("", 21, Color(0.12, 0.12, 0.28))
 	kutu.add_child(soru_etiketi)
 
 	alan = VBoxContainer.new()
@@ -141,8 +146,21 @@ func etiket(metin: String, boy: int, r: Color) -> Label:
 
 
 static func boya(d: Button, r: Color) -> void:
-	Cini.dugme(d, r)
-	d.add_theme_stylebox_override("disabled", Cini.baski(r.darkened(0.1), 10, 5))
+	for durum_adi in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = r.lightened(0.14) if durum_adi == "hover" else r
+		if durum_adi == "disabled":
+			s.bg_color = r.lerp(Color(0.58, 0.58, 0.58), 0.22)
+		if durum_adi == "focus":
+			s.draw_center = false
+		s.border_width_bottom = 4
+		s.border_color = r.darkened(0.42)
+		s.set_corner_radius_all(10)
+		s.content_margin_left = 12
+		s.content_margin_right = 12
+		s.content_margin_top = 6
+		s.content_margin_bottom = 6
+		d.add_theme_stylebox_override(durum_adi, s)
 
 
 func dugme(metin: String, r: Color, boy := 19) -> Button:
@@ -167,22 +185,34 @@ func baslat(istenen: String = "", son_tur: String = "") -> void:
 	if tur == "rota" and Veri.rota(Oyun.aktif()["konum"], Oyun.hedef).size() < 4:
 		tur = "eslestir"
 	renk = TURLER[tur][1]
-	add_theme_stylebox_override("panel", Cini.pano(false, 10, 10, false) if tur == "harita" else Cini.pano(false, 22, 28))
+	var stil: StyleBoxFlat = get_theme_stylebox("panel")
+	stil.border_color = renk
 	# "Haritada Bul" modunda haritayı kapatmamak için ince ve kompakt şerit düzeni
 	if tur == "harita":
+		stil.set_content_margin_all(10)
+		stil.bg_color = Color(0.99, 0.97, 0.91, 0.93)
 		kutu.add_theme_constant_override("separation", 4)
 		soru_etiketi.add_theme_font_size_override("font_size", 18)
 		durum.add_theme_font_size_override("font_size", 15)
 	else:
+		stil.set_content_margin_all(16)
+		stil.bg_color = Color(0.99, 0.96, 0.90, 0.97)
 		kutu.add_theme_constant_override("separation", 8)
 		soru_etiketi.add_theme_font_size_override("font_size", 21)
 		durum.add_theme_font_size_override("font_size", 17)
 
-	baslik.add_theme_stylebox_override("normal", Cini.baski(renk, 12, 3))
+	var rozet := StyleBoxFlat.new()
+	rozet.bg_color = renk
+	rozet.set_corner_radius_all(8)
+	rozet.content_margin_left = 10
+	rozet.content_margin_right = 10
+	rozet.content_margin_top = 2
+	rozet.content_margin_bottom = 2
+	baslik.add_theme_stylebox_override("normal", rozet)
 	baslik.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	baslik.text = "YOL SINAVI · " + TURLER[tur][0]
 	boya(onayla_dugmesi, renk)
-	boya(sifirla_dugmesi, Cini.BAKIR)
+	boya(sifirla_dugmesi, Color(0.52, 0.48, 0.44))
 	dogru_sayisi = 0
 	tur_no = 0
 	bitti_mi = false
@@ -255,26 +285,25 @@ func kur_eslestir() -> void:
 	var ciftler: Array = []
 	var soru := ""
 	var kaynak := randi() % 3
-	if kaynak == 0:
-		var iller: Array = Veri.oyun_illeri.values()
-		iller.shuffle()
-		for o in iller.slice(0, 4):
-			ciftler.append([o["yemek"], o["il"]])
-		soru = "Coğrafi işaretli yemeği ait olduğu ille eşleştirin."
-	elif kaynak == 1:
+	if kaynak == 0:   # yemek - malzeme ("Tokat Kebabı - Tokat" cevabı söylerdi)
+		ciftler = yemek_malzeme_ciftleri()
+		soru = "Coğrafi işaretli yemeği, içine giren malzemeyle eşleştirin."
+		if ciftler.is_empty():
+			kaynak = 1
+	if kaynak == 1:
 		var alanlar_havuz: Array = Veri.miras_alanlari.duplicate()
 		alanlar_havuz.shuffle()
 		var kullanilan: Array = []
 		for a in alanlar_havuz:
 			var il_adi: String = Veri.oyun_illeri[int(a["plaka"])]["il"]
-			if il_adi in kullanilan:
+			if il_adi in kullanilan or Veri.ili_ele_veriyor(a["alan"], int(a["plaka"])):
 				continue
 			kullanilan.append(il_adi)
 			ciftler.append([a["alan"], il_adi])
 			if ciftler.size() == 4:
 				break
 		soru = "Miras alanını bulunduğu ille eşleştirin."
-	else:
+	elif kaynak == 2:
 		var konular: Array = []
 		for s in Veri.eslestirme:
 			if not s["konu"] in konular:
@@ -284,7 +313,7 @@ func kur_eslestir() -> void:
 		satirlar.shuffle()
 		var saglar_kontrol: Array = []
 		for s in satirlar:
-			if s["sag"] in saglar_kontrol:
+			if s["sag"] in saglar_kontrol or Veri.adi_ele_veriyor(s["sol"], s["sag"]):
 				continue
 			saglar_kontrol.append(s["sag"])
 			ciftler.append([s["sol"], s["sag"]])
@@ -310,16 +339,16 @@ func kur_eslestir() -> void:
 	sollar.shuffle()
 	saglar.shuffle()
 	for m in sollar:
-		var d := dugme(m, Cini.DENIZ, 18)
+		var d := dugme(m, Color(0.42, 0.38, 0.48), 18)
 		d.set_meta("metin", m)
 		d.pressed.connect(func():
 			if sol_secili:
-				boya(sol_secili, Cini.DENIZ)
+				boya(sol_secili, Color(0.42, 0.38, 0.48))
 			sol_secili = d
 			boya(d, renk))
 		sol_sutun.add_child(d)
 	for m in saglar:
-		var d := dugme(m, Cini.DENIZ, 18)
+		var d := dugme(m, Color(0.42, 0.38, 0.48), 18)
 		d.set_meta("metin", m)
 		d.pressed.connect(func():
 			if sol_secili == null:
@@ -340,6 +369,29 @@ func kur_eslestir() -> void:
 
 
 # --- HANGİSİ DAHA...? (4 tur) ---------------------------------------------
+# 4 yemek ve her birine YALNIZ ONDA bulunan bir malzeme (eşleştirme tek çözümlü olsun).
+# Yemek adı il adını taşısa da sorun olmaz: sağ sütunda il değil malzeme vardır.
+func yemek_malzeme_ciftleri() -> Array:
+	var plakalar: Array = Veri.oyun_illeri.keys()
+	for deneme in 30:
+		plakalar.shuffle()
+		var secilen: Array = plakalar.slice(0, 4)
+		var ciftler: Array = []
+		for p in secilen:
+			var digerleri: Array = []
+			for q in secilen:
+				if q != p:
+					digerleri += Veri.oyun_illeri[q]["malzemeler"].map(func(x): return Veri.kucuk_harf(x))
+			var adaylar: Array = Veri.oyun_illeri[p]["malzemeler"].filter(
+				func(m): return Veri.ayirt_edici_mi(m) and not Veri.kucuk_harf(m) in digerleri)
+			if adaylar.is_empty():
+				break
+			ciftler.append([Veri.oyun_illeri[p]["yemek"], adaylar.pick_random()])
+		if ciftler.size() == 4:
+			return ciftler
+	return []
+
+
 func kur_ikili() -> void:
 	alan.visible = true
 	alt_satir.visible = false
@@ -528,7 +580,7 @@ func sonuc_goster(cozum: String) -> void:
 	durum.text = cozum if cozum != "" else "Bilgi molası bitti."
 	sifirla_dugmesi.visible = false
 	onayla_dugmesi.visible = true
-	onayla_dugmesi.text = "Tamam   ›"
+	onayla_dugmesi.text = "Tamam ▶"
 
 
 func otomatik_coz() -> void:

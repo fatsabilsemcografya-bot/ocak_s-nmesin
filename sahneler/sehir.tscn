@@ -166,7 +166,6 @@ theme_override_styles/panel = SubResource("KoyuPanel")
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-horizontal_alignment = 1
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
@@ -178,20 +177,19 @@ unique_name_in_owner = true
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -595.0
-offset_top = 58.0
-offset_right = -22.0
-offset_bottom = 602.0
+offset_left = -562.0
+offset_top = 54.0
+offset_right = -10.0
+offset_bottom = 598.0
 grow_horizontal = 0
 theme_override_styles/panel = SubResource("AcikPanel")
 
 [node name="Kutu" type="VBoxContainer" parent="Arayuz/SagPanel"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 5
 
 [node name="BaslikSatiri" type="HBoxContainer" parent="Arayuz/SagPanel/Kutu"]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 8
 
 [node name="RozetSimge" type="TextureRect" parent="Arayuz/SagPanel/Kutu/BaslikSatiri"]
@@ -214,6 +212,8 @@ text = "Kültürel miras"
 [node name="PanelBaslik" type="Label" parent="Arayuz/SagPanel/Kutu/BaslikSatiri"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.45, 0.1, 0.3, 1)
 
@@ -250,18 +250,18 @@ theme_override_font_sizes/font_size = 18
 [node name="GaleriSayac" type="Label" parent="Arayuz/SagPanel/Kutu/Galeri"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
 text = "1 / 4"
 
 [node name="ResimAltyazi" type="Label" parent="Arayuz/SagPanel/Kutu"]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
-horizontal_alignment = 1
 theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.45, 0.35, 0.25, 1)
 
@@ -272,7 +272,7 @@ theme_override_constants/separation = 8
 
 [node name="PortreCerceve" type="PanelContainer" parent="Arayuz/SagPanel/Kutu/RehberSatiri"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(58, 58)
+custom_minimum_size = Vector2(78, 78)
 layout_mode = 2
 size_flags_vertical = 0
 theme_override_styles/panel = SubResource("Portre")
@@ -310,7 +310,6 @@ theme_override_colors/font_color = Color(0.15, 0.15, 0.2, 1)
 [node name="Urunler" type="HFlowContainer" parent="Arayuz/SagPanel/Kutu"]
 unique_name_in_owner = true
 layout_mode = 2
-alignment = 1
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 4
 
@@ -372,7 +371,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 10.0
-offset_top = -105.0
+offset_top = -102.0
 offset_right = -10.0
 offset_bottom = -8.0
 grow_horizontal = 2
@@ -381,13 +380,12 @@ theme_override_styles/panel = SubResource("KoyuPanel")
 
 [node name="Kutu" type="VBoxContainer" parent="Arayuz/AltCubuk"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 5
 
 [node name="Mesaj" type="Label" parent="Arayuz/AltCubuk/Kutu"]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
-horizontal_alignment = 1
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
 

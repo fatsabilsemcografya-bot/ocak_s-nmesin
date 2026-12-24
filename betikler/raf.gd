@@ -24,14 +24,6 @@ func _ready() -> void:
 	$FareAlani.mouse_entered.connect(func(): uzerine_gelindi.emit(plaka))
 	$FareAlani.mouse_exited.connect(func(): uzerinden_cikildi.emit(plaka))
 	$Arka.material_override = $Arka.mesh.material.duplicate()
-	$Arka.material_override.albedo_texture = Cini.SAYFA
-	$Arka.material_override.uv1_scale = Vector3(0.62, 0.62, 1.0)
-	$Arka.material_override.uv1_offset = Vector3(0.19, 0.19, 0)
-	$Yazi.font = Cini.METIN
-	$Yazi.position = Vector3(0, 0.362, 0.155)
-	$Yazi.modulate = Cini.LACIVERT
-	$Yazi.outline_modulate = Cini.KAGIT
-	$Yazi.outline_size = 11
 
 
 func goster(yeni_plaka: int, oyuncu: Dictionary) -> void:
@@ -44,15 +36,13 @@ func goster(yeni_plaka: int, oyuncu: Dictionary) -> void:
 
 	# 1) Rafın başlığı ve durum rengi (gölgesiz temiz zemin)
 	$Yazi.text = "%s %d/%d" % [kisa_ad, toplanan.size(), il["malzemeler"].size()]
-	var renk := Color.WHITE      # eksik malzeme: sıcak krem
+	var renk := Color(0.95, 0.90, 0.80)      # eksik malzeme: sıcak krem
 	if pisti:
-		renk = Color("8ecfb2")       # yemek pişti: taze yeşil
+		renk = Color(0.68, 0.90, 0.62)       # yemek pişti: taze yeşil
 		$Yazi.text = "%s ✔" % kisa_ad
 	elif hazir:
-		renk = Cini.ALTIN        # pişirmeye hazır: altın sarısı
+		renk = Color(1.0, 0.82, 0.30)        # pişirmeye hazır: altın sarısı
 	$Arka.material_override.albedo_color = renk
-	var en := Cini.METIN.get_string_size($Yazi.text, HORIZONTAL_ALIGNMENT_LEFT, -1, $Yazi.font_size).x
-	$Yazi.pixel_size = minf(0.00054, 0.39 / maxf(1.0, en))
 
 	# 2) Arkadaki şeffaf PNG yemek görseli: her durumda net ve belirgin
 	$Resim.texture = Veri.gorsel_yukle(il["gorsel"])

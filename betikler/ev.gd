@@ -45,28 +45,6 @@ static func yap(stil: String, cesit: int, karli: bool = false) -> Node3D:
 		"bazalt": bazalt(e, r)
 		"antep": antep(e, r)
 		_: osmanli(e, r)
-	# Zemin kat, üst kat ve dam malzemeleri evin yöresine göre değişir.
-	for parca in e.get_children():
-		if not parca is MeshInstance3D or not parca.mesh is BoxMesh:
-			continue
-		var boy: Vector3 = parca.mesh.size
-		if boy.z < 1.0 or boy.x < 1.0:
-			continue
-		var no := Atolye.TAS
-		var boya: Color = parca.material_override.albedo_color
-		match stil:
-			"karadeniz":
-				if parca.position.y > 2.0: no = Atolye.AHSAP
-			"ege", "kerpic": no = Atolye.SIVA
-			"osmanli":
-				if parca.position.y > 2.0: no = Atolye.SIVA
-			"bazalt", "dogu_tas": no = Atolye.BAZALT
-		if parca.has_meta("dam"): no = Atolye.SIVA
-		if no == Atolye.BAZALT or no == Atolye.AHSAP:
-			boya = boya.lerp(Color.WHITE, 0.66)
-		elif no == Atolye.TAS:
-			boya = boya.lerp(Color.WHITE, 0.26)
-		parca.material_override = Atolye.yuzey(no, boya, 0.38)
 	if karli:   # karlı şehirde damların üstünde kar
 		for c in e.get_children():
 			if c.has_meta("dam"):
@@ -117,11 +95,7 @@ static func kirma_cati(e: Node3D, en: float, derinlik: float, yukseklik: float, 
 	s.top_radius = 0.08
 	s.height = 1.0
 	c.mesh = s
-	var kiremit := StandardMaterial3D.new()
-	kiremit.albedo_color = renk.lerp(Color.WHITE, 0.64)
-	kiremit.albedo_texture = Atolye.doku(Atolye.KIREMIT)
-	kiremit.uv1_scale = Vector3(9, 2, 1)
-	c.material_override = kiremit
+	c.material_override = mat(renk, 0.8)
 	c.rotation_degrees.y = 45
 	c.scale = Vector3(en, yukseklik, derinlik)
 	# Döndürülmüş kutuyu ölçeklemek için bir ara düğüm
@@ -145,8 +119,6 @@ static func pencereler(e: Node3D, en: float, kat_y: float, sayi: int, cerceve: C
 		var x := -en / 2 + en * (i + 0.5) / sayi
 		ekle(e, Vector3(boy.x + 0.16, boy.y + 0.16, 0.06), cerceve, Vector3(x, kat_y - 0.08, z))
 		ekle(e, Vector3(boy.x, boy.y, 0.08), cam, Vector3(x, kat_y, z))
-		ekle(e, Vector3(0.044, boy.y, 0.045), cerceve, Vector3(x, kat_y, z + 0.05))
-		ekle(e, Vector3(boy.x, 0.045, 0.045), cerceve, Vector3(x, kat_y + boy.y * 0.61, z + 0.05))
 		if not kemer:   # renkli pencere kanatları
 			for s in [-1, 1]:
 				ekle(e, Vector3(boy.x * 0.5, boy.y + 0.1, 0.05), vurgu, Vector3(x + s * (boy.x * 0.75 + 0.1), kat_y - 0.05, z + 0.02))
@@ -177,10 +149,7 @@ static func kapi(e: Node3D, x: float, renk: Color, z: float, boy := Vector2(1.0,
 	if renk.get_luminance() < 0.3:
 		renk = vurgu.darkened(0.15)   # koyu kapılar da renklensin
 	ekle(e, Vector3(boy.x + 0.2, boy.y + 0.1, 0.06), Color(0.85, 0.82, 0.75), Vector3(x, 0, z))
-	var kanat := ekle(e, Vector3(boy.x, boy.y, 0.1), renk, Vector3(x, 0, z))
-	kanat.material_override = Atolye.yuzey(Atolye.AHSAP, renk.lightened(0.3), 0.55)
-	ekle(e, Vector3(boy.x + 0.32, 0.09, 0.32), KOYU_AHSAP, Vector3(x, boy.y + 0.04, z + 0.09))
-	ekle(e, Vector3(0.09, 0.09, 0.10), Color("efb856"), Vector3(x + boy.x * 0.33, boy.y * 0.46, z + 0.08))
+	ekle(e, Vector3(boy.x, boy.y, 0.1), renk, Vector3(x, 0, z))
 
 
 static func sec(r: RandomNumberGenerator, liste: Array):

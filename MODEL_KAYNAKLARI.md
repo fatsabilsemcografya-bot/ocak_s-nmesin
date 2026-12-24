@@ -1,12 +1,6 @@
-# 3D model, doku, yazı tipi ve harita verisi kaynakları
+# 3D model, doku, yazı tipi ve harita verisi kaynakları (v0.5)
 
-## Anadolu teması
-
-Oyuncunun gezgin modeli ve yürüyüşü `betikler/gezgin.gd` içinde kodla oluşturulur. Önceki Kenney modeli depoda korunur. Yeni yüzeylerin, karakter çizimlerinin ve başlık yazı tipinin kaynakları [görsel beyanında](GORSEL_KAYNAKLARI.md) yer alır.
-
-## İlk sürümün kaynakları (v0.5)
-
-İlk mutfak sahnesindeki bütün 3D modeller ve yüzey dokuları **Poly Haven**'dan (polyhaven.com) alındı. Poly Haven'daki her şey **CC0 1.0** lisanslıdır: kamu malı gibidir, ticari dahil her işte serbestçe kullanılabilir, atıf zorunlu değildir. Biz yine de her birinin yazarını yazıyoruz (bilimsel dürüstlük ve jüri için).
+Mutfaktaki bütün 3D modeller ve yüzey dokuları **Poly Haven**'dan (polyhaven.com) alındı. Poly Haven'daki her şey **CC0 1.0** lisanslıdır: kamu malı gibidir, ticari dahil her işte serbestçe kullanılabilir, atıf zorunlu değildir. Biz yine de her birinin yazarını yazıyoruz (bilimsel dürüstlük ve jüri için).
 
 İndirme biçimi: glTF 2.0 (`.gltf` + `.bin` + dokular), 1K çözünürlük (v0.5'te görüntü netliği için 1K dokular geri kondu, küçültme yok).
 

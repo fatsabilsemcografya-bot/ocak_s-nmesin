@@ -15,9 +15,9 @@
 # =====================================================================
 extends Node3D
 
-const RENK_TURUNCU := Cini.ATES
-const RENK_KOYU := Cini.LACIVERT
-const RENK_KREM := Cini.KAGIT
+const RENK_TURUNCU := Color(0.93, 0.47, 0.13)
+const RENK_KOYU := Color(0.16, 0.22, 0.26)
+const RENK_KREM := Color(1.0, 0.99, 0.96)
 
 @onready var harita = %Harita
 
@@ -34,14 +34,14 @@ var pusula_kullanildi: bool = false
 var bolge_ipucu_alindi: bool = false
 
 # Kodla kurulan arayüz parçaları
-var oyuncu_seridi: GridContainer
+var oyuncu_seridi: HBoxContainer
 var gorev_kutusu: PanelContainer
 var gorev_resmi: TextureRect
 var gorev_ust: Label
 var gorev_yazi: Label
+var gorev_alt: Label   # görev kartında küçük ipucu satırı (malzemeler)
 var hak_etiketi: Label
 var olay_cipi: Label
-var mesaj_kutusu: PanelContainer
 var mesaj: Label
 var asama_rozeti: Label
 var ana_dugme: Button
@@ -60,10 +60,10 @@ func _ready() -> void:
 
 
 # ---------------------------------------------------------------------
-# ARAYÜZ (atlas, etiketler ve posta pulları)
+# ARAYÜZ (yuvarlak, sade, büyük yazılı)
 # ---------------------------------------------------------------------
 func hap_stili(zemin: Color, kenar: Color, kalinlik: int = 3) -> StyleBoxFlat:
-	var s := Afis.stil(zemin, kenar, mini(2, kalinlik), 3)
+	var s := Afis.stil(zemin, kenar, kalinlik, 26)
 	s.content_margin_left = 14
 	s.content_margin_right = 14
 	s.content_margin_top = 6
@@ -73,69 +73,64 @@ func hap_stili(zemin: Color, kenar: Color, kalinlik: int = 3) -> StyleBoxFlat:
 	return s
 
 
-func pul_dugmesi(metin: String, renk: Color) -> Button:
+func yuvarlak_dugme(metin: String, renk: Color) -> Button:
 	var d := Button.new()
 	d.text = metin
 	d.custom_minimum_size = Vector2(92, 92)
 	d.add_theme_font_size_override("font_size", 16)
-	Cini.dugme(d, renk, false, Cini.Bicim.PUL)
-	d.add_theme_font_override("font", Cini.BASLIK)
+	for durum in ["normal", "hover", "pressed", "focus"]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = renk.lightened(0.12) if durum == "hover" else (renk.darkened(0.15) if durum == "pressed" else renk)
+		s.set_corner_radius_all(46)
+		s.set_border_width_all(4)
+		s.border_color = Color.WHITE
+		s.shadow_size = 6
+		s.shadow_color = Color(0, 0, 0, 0.2)
+		d.add_theme_stylebox_override(durum, s)
 	return d
 
 
 func arayuzu_kur() -> void:
 	var katman: CanvasLayer = %Arayuz
-	var ad := Afis.cip("Lezzet Haritası", 26, Cini.KAGIT)
-	ad.add_theme_font_override("font", Cini.BASLIK)
-	ad.add_theme_stylebox_override("normal", Cini.pano(true, 28, 10, false))
-	ad.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	ad.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	ad.offset_top = 12
-	katman.add_child(ad)
 
 	# Sol üst: ev düğmesi + oyuncu çipleri
 	var sol_ust := HBoxContainer.new()
-	sol_ust.position = Vector2(20, 16)
+	sol_ust.position = Vector2(14, 12)
 	sol_ust.add_theme_constant_override("separation", 8)
 	katman.add_child(sol_ust)
 	var ev := Button.new()
-	ev.text = "Mutfak"
-	Cini.dugme(ev, Cini.LACIVERT)
+	ev.text = "🏠"
 	ev.tooltip_text = "Mutfağa dön"
 	ev.custom_minimum_size = Vector2(52, 52)
-	ev.add_theme_font_size_override("font_size", 18)
-	ev.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	ev.add_theme_font_size_override("font_size", 24)
 	ev.pressed.connect(func(): get_tree().change_scene_to_file("res://sahneler/mutfak.tscn"))
 	sol_ust.add_child(ev)
-	oyuncu_seridi = GridContainer.new()
-	oyuncu_seridi.columns = 2
-	oyuncu_seridi.add_theme_constant_override("h_separation", 6)
-	oyuncu_seridi.add_theme_constant_override("v_separation", 5)
+	oyuncu_seridi = HBoxContainer.new()
+	oyuncu_seridi.add_theme_constant_override("separation", 6)
 	sol_ust.add_child(oyuncu_seridi)
 
 	# Sağ üst: tur ve olay çipi
 	olay_cipi = Afis.cip("", 17, RENK_KOYU)
-	olay_cipi.add_theme_stylebox_override("normal", Cini.pano(false, 16, 10, false))
+	olay_cipi.add_theme_stylebox_override("normal", hap_stili(RENK_KREM, Color(0.85, 0.78, 0.6), 2))
 	olay_cipi.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	olay_cipi.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	olay_cipi.offset_right = -20
+	olay_cipi.offset_right = -14
 	olay_cipi.offset_top = 14
 	katman.add_child(olay_cipi)
 
 	# Üst orta: GÖREV HAPI (sipariş edilen yemek)
 	var ust_orta := CenterContainer.new()
-	ust_orta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ust_orta.anchor_left = 0.0
 	ust_orta.anchor_right = 1.0
-	ust_orta.offset_top = 10
-	ust_orta.offset_bottom = 110
+	ust_orta.offset_top = 74
+	ust_orta.offset_bottom = 170
+	ust_orta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	katman.add_child(ust_orta)
 	gorev_kutusu = PanelContainer.new()
 	gorev_kutusu.add_theme_stylebox_override("panel", hap_stili(RENK_KREM, RENK_TURUNCU, 4))
 	gorev_kutusu.visible = false
 	gorev_kutusu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ust_orta.add_child(gorev_kutusu)
-	gorev_kutusu.visibility_changed.connect(func(): ad.visible = not gorev_kutusu.visible)
 	var gsatir := HBoxContainer.new()
 	gsatir.add_theme_constant_override("separation", 12)
 	gorev_kutusu.add_child(gsatir)
@@ -148,13 +143,17 @@ func arayuzu_kur() -> void:
 	gsutun.alignment = BoxContainer.ALIGNMENT_CENTER
 	gsutun.add_theme_constant_override("separation", 0)
 	gsatir.add_child(gsutun)
-	gorev_ust = Afis.cip("", 16, Cini.DENIZ)
+	gorev_ust = Afis.cip("", 16, Color(0.55, 0.30, 0.08))
 	gorev_ust.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	gsutun.add_child(gorev_ust)
-	gorev_yazi = Afis.cip("", 25, Cini.LACIVERT)
+	gorev_yazi = Afis.cip("", 30, Color(0.22, 0.10, 0.03))
 	gorev_yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	gsutun.add_child(gorev_yazi)
-	hak_etiketi = Afis.cip("", 21, RENK_TURUNCU)
+	gorev_alt = Afis.cip("", 17, Color(0.42, 0.26, 0.10))
+	gorev_alt.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	gorev_alt.visible = false
+	gsutun.add_child(gorev_alt)
+	hak_etiketi = Afis.cip("", 26, RENK_TURUNCU)
 	gsatir.add_child(hak_etiketi)
 
 	# Alt orta: tek satır mesaj
@@ -165,12 +164,12 @@ func arayuzu_kur() -> void:
 	alt.anchor_bottom = 1.0
 	alt.offset_left = 130
 	alt.offset_right = -160
-	alt.offset_top = -98
-	alt.offset_bottom = -20
+	alt.offset_top = -86
+	alt.offset_bottom = -14
 	alt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	katman.add_child(alt)
-	mesaj_kutusu = PanelContainer.new()
-	mesaj_kutusu.add_theme_stylebox_override("panel", Cini.pano(false, 16, 8, false))
+	var mesaj_kutusu := PanelContainer.new()
+	mesaj_kutusu.add_theme_stylebox_override("panel", hap_stili(RENK_KREM, Color(0.8, 0.86, 0.86), 2))
 	mesaj_kutusu.custom_minimum_size = Vector2(820, 0)
 	alt.add_child(mesaj_kutusu)
 	var msatir := HBoxContainer.new()
@@ -184,10 +183,10 @@ func arayuzu_kur() -> void:
 	mesaj.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msatir.add_child(mesaj)
 
-	# Sağ alt: sipariş pulu; sol alt: ipucu
-	ana_dugme = pul_dugmesi("Sipariş\nal", RENK_TURUNCU)
+	# Sağ alt: büyük yuvarlak ana düğme; sol alt: ipucu
+	ana_dugme = yuvarlak_dugme("🔔\nSİPARİŞ\nAL", RENK_TURUNCU)
 	ana_dugme.custom_minimum_size = Vector2(124, 124)
-	ana_dugme.add_theme_font_size_override("font_size", 23)
+	ana_dugme.add_theme_font_size_override("font_size", 19)
 	ana_dugme.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	ana_dugme.offset_left = -146
 	ana_dugme.offset_top = -146
@@ -196,7 +195,7 @@ func arayuzu_kur() -> void:
 	ana_dugme.pressed.connect(_on_ana_dugme)
 	katman.add_child(ana_dugme)
 
-	ipucu_dugmesi = pul_dugmesi("💡\nİpucu", Cini.DENIZ)
+	ipucu_dugmesi = yuvarlak_dugme("💡\nİpucu", Color(0.52, 0.40, 0.86))
 	ipucu_dugmesi.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	ipucu_dugmesi.offset_left = 22
 	ipucu_dugmesi.offset_top = -114
@@ -231,19 +230,17 @@ func oyuncu_seridini_guncelle(vurgu: int = -1) -> void:
 		var etkin := i == vurgu
 		var cip := Afis.cip("%s P%d  ⭐ %d" % ["♟" if etkin else "", o["no"], Oyun.puan(o)], 18 if etkin else 15,
 			Color.WHITE if etkin else renk.darkened(0.35))
-		var s := hap_stili(renk.darkened(0.20) if etkin else RENK_KREM, Cini.ALTIN if etkin else renk, 2)
-		s.content_margin_top = 4
-		s.content_margin_bottom = 4
-		s.content_margin_left = 10
-		s.content_margin_right = 10
+		var s := hap_stili(renk if etkin else RENK_KREM, Color.WHITE if etkin else renk.lightened(0.3), 3)
 		cip.add_theme_stylebox_override("normal", s)
 		oyuncu_seridi.add_child(cip)
 	olay_cipini_yaz()
 
 
-func gorev_goster(ust: String, yazi: String, resim: Texture2D, kenar: Color) -> void:
+func gorev_goster(ust: String, yazi: String, resim: Texture2D, kenar: Color, alt_yazi: String = "") -> void:
 	gorev_ust.text = ust
-	gorev_yazi.text = yazi.replace("▢▢▢", "?")
+	gorev_yazi.text = yazi
+	gorev_alt.text = alt_yazi
+	gorev_alt.visible = alt_yazi != ""
 	gorev_resmi.texture = resim
 	gorev_resmi.visible = resim != null
 	gorev_kutusu.add_theme_stylebox_override("panel", hap_stili(RENK_KREM, kenar, 4))
@@ -309,9 +306,9 @@ func siparis_asamasi() -> void:
 	harita.yenile()
 	ipucu_dugmesi.visible = false
 	gorev_kutusu.visible = false
-	ana_dugme_ayarla("Sipariş\nal")
+	ana_dugme_ayarla("🔔\nSİPARİŞ\nAL")
 	asama_yaz("1 · SİPARİŞ", RENK_TURUNCU)
-	mesaj.text = "%s, lokantaya müşteri geldi! 'Sipariş al' düğmesine bas, 3 siparişten birini seç." % Oyun.oyuncu_adi()
+	mesaj.text = "%s, lokantaya müşteri geldi! '🔔 Sipariş Al' düğmesine bas, 3 siparişten birini seç." % Oyun.oyuncu_adi()
 
 
 func _on_siparis_al() -> void:
@@ -336,76 +333,58 @@ func kartlari_goster() -> void:
 	var ortalayici := CenterContainer.new()
 	ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var perde := ColorRect.new()
-	perde.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	perde.color = Color("051d2ba8")
-	%Arayuz.add_child(perde)
-	var aciklama := Afis.cip("Bir sipariş seç, ardından yemeğin ilini haritada bul.", 22, Cini.KAGIT)
-	aciklama.add_theme_stylebox_override("normal", Cini.pano(true, 26, 12, false))
-	aciklama.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	aciklama.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	aciklama.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	aciklama.offset_bottom = -28
-	perde.add_child(aciklama)
-	perde.add_child(ortalayici)
+	%Arayuz.add_child(ortalayici)
 	kart_paneli = HBoxContainer.new()
 	kart_paneli.add_theme_constant_override("separation", 22)
 	ortalayici.add_child(kart_paneli)
-	kart_paneli.tree_exited.connect(perde.queue_free)
+	kart_paneli.tree_exited.connect(ortalayici.queue_free)
 	var gunun := Oyun.gunun_lezzeti()
 	for i in kartlar.size():
 		var p: int = kartlar[i]
 		var il: Dictionary = Veri.oyun_illeri[p]
 		var toplanan: int = Oyun.aktif()["dolap"].get(p, []).size()
 		var kart := PanelContainer.new()
-		kart.custom_minimum_size = Vector2(316, 0)
-		kart.add_theme_stylebox_override("panel", Cini.pano(false, 28, 36))
+		kart.custom_minimum_size = Vector2(290, 0)
+		kart.add_theme_stylebox_override("panel", Afis.stil(RENK_KREM, RENK_TURUNCU, 5, 22))
 		var kutu := VBoxContainer.new()
 		kutu.add_theme_constant_override("separation", 6)
 		kart.add_child(kutu)
-		var fis := Afis.cip("Sipariş 0%d" % (i + 1), 23, Cini.DENIZ)
-		fis.add_theme_font_override("font", Cini.BASLIK)
-		kutu.add_child(fis)
+		kutu.add_child(Afis.etiket("🧾 SİPARİŞ %d" % (i + 1), 16, Color(0.6, 0.32, 0.08)))
 		var resim := TextureRect.new()
 		resim.texture = Veri.gorsel_yukle(il["gorsel"])
-		resim.custom_minimum_size = Vector2(0, 198)
+		resim.custom_minimum_size = Vector2(0, 170)
 		resim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		resim.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		resim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		kutu.add_child(resim)
-		Tepsi.ekle(resim)
-		var ad := Afis.etiket(Oyun.maskeli_ad(p).replace("▢▢▢", "?"), 25, Cini.LACIVERT)
-		ad.add_theme_font_override("font", Cini.BASLIK)
-		ad.custom_minimum_size.y = 68
-		ad.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var ad := Afis.etiket(Oyun.maskeli_ad(p), 25, Color(0.22, 0.10, 0.03))
 		ad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		kutu.add_child(ad)
-		var etiketler: Array = ["%d/4 ürün hazır" % toplanan]
+		kutu.add_child(Afis.etiket(Oyun.malzeme_ipucu(p), 16, Color(0.42, 0.26, 0.10)))
+		var etiketler: Array = []
+		if toplanan > 0:
+			etiketler.append("🧺 %d/4 ürün hazır" % toplanan)
 		if Oyun.festival_ili_mi(p):
-			etiketler.append("Festival")
+			etiketler.append("🎉 Festival")
 		if p == gunun:
-			etiketler.append("Günün lezzeti")
-		var bilgi := Afis.etiket(" · ".join(etiketler), 16, Cini.DENIZ)
-		bilgi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		bilgi.custom_minimum_size.y = 40
-		bilgi.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		kutu.add_child(bilgi)
+			etiketler.append("⭐ Günün Lezzeti")
+		if not etiketler.is_empty():
+			kutu.add_child(Afis.etiket(" · ".join(etiketler), 16, Color(0.20, 0.45, 0.22)))
 		var sec := Button.new()
-		sec.text = "Siparişi seç   ›"
-		Cini.dugme(sec, Cini.ATES)
+		sec.text = "Bu siparişi al ▶"
 		sec.custom_minimum_size = Vector2(0, 54)
 		sec.add_theme_font_size_override("font_size", 21)
 		sec.pressed.connect(siparis_secildi.bind(p))
 		kutu.add_child(sec)
 		kart_paneli.add_child(kart)
 		kart.modulate.a = 0.0
-		kart.pivot_offset = Vector2(158, 222)
+		kart.pivot_offset = Vector2(145, 200)
 		kart.scale = Vector2(0.8, 0.8)
 		var t := kart.create_tween().set_parallel()
 		t.tween_property(kart, "modulate:a", 1.0, 0.22).set_delay(0.13 * i)
 		t.tween_property(kart, "scale", Vector2.ONE, 0.3).set_delay(0.13 * i).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		get_tree().create_timer(0.13 * i).timeout.connect(func(): Ses.cal("kart", 1.0 + 0.1 * i))
-	mesaj_kutusu.hide()
+	mesaj.text = "Hangi siparişi alacaksın? Yemeğin ilini haritada bulman gerekecek. Ürünlerini toplamaya başladığın il yemeği tamamlar!"
 
 
 func siparis_secildi(plaka: int) -> void:
@@ -414,7 +393,6 @@ func siparis_secildi(plaka: int) -> void:
 	if kart_paneli:
 		kart_paneli.queue_free()
 		kart_paneli = null
-	mesaj_kutusu.show()
 	Oyun.siparis_sec(plaka)
 	bul_asamasi()
 
@@ -428,19 +406,19 @@ func bul_asamasi() -> void:
 	harita.isim_gizli = true
 	harita.fare_vurgusu = true
 	var resim := Veri.gorsel_yukle(Veri.oyun_illeri[Oyun.hedef]["gorsel"])
-	gorev_goster("🍽 Bu lezzet hangi ilin? Haritada bul!", Oyun.maskeli_ad(Oyun.hedef), resim, RENK_TURUNCU)
+	gorev_goster("🍽 Bu lezzet hangi ilin? Haritada bul!", Oyun.maskeli_ad(Oyun.hedef), resim, RENK_TURUNCU, Oyun.malzeme_ipucu(Oyun.hedef))
 	hak_yaz(Kurallar.BUL_HAKKI)
-	asama_yaz("2 · İLİ BUL", Cini.DENIZ)
+	asama_yaz("2 · İLİ BUL", Color(0.20, 0.55, 0.80))
 	ana_dugme.visible = false
 	ipucu_dugmesi.visible = true
-	ipucu_dugmesi.text = "Bölge\nipucu"
+	ipucu_dugmesi.text = "💡\nBölge\nipucu"
 	var bolge: String = Veri.oyun_illeri[Oyun.hedef]["bolge"]
 	if Oyun.bolge_ipucu_var_mi():
 		bolge_ipucunu_ac(false)
 		var neden := "🧭 Usta Rehber" if Oyun.olay_mu("pusula") else "🤝 Şef Desteği (geride olana yardım)"
 		mesaj.text = "%s: Bu lezzet %s Bölgesi'nden! Boyalı illerden birine tıkla." % [neden, bolge]
 	else:
-		mesaj.text = "Yemeğin ilini haritada bul ve tıkla. %d hakkın var. Zorlanırsan 'Bölge ipucu'na tıkla (−2 puan)." % Kurallar.BUL_HAKKI
+		mesaj.text = "Yemeğin ilini haritada bul ve tıkla. %d hakkın var. Zorlanırsan '💡' bölgeyi gösterir (−2 puan)." % Kurallar.BUL_HAKKI
 
 
 func hak_yaz(kalan: int) -> void:
@@ -599,7 +577,7 @@ func rota_asamasi() -> void:
 	ipucunu_guncelle(false)
 	harita.yenile()
 	harita.kamerayi_cercevele(harita.il_ustu(konum), harita.il_ustu(Oyun.hedef), 1.0)
-	asama_yaz("3 · ROTA ÇİZ", Cini.YESIL)
+	asama_yaz("3 · ROTA ÇİZ", Color(0.15, 0.58, 0.32))
 	hak_etiketi.text = "👣 0 / %d" % en_kisa
 	ipucu_dugmesi.visible = true
 	ipucu_dugmesi.text = "🧭\nPusula"

@@ -23,24 +23,9 @@ const AGAC_RENGI := Color(0.2, 0.5, 0.2)
 
 
 static func yap(tur: String, alan: String = "") -> Node3D:
-	# Dört simge için resimli sahne, diğer duraklarda özgün 3B maket.
-	var anitlar := {"Sümela Manastırı": 0, "Selimiye Camii": 1,
-		"Efes Antik Kenti": 2, "Erciyes Dağı": 3}
-	if anitlar.has(alan):
-		var anit := Node3D.new()
-		var no: int = anitlar[alan]
-		var boy: float = [12.0, 12.5, 9.8, 16.0][no]
-		var resim := Atolye.maket(Atolye.MIRAS, no, 2, 2, boy)
-		resim.scale.x = 1.4 if no == 3 else 1.1
-		anit.add_child(resim)
-		for yon in [-1, 1]:
-			var ag := Atolye.maket(Atolye.BAHCE, 0 if no != 2 else 1, 3, 2, 3.8)
-			ag.position.x = boy * 0.46 * yon
-			ag.position.z = 1.6
-			anit.add_child(ag)
-		return anit
 	# Bazı ünlü yerlerin kendine özgü görünüşü var (ör. Selimiye'nin 4 minaresi)
 	match alan:
+		"Selimiye Camii": return cami_yap(4, 1, Color(0.93, 0.88, 0.8), 1.25)
 		"Bursa Ulu Camii": return ulu_cami_yap()
 		"Habib-i Neccar Camii": return cami_yap(1, 1, Color(0.82, 0.76, 0.66), 0.8)
 		"Siirt Ulu Camii": return cami_yap(1, 1, Color(0.8, 0.62, 0.48), 0.8, Color(0.7, 0.35, 0.22))
@@ -51,6 +36,7 @@ static func yap(tur: String, alan: String = "") -> Node3D:
 		"Gök Medrese": return medrese_yap(false, Color(0.2, 0.6, 0.75))
 		"Çifte Minareli Medrese": return medrese_yap(true, Color(0.2, 0.55, 0.6))
 		"Zeugma Mozaik Müzesi": return modern_muze_yap()
+		"Erciyes Dağı": return volkan_yap()
 		"Meke Gölü": return krater_golu_yap()
 		"Tuz Gölü": return gol_yap(Color(0.95, 0.95, 0.97), false)
 		"Van Gölü": return gol_yap(Color(0.15, 0.5, 0.75), true)
@@ -107,8 +93,6 @@ static func parca(sekil: Mesh, renk: Color, yer: Vector3, doku: Texture2D = null
 
 
 static func kutu(boy: Vector3, renk: Color, yer: Vector3, doku: Texture2D = null) -> MeshInstance3D:
-	if doku == null and boy.x >= 2.0 and boy.y > 1.4 and boy.z > 1.0 and renk.a == 1.0:
-		doku = Atolye.doku(Atolye.SIVA)
 	var s := BoxMesh.new()
 	s.size = boy
 	return parca(s, renk, yer + Vector3(0, boy.y / 2, 0), doku)
@@ -134,7 +118,8 @@ static func kubbe(yaricap: float, renk: Color, yer: Vector3) -> MeshInstance3D:
 static func agac(yer: Vector3, boy: float = 1.0) -> Node3D:
 	var a := Node3D.new()
 	a.position = yer
-	a.add_child(Atolye.maket(Atolye.BAHCE, 0, 3, 2, 3.4 * boy))
+	a.add_child(silindir(0.15 * boy, 1.2 * boy, Color(0.45, 0.3, 0.15), Vector3.ZERO))
+	a.add_child(silindir(0.9 * boy, 2.2 * boy, AGAC_RENGI, Vector3(0, 1.0 * boy, 0), 0.0))
 	return a
 
 

@@ -52,10 +52,6 @@ func il_bolgesi(plaka: int) -> String:
 
 
 func _ready() -> void:
-	# İlk açılışta Godot temayı TTF dosyalarından önce okur.
-	# Yazı tipini içe aktarma tamamlanınca, ilk sahneden önce bağla.
-	var tema: Theme = load("res://veri/tema.tres")
-	tema.default_font = load("res://yazitipi/kalin.tres")
 	harita_yukle()
 	for satir in csv_oku("res://veri/oyun_illeri.csv"):
 		var malzemeler: Array = []
@@ -65,7 +61,7 @@ func _ready() -> void:
 		oyun_illeri[int(satir["plaka"])] = {
 			"plaka": int(satir["plaka"]), "il": satir["il"], "bolge": satir["bolge"],
 			"yemek": satir["yemek"], "malzemeler": malzemeler, "gorsel": satir.get("gorsel", ""),
-			"bilgi": satir.get("bilgi", "")}
+			"bilgi": satir.get("bilgi", ""), "tarif_adi": satir.get("tarif_adi", "")}
 	miras_alanlari = csv_oku("res://veri/miras_alanlari.csv")
 	sorular = csv_oku("res://veri/sorular.csv")
 	for satir in csv_oku("res://veri/siralama.csv"):
@@ -144,9 +140,12 @@ func soru_sec(plaka: int, alan: String = "") -> Dictionary:
 		yeni.append(secenekli_soru("%s hangi coğrafi bölgemizdedir?" % oyun_illeri[plaka]["il"], bolge, BOLGELER))
 		var tum_iller: Array = oyun_illeri.values().map(func(o): return o["il"])
 		for a in ilin_alanlari(plaka):
-			yeni.append(secenekli_soru("%s hangi ilimizdedir?" % a["alan"], oyun_illeri[plaka]["il"], tum_iller))
-		var tum_yemekler: Array = oyun_illeri.values().map(func(o): return o["yemek"])
-		yeni.append(secenekli_soru("Hangisi %s iline ait coğrafi işaretli bir lezzettir?" % oyun_illeri[plaka]["il"], oyun_illeri[plaka]["yemek"], tum_yemekler))
+			if not ili_ele_veriyor(a["alan"], plaka):   # "Van Kalesi hangi ilde?" cevabı söyler
+				yeni.append(secenekli_soru("%s hangi ilimizdedir?" % a["alan"], oyun_illeri[plaka]["il"], tum_iller))
+		# Yemek adları çoğu zaman il adını taşır; bu yüzden ad yerine malzeme sorulur
+		var malzeme_sorusu := yemek_malzeme_sorusu(plaka)
+		if not malzeme_sorusu.is_empty():
+			yeni.append(malzeme_sorusu)
 		for s in sorular:
 			if int(s["plaka"]) == 0:
 				yeni.append(csv_sorusu(s))
@@ -258,3 +257,73 @@ func yz_gorseli_mi(dosya: String) -> bool:
 		return false
 	var k: Dictionary = gorsel_kaynaklari[dosya]
 	return String(k.get("lisans", "")).contains("YZ") or String(k.get("yazar", "")).contains("YZ")
+
+
+# ---------------------------------------------------------------------
+# CEVABI ELE VEREN ADLAR
+# "Tokat Kebabı", "Antep Lahmacunu", "Van Kalesi" gibi adlar ilin adını
+# taşır. Bunları "hangi ilin?" sorusunda göstermek cevabı söylemek olur.
+# Bu yüzden böyle sorularda ad yerine malzeme ya da ipucu kullanılır.
+# ---------------------------------------------------------------------
+# Türkçe küçük harf: "İ" -> "i", "I" -> "ı" (Godot'nun to_lower'ı Türkçe bilmez)
+func kucuk_harf(metin: String) -> String:
+	return metin.replace("İ", "i").replace("I", "ı").to_lower()
+
+
+# Ad, ilin adını (ya da kısa adını: Afyon, Antep) içeriyor mu?
+func ili_ele_veriyor(ad: String, plaka: int) -> bool:
+	return adi_ele_veriyor(ad, oyun_illeri[plaka]["il"])
+
+
+# Aynısı, il adını doğrudan alır ("Antep fıstığı" - "Gaziantep" -> true)
+func adi_ele_veriyor(ad: String, il: String) -> bool:
+	var il_adi := kucuk_harf(il)
+	for kelime in kucuk_harf(ad).replace("'", " ").split(" ", false):
+		if kelime.length() >= 3 and (il_adi.begins_with(kelime) or (kelime.length() >= 4 and il_adi.contains(kelime))):
+			return true
+	return false
+
+
+# Yemeğin malzemelerinden ipucu: "kuzu eti, patlıcan, domates ve sivri biber"
+func malzeme_ipucu(plaka: int) -> String:
+	var m: Array = oyun_illeri[plaka]["malzemeler"].map(func(x): return kucuk_harf(x))
+	if m.size() < 2:
+		return ", ".join(m)
+	return ", ".join(m.slice(0, m.size() - 1)) + " ve " + m[-1]
+
+
+# Haritada / soruda yemeği anlatan ifade. Adı ili ele vermiyorsa adıyla,
+# veriyorsa malzemeleriyle anlatılır.
+func yemek_ipucu(plaka: int) -> String:
+	var o: Dictionary = oyun_illeri[plaka]
+	if not ili_ele_veriyor(o["yemek"], plaka):
+		return "Coğrafi işaretli %s" % o["yemek"]
+	return "Malzemeleri %s olan coğrafi işaretli yemek" % malzeme_ipucu(plaka)
+
+
+# Herkesin kullandığı malzemeler soruda ayırt edici olmaz
+const SIRADAN_MALZEMELER := ["tuz", "un", "tereyağı", "soğan", "sarımsak", "domates", "kıyma"]
+
+
+func ayirt_edici_mi(malzeme: String) -> bool:
+	return not kucuk_harf(malzeme) in SIRADAN_MALZEMELER
+
+
+# "Tokat'ın coğrafi işaretli lezzetinde hangisi kullanılır?" (doğru: o yemeğin
+# ayırt edici bir malzemesi; yanlışlar: o yemekte OLMAYAN başka malzemeler)
+func yemek_malzeme_sorusu(plaka: int) -> Dictionary:
+	var o: Dictionary = oyun_illeri[plaka]
+	var kendi: Array = o["malzemeler"].map(func(x): return kucuk_harf(x))
+	var dogrular: Array = o["malzemeler"].filter(ayirt_edici_mi)
+	if dogrular.is_empty():          # hepsi sıradan malzemeyse (ör. un, kıyma, soğan) biri sorulur
+		dogrular = o["malzemeler"].duplicate()
+	if dogrular.is_empty():
+		return {}
+	var yanlislar: Array = []
+	for p in oyun_illeri:
+		for m in oyun_illeri[p]["malzemeler"]:
+			if ayirt_edici_mi(m) and not kucuk_harf(m) in kendi and not m in yanlislar:
+				yanlislar.append(m)
+	var metin := "%s ilinin coğrafi işaretli lezzetinde hangi malzeme kullanılır?" % o["il"]
+	return secenekli_soru(metin, dogrular.pick_random(), yanlislar)
+

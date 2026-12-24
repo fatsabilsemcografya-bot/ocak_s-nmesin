@@ -1,16 +1,17 @@
 # =====================================================================
-# harita.gd  -  81 İLLİ KABARTMA TÜRKİYE HARİTASI (v0.9 "Lezzet Haritası")
+# harita.gd  -  81 İLLİ DÜZ TÜRKİYE HARİTASI (v0.9 "Lezzet Haritası")
 # Yazan: Öğrenci __
 # YZ beyanı: Bu dosyanın ilk iskeleti yapay zekâ desteğiyle hazırlandı.
 #
-# Lezzet haritası:
-#   - İllerin kabartma dokusu il sınırlarıyla aynı koordinat sisteminde.
+# v0.9'da harita sadeleşti (araştırma: harita tek bakışta okunmalı):
+#   - İller krem rengi, sınırlar ince koyu çizgi, deniz açık turkuaz.
+#     Kabartma dokusu ve ahşap çerçeve kaldırıldı.
 #   - KIRMIZI IŞIK ANİMASYONU korundu: seçilen il kırmızı yanıp yükselir.
 #   - Fare üstüne gelen il parlak maviye döner (tıklamadan önce gör).
 #   - Bölge renkleri bir ödüldür: yemeği pişirilen il bölge rengine boyanır
 #     ve üstüne yemeğin rozeti konur. Harita oyun boyunca renklenir.
 #   - Sipariş aşamasında il adları GİZLİ (isim_gizli); cevabı ele vermesin.
-#   - Piyonlar komşu illere zıplar, arkalarında kesik kırmızı rota izi kalır.
+#   - Piyonlar komşu illere zıplar, arkalarında altın rota izi kalır.
 # =====================================================================
 extends Node3D
 
@@ -26,24 +27,24 @@ const PIYON_OLCEGI := 0.95
 
 # 7 Coğrafi Bölge renkleri (yemeği pişen il bu renge boyanır)
 const BOLGE_RENKLERI := {
-	"Karadeniz": Color("427447"),
-	"Marmara": Color("326291"),
-	"Ege": Color("138483"),
-	"Akdeniz": Color("d46436"),
-	"İç Anadolu": Color("c9972d"),
-	"Doğu Anadolu": Color("b73529"),
-	"Güneydoğu Anadolu": Color("7f425e"),
+	"Karadeniz": Color(0.13, 0.56, 0.32),
+	"Marmara": Color(0.16, 0.42, 0.82),
+	"Ege": Color(0.08, 0.60, 0.68),
+	"Akdeniz": Color(0.90, 0.42, 0.14),
+	"İç Anadolu": Color(0.84, 0.62, 0.12),
+	"Doğu Anadolu": Color(0.76, 0.20, 0.25),
+	"Güneydoğu Anadolu": Color(0.56, 0.22, 0.62),
 }
 
-# İllerin yükseklikleri: vurgulanan iller kabartmanın üstüne yükselir
-const YUKSEKLIK_NORMAL := 0.04
+# İllerin yükseklikleri: düz harita, yalnızca seçilen il yükselir
+const YUKSEKLIK_NORMAL := 0.02
 const YUKSEKLIK_UZERINDE := 0.05
 const YUKSEKLIK_KOMSU := 0.06
 const YUKSEKLIK_SARI := 0.10
 const YUKSEKLIK_HEDEF := 0.20
 const YUKSEKLIK_KIRMIZI := 0.34
 
-# İllerin renkleri
+# İllerin renkleri (düz, gölgesiz boya)
 const RENK_NORMAL := Color(0.985, 0.972, 0.94)
 const RENK_UZERINDE := Color(0.42, 0.82, 0.98)
 const RENK_KOMSU := Color(0.66, 0.92, 0.70)
@@ -51,7 +52,7 @@ const RENK_IZ := Color(1.0, 0.90, 0.62)
 const RENK_SARI := Color(1.0, 0.84, 0.40)
 const RENK_HEDEF := Color(0.98, 0.52, 0.30)
 const RENK_KIRMIZI := Color(0.93, 0.16, 0.14)
-const KABARTMA := preload("res://gorseller/harita_zemini.jpg")
+const RENK_DENIZ := Color(0.80, 0.93, 0.92)
 
 # Aynı ilde duran 4 piyonun birbirine girmemesi için 4 köşe yuvası
 const PIYON_YUVALARI := [
@@ -138,7 +139,6 @@ func il_sekli_yap(poligonlar: Array) -> ArrayMesh:
 	for poligon in poligonlar:
 		for sira in Geometry2D.triangulate_polygon(poligon):
 			var nokta: Vector2 = poligon[sira]
-			ust.set_uv((nokta - ZEMIN_YERI) / ZEMIN_BOYU)
 			ust.set_normal(Vector3.UP)
 			ust.add_vertex(yere_cevir(nokta, 1.0))
 		for i in poligon.size():
@@ -156,10 +156,11 @@ func il_sekli_yap(poligonlar: Array) -> ArrayMesh:
 	return sekil
 
 
-func ust_malzemesi() -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = preload("res://veri/atlas.gdshader")
-	m.set_shader_parameter("kabartma", KABARTMA)
+func ust_malzemesi() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED   # düz boya: ışık/gölge yok
+	m.albedo_color = RENK_NORMAL
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return m
 
 
@@ -177,9 +178,9 @@ func zemini_kur() -> void:
 	duzlem.size = ZEMIN_BOYU * OLCEK * 2.2
 	zemin.mesh = duzlem
 	zemin.position = yere_cevir(ZEMIN_YERI + ZEMIN_BOYU / 2, -0.01)
-	var m := ShaderMaterial.new()
-	m.shader = preload("res://veri/deniz.gdshader")
-	m.set_shader_parameter("atlas", preload("res://gorseller/defter/atlas.webp"))
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = RENK_DENIZ
 	zemin.material_override = m
 	add_child(zemin)
 
@@ -203,10 +204,10 @@ func etiket_yap(metin: String, kenar: Color, boy: int = 44) -> Label3D:
 	yazi.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	yazi.fixed_size = true
 	yazi.no_depth_test = true
-	yazi.pixel_size = 0.00047
+	yazi.pixel_size = 0.00034
 	yazi.font_size = boy
-	yazi.outline_size = 20
-	yazi.modulate = Cini.KAGIT
+	yazi.outline_size = 16
+	yazi.modulate = Color(1.0, 1.0, 1.0)
 	yazi.outline_modulate = kenar
 	yazi.position.y = 0.16
 	return yazi
@@ -345,27 +346,24 @@ func rota_izini_sifirla(baslangic_plaka: int = 0) -> void:
 		rota_izi.append(baslangic_plaka)
 
 
-# Defterdeki kesik kırmızı rota, kabartmanın hemen üstünde.
+# Rota: iki il merkezi arasında kalın altın çizgi (oyuncu rengiyle kenarlı)
 func iz_ciz(a_plaka: int, b_plaka: int) -> void:
-	var a := yere_cevir(Veri.iller[a_plaka]["merkez"], 0.085)
-	var b := yere_cevir(Veri.iller[b_plaka]["merkez"], 0.085)
-	var adet := clampi(ceili(a.distance_to(b) / 0.18), 2, 24)
+	var a := yere_cevir(Veri.iller[a_plaka]["merkez"], 0.05)
+	var b := yere_cevir(Veri.iller[b_plaka]["merkez"], 0.05)
+	var cizgi := MeshInstance3D.new()
 	var kutu := BoxMesh.new()
-	kutu.size = Vector3(0.049, 0.012, a.distance_to(b) * 0.64 / adet)
-	kutu.material = duz_malzeme(Cini.ATES)
-	for i in adet:
-		var cizgi := MeshInstance3D.new()
-		cizgi.mesh = kutu
-		iz_koku.add_child(cizgi)
-		cizgi.look_at_from_position(a.lerp(b, (i + 0.5) / adet), b, Vector3.UP)
+	kutu.size = Vector3(0.07, 0.012, a.distance_to(b))
+	cizgi.mesh = kutu
+	cizgi.material_override = duz_malzeme(Oyun.OYUNCU_RENKLERI[Oyun.sira % 4].lightened(0.15))
+	cizgi.position = (a + b) / 2
+	cizgi.look_at_from_position(cizgi.position, b, Vector3.UP)
+	iz_koku.add_child(cizgi)
 	for uc in [a, b]:
-		for ic in [false, true]:
-			var nokta := MeshInstance3D.new()
-			var r := 0.034 if ic else 0.069
-			nokta.mesh = Piyon.silindir(r, r, 0.012)
-			nokta.material_override = duz_malzeme(Cini.KAGIT if ic else Cini.ATES)
-			nokta.position = uc + Vector3.UP * (0.019 if ic else 0.006)
-			iz_koku.add_child(nokta)
+		var nokta := MeshInstance3D.new()
+		nokta.mesh = Piyon.silindir(0.05, 0.05, 0.016)
+		nokta.material_override = duz_malzeme(Color(1.0, 0.86, 0.3))
+		nokta.position = uc
+		iz_koku.add_child(nokta)
 
 
 # ---------------------------------------------------------------------
@@ -455,9 +453,7 @@ func yenile() -> void:
 	for plaka in il_parcalari:
 		var r := il_rengi(plaka, komsular)
 		hedef_yukseklik[plaka] = r[1]
-		var m: ShaderMaterial = il_parcalari[plaka].get_surface_override_material(0)
-		m.set_shader_parameter("boya", r[0])
-		m.set_shader_parameter("secili", r[0] != RENK_NORMAL)
+		il_parcalari[plaka].get_surface_override_material(0).albedo_color = r[0]
 
 	for plaka in durak_pullari:
 		var pul: Node3D = durak_pullari[plaka]
@@ -472,7 +468,8 @@ func yenile() -> void:
 			(odul.get_node("Sahip") as MeshInstance3D).material_override = duz_malzeme(Oyun.OYUNCU_RENKLERI[pisiren % 4])
 		pul.get_node("Cerceve").visible = pisiren < 0
 		pul.get_node("Disk").visible = pisiren < 0
-		ad_etiketi.visible = not isim_gizli and plaka != hedef and (not yolculuk_modu or (plaka == ustundeki and plaka not in komsular))
+		var komsu_mu: bool = plaka in komsular
+		ad_etiketi.visible = not isim_gizli and plaka != hedef and (not yolculuk_modu or komsu_mu or plaka == ustundeki)
 		var olcek := 1.3 if (plaka == ibare or plaka in kart_illeri) else 1.0
 		pul.scale = Vector3.ONE * olcek
 
@@ -483,10 +480,9 @@ func yenile() -> void:
 		if goster:
 			var ipucu: bool = plaka in ipucu_iller
 			var ad: Label3D = kp.get_node("Ad")
-			ad.visible = true
-			ad.pixel_size = 0.00064
+			ad.visible = not durak_pullari.has(plaka) or ipucu
 			ad.text = ("🧭 " if ipucu else "➤ ") + Veri.iller[plaka]["ad"]
-			ad.outline_modulate = Cini.BAKIR.darkened(0.3) if ipucu else Cini.LACIVERT
+			ad.outline_modulate = Color(0.45, 0.28, 0.0) if ipucu else Color(0.05, 0.30, 0.15)
 			var mt: StandardMaterial3D = kp.get_node("Halka").material_override
 			mt.albedo_color = Color(1.0, 0.78, 0.15, 0.95) if ipucu else Color(0.15, 0.78, 0.42, 0.9)
 
