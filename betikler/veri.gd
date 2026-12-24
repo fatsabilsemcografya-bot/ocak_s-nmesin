@@ -44,6 +44,24 @@ const BOLGE_PLAKALARI := {
 }
 
 
+# İl adına ek: ekli("Adana", "e") -> Adana'ya · ekli("Muş", "den") -> Muş'tan
+# ek: "e" (nereye), "de" (nerede), "den" (nereden)
+func ekli(ad: String, ek: String) -> String:
+	var kucuk := ad.replace("I", "ı").replace("İ", "i").to_lower()
+	var son_unlu := "e"
+	for harf in kucuk:
+		if harf in "aeıioöuü":
+			son_unlu = harf
+	if son_unlu in "aıou":                  # büyük ünlü uyumu: kalın ünlüden sonra a
+		ek = ek.replace("e", "a")
+	var son := kucuk.right(1)
+	if ek.length() == 1 and son in "aeıioöuü":
+		ek = "y" + ek                       # kaynaştırma harfi: Adana-y-a
+	elif ek.begins_with("d") and son in "fstkçşhp":
+		ek = "t" + ek.substr(1)             # ünsüz benzeşmesi: Muş'tan
+	return ad + "'" + ek
+
+
 func il_bolgesi(plaka: int) -> String:
 	for b in BOLGE_PLAKALARI:
 		if plaka in BOLGE_PLAKALARI[b]:

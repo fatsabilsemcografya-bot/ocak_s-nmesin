@@ -1,8 +1,27 @@
-# Ocak Sönmesin – Dijital Oyun: Öğrenci Rehberi (v1.0: ön test, son test ve öğretmen paneli)
+# Ocak Sönmesin – Dijital Oyun: Öğrenci Rehberi (v1.1: dokunmatik ekran desteği)
 
-> Sürüm: v1.0 (22 Aralık 2026). v0.9 üzerine kuruldu; oyunun kuralları değişmedi.
+> Sürüm: v1.1 (25 Aralık 2026). v1.0 üzerine kuruldu; oyunun kuralları ve test soruları değişmedi.
 > Raporda motor adı yazılmaz; "açık kaynak oyun motoru" denir (danışman kararı, 26 Kasım).
 > Bu iskelet, test sorularının ilk taslağı ve arka plansız stüdyo görsel varlıklarının bir bölümü yapay zekâ desteğiyle hazırlandı. Her dosyanın başında bu beyan var. Değiştirdiğiniz yerleri kendi kodunuzla işaretleyin (YZ beyanı için).
+
+## 000. v1.1'de yeni olanlar (25 Aralık – dokunmatik ekran)
+
+Oyun artık akıllı tahta ve tablet gibi dokunmatik ekranlarda parmakla da oynanır. Fareyle oynanış aynı kaldı.
+
+**Dikkat:** Dokunma bilgisayarda benzetimle denendi, gerçek bir dokunmatik ekranda henüz denenmedi. Uygulamadan önce okulun tahtasında deneyin. Telefonda düğmeler küçük kalır.
+
+| Ne eklendi? | Nasıl çalışır? | Hangi dosya? |
+|---|---|---|
+| **Haritada parmak** | Tek dokunuş ili seçer, tek parmakla sürüklemek haritayı kaydırır, iki parmak yakınlaştırır. Kaydırırken il seçilmez. | harita.gd |
+| **Küçük illeri kolay seçme** | Parmak iki ilin arasına denk gelirse seçim yapılmaz, hak da gitmez; harita oraya büyür, sonra ilin üstüne dokunulur. | harita.gd → parmakla_sec() |
+| **＋ / － düğmeleri** | Yalnız dokunmatik ekranda görünür. | harita.gd |
+| **Dolap bilgisi** | Rafa dokununca malzeme listesi açılır, başka yere dokununca kapanır. | mutfak.gd |
+| **Büyük düğmeler** | Ekrana ilk dokunuşta düğmeler parmağa göre yükselir. | dokunma.gd (yeni) |
+| **🔊 düğmesi** | Klavyesi olmayan ekranda sesi açıp kapatır (klavyede M). | ses.gd |
+| **İl adlarının ekleri** | "Adana'ya", "Trabzon'a", "Muş'tan": ünlü uyumu ve ünsüz benzeşmesi kodla bulunur. | veri.gd → ekli() |
+| **Pürüzsüz küçük yazı** | Küçük l, ı, i harflerindeki çentik giderildi. Yazı tipinin içine "parçalar üst üste biniyor" işareti kondu, harflerin biçimi değişmedi. | yazitipi/Baloo2.ttf |
+
+**Jüriye tek cümle:** "Parmak fare imlecinden kalın olduğu için program parmağın altındaki birkaç noktaya birden bakıyor; hangi il olduğu belli değilse yanlış seçmek yerine haritayı büyütüyor."
 
 ## 00. v1.0'da yeni olanlar (22 Aralık – ölçme modülü)
 
@@ -58,7 +77,7 @@ ota_puani() |
 | **Yarım yolculuk korunur.** Adım biterse piyon bekler; sonraki turda **aynı hedefe** devam edilir. | Önceden hedef her tur yeniden çekiliyordu, emek boşa gidiyordu. | `oyun.gd` |
 | **Olay kartları.** Her turun başında 1 kart: Rüzgâr (+1 adım), Yol Çalışması (−1 adım), Festival (o bölgede çift puan), Bilgi Yarışması, Pusula, Bereket (+1 soru). | Her tur farklı geçsin, sürpriz olsun. | `kurallar.gd` → `OLAYLAR` |
 | **⭐ Lezzet Puanı.** Yemek 10 · ürün 1 · aynı bölgeden 2 yemek "Bölge Şefi" +5 · sınavda 4/4 +2 · art arda 3+ doğru seri +1. | Sadece yemek sayısı sayılınca çoğu oyun berabere bitiyordu. | `kurallar.gd`, `oyun.gd` → `puan()` |
-| **Ses.** Tıklama, zıplama, doğru/yanlış, kart, pişirme, zafer ve ocak ateşi. **M** tuşu sesi kapatır. Sesler kodla üretilir, telif yok. | Geri bildirim ve heyecan. | `ses.gd` (yeni) |
+| **Ses.** Tıklama, zıplama, doğru/yanlış, kart, pişirme, zafer ve ocak ateşi. **M** tuşu ya da 🔊 düğmesi sesi kapatır. Sesler kodla üretilir, telif yok. | Geri bildirim ve heyecan. | `ses.gd` (yeni) |
 | **Ders modu (3 tur, ~40 dk)** ve **Tam oyun (5 tur)**. | Bir ders saatine sığsın. | `mutfak.gd` |
 | **Otomatik kayıt + "Kaldığınız yerden devam".** | Ders zili çalınca oyun kaybolmasın. | `oyun.gd` → `kaydet()/yukle()` |
 | **Hızlandırma:** şehirde karakter daha hızlı yürür; **1-2-3-4** tuşları cevap verir, **Enter** devam ettirir; alan bitince düğme sizi öbür alana / mutfağa götürür; tahtada "⏭ Sırayı Devret" ile mutfağa uğramadan sıra geçer; ürünleri tamamlanan yemek **kendiliğinden pişer** (konfeti!). | Bir turu kısaltmak. | `sehir.gd`, `harita_ekrani.gd`, `mutfak.gd` |
@@ -124,6 +143,7 @@ Kurallar **değişmedi**. Değişenler:
 
 ### Şehirde nasıl oynanır?
 - **Fareyle:** Yola tıklayın, karakter oraya yürür. Binaya ya da tabelaya tıklayınca oraya gider. Alttaki **Batıdaki alan / Lokanta / Doğudaki alan** düğmeleri de aynı işi yapar.
+- **Parmakla (v1.1):** Yola, binaya ya da tabelaya dokunun; fareyle tıklamak gibi çalışır.
 - **Klavyeyle:** W A S D (ya da ok tuşları).
 - Karakter bir durağa varınca kamera o yapıya döner, sağda soru paneli açılır.
 
@@ -138,7 +158,7 @@ Oyunun kuralları **hiç değişmedi**. Değişen, görünüşü:
 
 - **3D mutfak:** Ahşap zeminli, fayanslı bir mutfak. Solda **ocak** (üstünde tencere, altında yanan ateş, titreyen ışık), ortada örtülü **masa** ve sandalyeler, arka duvarda **malzeme dolabı**, tavanda lamba.
 - **Masa:** Pişen her yemek için masaya gerçek bir **ahşap tabak** konur; tabağın içinde yemeğin fotoğrafı, üstünde adı yazar.
-- **Dolap:** 21 il için 21 bölmeli raf. Toplanan her malzeme rafa renkli bir **kavanoz** olarak konur. Rafın arkasında yemeğin fotoğrafı durur (pişince tam renkli olur). Raf rengi: krem = eksik, sarı = pişirmeye hazır, yeşil = pişti. Farenizi bir rafın üstüne getirin: sağ altta o ilin malzeme listesi çıkar.
+- **Dolap:** 21 il için 21 bölmeli raf. Toplanan her malzeme rafa renkli bir **kavanoz** olarak konur. Rafın arkasında yemeğin fotoğrafı durur (pişince tam renkli olur). Raf rengi: krem = eksik, sarı = pişirmeye hazır, yeşil = pişti. Farenizi bir rafın üstüne getirin ya da rafa dokunun: sağ altta o ilin malzeme listesi çıkar.
 - **Kamera düğmeleri** (sağ alt): **Mutfak** (genel bakış), **Masa** (tabaklara yakın), **Dolap** (raflara yakın). Kamera yumuşakça kayar. Yemek pişince kamera kendiliğinden masaya döner.
 - **3D harita (oyun tahtası):** Türkiye haritası tahta bir masanın üstünde duran **kabartmalı bir oyun tahtasıdır**. Her il ayrı bir 3D parçadır ve üstünde gerçek dağlar/ovalar görünür.
   - Gidilebilecek iller **sarı** olur ve **yükselir**; üstlerinde bayrak ve il adı durur (v0.5).
@@ -146,7 +166,7 @@ Oyunun kuralları **hiç değişmedi**. Değişen, görünüşü:
   - Hedef il turuncu-kırmızı kalır, üstünde "HEDEF" yazar.
   - Oyuncular v0.5'te **yürüyen karakterlerdir** (v0.4'te piyondu).
   - Hedefe varınca kamera karaktere ve hedefe **yaklaşır**; karakter varınca şehir sahnesi açılır (v0.5).
-  - **Fare tekerleği:** yakınlaş/uzaklaş. **Sağ tuşla sürükle:** haritayı kaydır.
+  - **Fare tekerleği:** yakınlaş/uzaklaş. **Sağ tuşla sürükle:** haritayı kaydır. Dokunmatik ekranda tek parmak kaydırır, iki parmak yakınlaştırır (v1.1).
 - Ekran görüntüleri: `ekran_*.jpg` (v0.5, 1920×1080).
 
 ### 3D'nin 7 temel parçası (Godot'da sahne ağacında göreceğiniz adlar)

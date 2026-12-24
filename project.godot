@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.7")
 
 Kurallar="*res://betikler/kurallar.gd"
 Veri="*res://betikler/veri.gd"
+Dokunma="*res://betikler/dokunma.gd"
 Kayit="*res://betikler/kayit.gd"
 Oyun="*res://betikler/oyun.gd"
 Ses="*res://betikler/ses.gd"

@@ -69,6 +69,7 @@ func ekrani_kur() -> void:
 	for i in Olcme.sorular.size():
 		var d := Form.dugme(str(i + 1), Color.WHITE, soruyu_goster.bind(i), 17)
 		d.custom_minimum_size = Vector2(0, 38)
+		d.set_meta("boyu_sabit", true)
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		numaralar.add_child(d)
 		numara_dugmeleri.append(d)
@@ -113,6 +114,7 @@ func ekrani_kur() -> void:
 	sonraki_dugmesi = Form.dugme("Sonraki ▶", Form.MAVI, func(): soruyu_goster(soru_no + 1))
 	var bitir := Form.dugme("Testi bitir", Form.YESIL, bitirmeyi_sor)
 	for d in [onceki_dugmesi, sonraki_dugmesi, bitir]:
+		d.set_meta("boyu_sabit", true)     # 48 birim; daha yüksek olursa resimli sorular sığmaz
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		alt.add_child(d)
 

@@ -105,7 +105,7 @@ func _ready() -> void:
 	%SagPanel.visible = false
 	%MutfagaDonDugmesi.visible = false
 	dugmeleri_guncelle()
-	%Mesaj.text = "%s'e hoş geldiniz! %s ÖNCE LOKANTAYA uğrayın: aşçı size hangi ürünleri arayacağınızı anlatacak.  (Kısayollar: cevaplar için 1-2-3-4, devam için Enter)" % [il["il"], profil.get("aciklama", "")]
+	%Mesaj.text = "%s hoş geldiniz! %s ÖNCE LOKANTAYA uğrayın: aşçı size hangi ürünleri arayacağınızı anlatacak.  (Kısayollar: cevaplar için 1-2-3-4, devam için Enter)" % [Veri.ekli(il["il"], "e"), profil.get("aciklama", "")]
 	ust_bilgiyi_yaz()
 
 
@@ -1134,7 +1134,7 @@ func soru_sor() -> void:
 		sk_kaynak.text = Veri.gorsel_kaynagi(dosya)
 	sk_kartpostal.visible = not fotolar.is_empty()
 	sk_kaynak.visible = not fotolar.is_empty()
-	sk_postal_yazi.text = "📮 %s'den selamlar!\n%s" % [il["il"], secilen_alan["alan"]]
+	sk_postal_yazi.text = "📮 %s selamlar!\n%s" % [Veri.ekli(il["il"], "den"), secilen_alan["alan"]]
 	sk_damga.visible = Oyun.damga_var_mi(Oyun.aktif(), Oyun.hedef, secilen_sira)
 	sk_damga.text = "✪ %s ✪\nDAMGALANDI" % Tabela.buyuk_harf(il["il"])
 	sk_damga.scale = Vector2.ONE

@@ -8,10 +8,12 @@
 #
 # Kullanım:   Ses.cal("dogru")      Ses.ortam("ates")      Ses.ortam("")
 # Sesler: tik, zipla, dogru, yanlis, urun, pisir, zafer, kart, zar, olay, seri, adim_bitti
-# M tuşu: sesi aç / kapat.
+# M tuşu ya da 🔊 düğmesi (Ses.dugme()): sesi aç / kapat.
 # Her Button'a basınca kendiliğinden "tik" sesi çalar.
 # =====================================================================
 extends Node
+
+signal sessizlik_degisti
 
 const ORNEK_HIZI := 22050
 const SES_DUZEYI_DB := -6.0
@@ -44,8 +46,32 @@ func _on_dugum_eklendi(d: Node) -> void:
 
 func _unhandled_key_input(olay: InputEvent) -> void:
 	if olay is InputEventKey and olay.pressed and not olay.echo and olay.keycode == KEY_M:
-		sessiz = not sessiz
-		AudioServer.set_bus_mute(0, sessiz)
+		sesi_ac_kapat()
+
+
+func sesi_ac_kapat() -> void:
+	sessiz = not sessiz
+	AudioServer.set_bus_mute(0, sessiz)
+	sessizlik_degisti.emit()
+
+
+# Klavyesi olmayan dokunmatik ekranlar için ses düğmesi
+func dugme() -> Button:
+	var d := Button.new()
+	d.custom_minimum_size = Vector2(52, 52)
+	d.add_theme_font_size_override("font_size", 24)
+	d.tooltip_text = "Sesi aç / kapat (M)"
+	d.focus_mode = Control.FOCUS_NONE
+	d.text = "🔇" if sessiz else "🔊"
+	d.pressed.connect(sesi_ac_kapat)
+	var yaz := _ses_dugmesini_yaz.bind(d)
+	sessizlik_degisti.connect(yaz)
+	d.tree_exiting.connect(func(): sessizlik_degisti.disconnect(yaz))
+	return d
+
+
+func _ses_dugmesini_yaz(d: Button) -> void:
+	d.text = "🔇" if sessiz else "🔊"
 
 
 func cal(ad: String, perde: float = 1.0) -> void:
