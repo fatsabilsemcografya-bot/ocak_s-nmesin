@@ -16,7 +16,7 @@
 # =====================================================================
 extends Node
 
-const OGRETMEN_SIFRESI := "2204"     # öğretmen panelinin şifresi (değiştirebilirsiniz)
+const EN_KISA_SIFRE := 6            # öğretmen şifresi en az kaç karakter olsun
 const TEST_SURESI_DK := 40           # her testin süresi (dakika)
 const EN_COK_OGRENCI := 40           # bir şubede en çok kaç kod olsun
 const SUBELER := ["X", "Y"]          # iki araştırma şubesi (hangisinin oyun grubu olduğu kurayla belli olur)
@@ -34,6 +34,7 @@ const TESTLER := ["on", "son", "kalici"]     # bu aşamalarda başarı testi ç�
 
 const KLASOR := "user://olcme/"
 const AYAR_DOSYASI := KLASOR + "ayarlar.json"
+const SIFRE_DOSYASI := KLASOR + "sifre.json"     # öğretmen şifresinin özeti (şifrenin kendisi yazılmaz)
 const SONUC_DOSYASI := KLASOR + "testler.csv"
 const GORUS_DOSYASI := KLASOR + "gorusler.csv"
 const DIS_OYUN_DOSYASI := KLASOR + "oyun_kayitlari.csv"   # başka bilgisayarlardan eklenen oyun kayıtları
@@ -86,6 +87,41 @@ func ayarlari_kaydet() -> void:
 	if dosya:
 		dosya.store_string(JSON.stringify({"asama": asama, "sube": sube, "oyun_subesi": oyun_subesi,
 			"bilgisayar": bilgisayar, "oyuncu_kodlari": oyuncu_kodlari, "ogrenci_sayisi": ogrenci_sayisi}))
+
+
+# ---------------------------------------------------------------------
+# ÖĞRETMEN ŞİFRESİ
+# Şifre kodda durmaz; öğretmen paneli ilk açtığında kendisi belirler.
+# Dosyaya şifre değil, geri çevrilemeyen özeti (SHA-256) yazılır.
+# "Tuz" rastgele bir ektir: aynı şifre her bilgisayarda farklı özet verir.
+# Şifre unutulursa SIFRE_DOSYASI silinir; test sonuçları silinmez.
+# ---------------------------------------------------------------------
+func sifre_var_mi() -> bool:
+	return FileAccess.file_exists(SIFRE_DOSYASI)
+
+
+func sifre_ozeti(sifre: String, tuz: String) -> String:
+	var ozet := tuz + sifre
+	for i in 20000:     # çok kez tekrarlanır ki deneyerek bulmak yavaşlasın
+		ozet = (tuz + ozet).sha256_text()
+	return ozet
+
+
+# false = dosyaya yazılamadı
+func sifre_belirle(sifre: String) -> bool:
+	var tuz := Crypto.new().generate_random_bytes(16).hex_encode()
+	var dosya := FileAccess.open(SIFRE_DOSYASI, FileAccess.WRITE)
+	if dosya == null:
+		return false
+	dosya.store_string(JSON.stringify({"tuz": tuz, "ozet": sifre_ozeti(sifre, tuz)}))
+	return dosya.get_error() == OK
+
+
+func sifre_dogru_mu(sifre: String) -> bool:
+	if not sifre_var_mi():
+		return false
+	var k = JSON.parse_string(FileAccess.get_file_as_string(SIFRE_DOSYASI))
+	return k is Dictionary and k.has("tuz") and k.has("ozet") and sifre_ozeti(sifre, k["tuz"]) == k["ozet"]
 
 
 # Etkin gruptaki bütün kodlar: ["X01", "X02", ...]

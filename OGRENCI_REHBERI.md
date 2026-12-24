@@ -10,7 +10,7 @@ Program artık öğretmenin seçtiği **aşamadan** açılır: ön test → oyun
 
 | Ne eklendi? | Neden? | Hangi dosya? |
 |---|---|---|
-| **Öğretmen paneli** (şifre 2204): test grubu (deney / kontrol / pilot), öğrenci sayısı ve aşama seçilir; sonuçlar görünür, USB'ye kaydedilir, birleştirilir. | Öğretmen her şeyi tek ekrandan yönetsin. | ogretmen.gd |
+| **Öğretmen paneli** (şifreyi öğretmen ilk açılışta belirler): test grubu (deney / kontrol / pilot), öğrenci sayısı ve aşama seçilir; sonuçlar görünür, USB'ye kaydedilir, birleştirilir. | Öğretmen her şeyi tek ekrandan yönetsin. | ogretmen.gd |
 | **Öğrenci girişi:** isim yerine kod (X07). | Anonimlik. Kod aynı kalınca son − ön hesaplanır. | uygulama.gd |
 | **Test ekranı:** 20 soru, 40 dakika, kendiliğinden kayıt. Puan gösterilmez. | Aynı test üç kez uygulanıyor; cevaplar öğrenilmesin. | test_ekrani.gd |
 | **Oyunsuz harita etkinliği:** aynı 21 il, aynı bilgi; puan ve soru yok. | Kontrol grubu aynı bilgiyi aynı bilgisayarda görsün. | harita_etkinligi.gd |

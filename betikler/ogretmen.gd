@@ -7,7 +7,7 @@
 # Sağda  : bu bilgisayardaki (ve eklenen) sonuçlar öğrenci öğrenci görünür.
 # Altta  : sonuçları USB belleğe kaydet, başka bilgisayarın sonuçlarını ekle,
 #          kâğıtta çözülen testi gir, seçili testi sil.
-# Şifre: olcme.gd -> OGRETMEN_SIFRESI
+# Şifre: ilk açılışta öğretmen belirler (olcme.gd -> ÖĞRETMEN ŞİFRESİ)
 # =====================================================================
 extends Control
 
@@ -38,24 +38,67 @@ func _ready() -> void:
 # ŞİFRE
 # ---------------------------------------------------------------------
 func sifre_ekrani() -> void:
+	if not Olcme.sifre_var_mi():
+		sifre_belirleme_ekrani(self, geri_don, paneli_kur)
+		return
 	var kutu := Form.kart(self, 460)
 	kutu.add_child(Form.yazi("🎓 Öğretmen paneli", 30))
 	var uyari := Form.yazi("Şifreyi yazın.", 18)
 	kutu.add_child(uyari)
-	var alan := Form.yazi_alani(24)
-	alan.secret = true
-	alan.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	kutu.add_child(alan)
+	var alan := sifre_alani(kutu)
 	var dene := func(_metin: String = ""):
-		if alan.text == Olcme.OGRETMEN_SIFRESI:
+		if Olcme.sifre_dogru_mu(alan.text):
 			paneli_kur()
 		else:
 			alan.text = ""
-			uyari.text = "Şifre yanlış."
+			uyari.text = "Şifre yanlış. Unuttuysanız öğretmen yönergesine bakın."
 	alan.text_submitted.connect(dene)
 	kutu.add_child(Form.dugme("Giriş", Form.YESIL, dene))
 	kutu.add_child(Form.dugme("Geri dön", Form.GRI, geri_don, 16))
 	alan.grab_focus()
+
+
+func sifre_alani(kutu: Control, ipucu: String = "") -> LineEdit:
+	var alan := Form.yazi_alani(24, ipucu)
+	alan.secret = true
+	alan.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	kutu.add_child(alan)
+	return alan
+
+
+# İlk açılışta ve "Şifreyi değiştir" düğmesinde kullanılır.
+func sifre_belirleme_ekrani(ust: Control, vazgec: Callable, bitince: Callable) -> void:
+	var kutu := Form.kart(ust, 560)
+	kutu.add_child(Form.yazi("🎓 Öğretmen şifresi belirleyin", 28))
+	kutu.add_child(Form.yazi("Bu şifre yalnızca bu bilgisayarda geçerlidir. En az %d karakter olsun ve öğrencilerle paylaşmayın." % Olcme.EN_KISA_SIFRE, 18))
+	var alan := sifre_alani(kutu, "Yeni şifre")
+	var tekrar := sifre_alani(kutu, "Yeni şifre (tekrar)")
+	var uyari := Form.yazi(" ", 17, Form.KIRMIZI)
+	kutu.add_child(uyari)
+	var kaydet := func(_metin: String = ""):
+		if alan.text.length() < Olcme.EN_KISA_SIFRE:
+			uyari.text = "Şifre en az %d karakter olmalı." % Olcme.EN_KISA_SIFRE
+		elif alan.text != tekrar.text:
+			uyari.text = "İki şifre aynı değil."
+		elif not Olcme.sifre_belirle(alan.text):
+			uyari.text = "Şifre kaydedilemedi."
+		else:
+			bitince.call()
+	alan.text_submitted.connect(func(_metin: String): tekrar.grab_focus())
+	tekrar.text_submitted.connect(kaydet)
+	kutu.add_child(Form.dugme("Şifreyi kaydet", Form.YESIL, kaydet))
+	kutu.add_child(Form.dugme("Vazgeç", Form.GRI, vazgec, 16))
+	alan.grab_focus()
+
+
+func sifreyi_degistir() -> void:
+	var perde := ColorRect.new()
+	perde.color = Color(0, 0, 0, 0.55)
+	perde.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(perde)
+	sifre_belirleme_ekrani(perde, perde.queue_free, func():
+		perde.queue_free()
+		bilgi("Şifre değişti", "Yeni şifre bu bilgisayarda geçerli."))
 
 
 func geri_don() -> void:
@@ -268,6 +311,7 @@ func sag_taraf(satir: HBoxContainer) -> void:
 			Form.dugme("📝 Kâğıttaki testi gir", Form.MAVI, kagittan_gir, 17),
 			Form.dugme("Seçili testi sil", Form.KIRMIZI, secileni_sil, 17),
 			Form.dugme("Kayıt klasörünü aç", Form.GRI, Kayit.klasoru_ac, 15),
+			Form.dugme("Şifreyi değiştir", Form.GRI, sifreyi_degistir, 15),
 			Form.dugme("Panelden çık", Form.GRI, geri_don, 15)]:
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		d.custom_minimum_size = Vector2(0, 42)
