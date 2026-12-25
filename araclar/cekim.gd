@@ -36,6 +36,17 @@ func _ready() -> void:
 		await harita_tahta_cek()
 	elif mod == "mutfak":
 		await mutfak_cek()
+	elif mod == "sahne":          # ör. sahne ogretmen harita_etkinligi
+		Olcme.asama = "on"
+		Olcme.sube = "P"
+		Olcme.aktif_kod = "P01"
+		for a in args:
+			var s: Node = load("res://sahneler/%s.tscn" % a).instantiate()
+			add_child(s)
+			await bekle(2.0)
+			await cek("sahne_" + a)
+			s.queue_free()
+			await bekle(0.3)
 	# Kayıt bittiğinde ateş döngüsünün ses tamponunu boşaltmasını bekle.
 	Ses.ortam("")
 	await bekle(0.35)

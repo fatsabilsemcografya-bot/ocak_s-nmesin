@@ -128,6 +128,8 @@ func yerlestir() -> void:
 	%SagPanel.grow_vertical = Control.GROW_DIRECTION_BEGIN if dik else Control.GROW_DIRECTION_END
 	if not dik:
 		Ekran.yerles(%SagPanel, Rect2(1, 0, 0, 0), -595, 58, -22, 528 if Ekran.basik else 602)
+	if panel_modu == "lokanta":
+		%Urunler.visible = dik
 	if soru_katmani:
 		soruyu_diz()
 	resim_boyunu_ayarla()
@@ -691,6 +693,10 @@ func yol_bul(bas: Vector3, son: Vector3) -> Array:
 
 func yerine_yuru(hedef_nokta: Vector3) -> void:
 	karakter.yol_izle(yol_bul(karakter.position, hedef_nokta))
+
+
+func enter_yazisi() -> String:     # klavyesi olmayana kısayol yazma
+	return "" if Dokunma.acik else "   [Enter]"
 
 
 # Sıradaki durak: önce lokanta, sonra ürünü ve soru hakkı kalan miras alanı
@@ -1335,12 +1341,12 @@ func _on_secenek(i: int) -> void:
 	sk_alan_bitti = Oyun.kalan_soru(secilen_alan["alan"]) <= 0 or Oyun.alanin_eksik_urunu(Oyun.aktif(), Oyun.hedef, secilen_sira) == ""
 	sk_devam.visible = true
 	if not sk_alan_bitti:
-		sk_devam.text = "Bir soru daha (%d hak) ›   [Enter]" % Oyun.kalan_soru(secilen_alan["alan"])
+		sk_devam.text = "Bir soru daha (%d hak) ›%s" % [Oyun.kalan_soru(secilen_alan["alan"]), enter_yazisi()]
 	elif sehir_bitti():
-		sk_devam.text = "🎉 Şehir tamam! Mutfağa dön ve pişir ›   [Enter]"
+		sk_devam.text = "🎉 Şehir tamam! Mutfağa dön ve pişir ›" + enter_yazisi()
 	else:
 		var oteki := "dogu" if bulundugu_durak == "bati" else "bati"
-		sk_devam.text = ("Alan tamam ✔  Şimdi: %s ›   [Enter]" % duraklar[oteki]["alan"]["alan"]) if duraklar.has(oteki) else "Devam ›"
+		sk_devam.text = ("Alan tamam ✔  Şimdi: %s ›%s" % [duraklar[oteki]["alan"]["alan"], enter_yazisi()]) if duraklar.has(oteki) else "Devam ›"
 
 
 # Pasaport damgası: büyükten küçüğe "küt" diye basılır
@@ -1375,7 +1381,7 @@ func devam_dugmesini_alan_sonuna_ayarla() -> void:
 	%DevamDugmesi.disabled = false
 	if sehir_bitti():
 		panel_modu = "sehir_bitti"
-		%DevamDugmesi.text = "🏠 Mutfağa Dön ve Pişir ›   [Enter]"
+		%DevamDugmesi.text = "🏠 Mutfağa Dön ve Pişir ›" + enter_yazisi()
 		%MutfagaDonDugmesi.visible = true
 		return
 	var oteki := "dogu" if bulundugu_durak == "bati" else "bati"

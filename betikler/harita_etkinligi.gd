@@ -29,9 +29,12 @@ func _ready() -> void:
 	# Sağdaki bilgi panosu haritanın doğusunu kapatmasın diye kamera sağa bakar
 	harita.pay_sag = 440.0
 	harita.pay_yan = 14.0
+	harita.ad_siniri = 40.0      # etkinlikte il adları açılışta da okunur
 	Ekran.izle(self, harita.kamerayi_yenile)
 	harita.il_tiklandi.connect(il_goster)
 	harita.yakinlik_dugmelerini_kur(%Arayuz, true)
+	harita.yakinlik_kutusu.vertical = false      # sağdaki pano açıkken batı illerini kapatmasın
+	Ekran.yerles(harita.yakinlik_kutusu, Rect2(0, 1, 0, 0), 330, -92, 520, -34)
 
 
 func arayuzu_kur() -> void:

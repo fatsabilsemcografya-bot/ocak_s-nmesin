@@ -18,7 +18,7 @@ Defterin sağ sayfasındaki otobüs bileti ders modunu, tramvay bileti tam oyunu
 2. Godot 4.7.2 proje yöneticisinde **İçe Aktar** ile `project.godot` dosyasını seç.
 3. İlk içe aktarma tamamlanınca **F5** ile başlat. Modu ve oyuncu sayısını seçip **Yola çık** düğmesine bas. Mutfakta **Sipariş Al** ile haritaya geç.
 
-Şehirde durak düğmelerini, yön tuşlarını veya WASD’yi kullanabilirsin. Sorularda **1–4** ile cevap ver, **Enter** ile ilerle. **M** sesi açar ve kapatır.
+Şehirde durak düğmelerini, yön tuşlarını veya WASD’yi kullanabilirsin. Telefonda ve tahtada parmakla oynanır; haritayı iki parmakla ya da **+ / −** düğmeleriyle büyüt. Klavyede sorulara **1–4** ile cevap ver, **Enter** ile ilerle. **M** sesi açar ve kapatır.
 
 ## Oyun içinden
 

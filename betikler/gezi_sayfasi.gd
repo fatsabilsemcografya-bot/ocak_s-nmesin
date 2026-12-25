@@ -91,6 +91,7 @@ func yerlestir(ust: float, alt_sinir: float) -> void:
 	liste.offset_top = 20 if Ekran.basik else 31
 	# Resim, geniş ekranda da çocukların yüzü kartın solunda kalacak biçimde kaydırılır
 	if acik_sira < 0:
+		manzara.texture = Ekran.kirp(LOKANTA, e, Vector2(0.5, 0.06))
 		manzara.offset_left = -520
 		manzara.offset_right = -520
 	elif manzara.material != null:

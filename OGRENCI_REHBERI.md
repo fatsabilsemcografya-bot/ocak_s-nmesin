@@ -1,20 +1,34 @@
-# Ocak Sönmesin – Dijital Oyun: Öğrenci Rehberi (v1.1: dokunmatik ekran desteği)
+# Ocak Sönmesin – Dijital Oyun: Öğrenci Rehberi (v1.2: Gezginin Defteri tasarımı ve telefon düzeni)
 
-> Sürüm: v1.1 (25 Aralık 2026). v1.0 üzerine kuruldu; oyunun kuralları ve test soruları değişmedi.
+> Sürüm: v1.2 (25 Aralık 2026). Gezginin Defteri tasarımı ile v1.1 işlevleri birleştirildi; oyunun kuralları ve test soruları değişmedi.
 > Raporda motor adı yazılmaz; "açık kaynak oyun motoru" denir (danışman kararı, 26 Kasım).
 > Bu iskelet, test sorularının ilk taslağı ve arka plansız stüdyo görsel varlıklarının bir bölümü yapay zekâ desteğiyle hazırlandı. Her dosyanın başında bu beyan var. Değiştirdiğiniz yerleri kendi kodunuzla işaretleyin (YZ beyanı için).
+
+## 0000. v1.2'de yeni olanlar (25 Aralık – telefon düzeni ve doğal arazi)
+
+**Dikkat:** Telefon düzeni bilgisayarda, telefon benzetimiyle denendi. Uygulamadan önce gerçek telefonda ve okulun tahtasında deneyin.
+
+| Ne değişti? | Nasıl çalışır? | Hangi dosya? |
+|---|---|---|
+| **Dik ve yatay telefon** | Oyun ekranın biçimine bakar, kartları ve düğmeleri ona göre dizer. Telefon döndürülünce düzen de değişir. | ekran.gd (yeni), her ekranın `yerlestir()` işlevi |
+| **Büyüyen harita** | Türkiye açılışta ekrana sığar. İki parmak, fare tekerleği ya da **+ / − / Tümü** düğmeleri haritayı büyütüp küçültür. Rota çizerken bulunduğunuz il, komşuları ve hedef birlikte görünür. | harita.gd → sigan_uzaklik() |
+| **Doğal arazi** | Kanyon, dağ, mağara, höyük ve göl kıyısı kutu yerine inişli çıkışlı yüzeylerle çizilir. | arazi.gd (yeni) |
+| **Sıradaki durak** | Şehirde gidilecek durağın numarası hafifçe büyüyüp küçülür. Yürürken aynı düğmeye bir daha basınca gezgin koşar. | sehir.gd, karakter.gd |
+| **Doğru fotoğraflar** | Adana Taşköprü, Selimiye, Siirt Ulu Camii, Botan Vadisi, Ballıca, Meke ve Adana kebabı görselleri gerçek ve doğru yere ait fotoğraflarla değiştirildi. Rakoczi Müzesi'nden başka ülkedeki bir yapının fotoğrafı çıkarıldı. | veri/gorsel_kaynaklari.csv |
+
+**Jüriye tek cümle:** "Oyun ekranın enini boyunu ölçüyor; harita kamerasının uzaklığını, Türkiye tam sığacak biçimde kendisi hesaplıyor."
 
 ## 000. v1.1'de yeni olanlar (25 Aralık – dokunmatik ekran)
 
 Oyun artık akıllı tahta ve tablet gibi dokunmatik ekranlarda parmakla da oynanır. Fareyle oynanış aynı kaldı.
 
-**Dikkat:** Dokunma bilgisayarda benzetimle denendi, gerçek bir dokunmatik ekranda henüz denenmedi. Uygulamadan önce okulun tahtasında deneyin. Telefonda düğmeler küçük kalır.
+**Dikkat:** Dokunma bilgisayarda benzetimle denendi, gerçek bir dokunmatik ekranda henüz denenmedi. Uygulamadan önce okulun tahtasında deneyin. Telefon düzeni v1.2 ile geldi.
 
 | Ne eklendi? | Nasıl çalışır? | Hangi dosya? |
 |---|---|---|
 | **Haritada parmak** | Tek dokunuş ili seçer, tek parmakla sürüklemek haritayı kaydırır, iki parmak yakınlaştırır. Kaydırırken il seçilmez. | harita.gd |
 | **Küçük illeri kolay seçme** | Parmak iki ilin arasına denk gelirse seçim yapılmaz, hak da gitmez; harita oraya büyür, sonra ilin üstüne dokunulur. | harita.gd → parmakla_sec() |
-| **＋ / － düğmeleri** | Yalnız dokunmatik ekranda görünür. | harita.gd |
+| **+ / − düğmeleri** | v1.2'den beri her ekranda görünür. | harita.gd |
 | **Dolap bilgisi** | Rafa dokununca malzeme listesi açılır, başka yere dokununca kapanır. | mutfak.gd |
 | **Büyük düğmeler** | Ekrana ilk dokunuşta düğmeler parmağa göre yükselir. | dokunma.gd (yeni) |
 | **🔊 düğmesi** | Klavyesi olmayan ekranda sesi açıp kapatır (klavyede M). | ses.gd |

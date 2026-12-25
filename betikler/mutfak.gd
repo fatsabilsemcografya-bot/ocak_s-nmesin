@@ -413,8 +413,8 @@ func yerlestir() -> void:
 	var y := -10.0
 	Ekran.yerles($Arayuz/KameraPaneli, Rect2(0, 1, 1, 0), 10, y - 70, -10, y)
 	y -= 78
-	Ekran.yerles($Arayuz/MesajPaneli, Rect2(0, 1, 1, 0), 10, y - 66, -10, y)
-	y -= 74
+	Ekran.yerles($Arayuz/MesajPaneli, Rect2(0, 1, 1, 0), 10, y - 78, -10, y)
+	y -= 88
 	if not acik:
 		Ekran.yerles(alt, Rect2(0, 1, 1, 0), 10, y - 54, -10, y)
 	y -= 62

@@ -463,10 +463,11 @@ func metre_birimi() -> float:
 
 
 # Küçük ekranda rozetler ve piyonlar büyür, yazılar hep okunur boyda kalır
+var ad_siniri := 70.0      # harita bundan küçükse 21 ilin adı gizlenir (üst üste binmesin)
 var isaret_olcegi: float = 1.0
 func olcekleri_ayarla() -> void:
 	isaret_olcegi = clampf(92.0 / metre_birimi(), 0.55, 2.1)
-	var gizle := metre_birimi() < 70.0
+	var gizle := metre_birimi() < ad_siniri
 	if gizle != ustteki_etiketler_gizli:
 		ustteki_etiketler_gizli = gizle
 		yenile()
