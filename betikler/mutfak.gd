@@ -36,7 +36,7 @@ const NASIL_METNI := """1. BAŞLANGIÇ: Ders modu (3 tur, ~40 dk) ya da Tam oyun
 7. SOFRA: Mutfağa dönünce ürünleri tamam olan yemek kendiliğinden pişer; haritada o il bölge rengine boyanır.
 ⭐ LEZZET PUANI: yemek 10 · ürün 1 · ili bulma 5/3 · kapma 3 · Kervan Ustası 3 · Bölge Şefi 5 · ⭐ Günün Lezzeti 5 · 3'lü seri 1. En çok puan kazanır!
 🤝 Şef Desteği: puanı en düşük olan oyuncu bölge ipucunu bedava alır.
-Harita: tek parmakla (farede sağ tuşla) kaydırın, iki parmakla (tekerlekle) yakınlaştırın. M tuşu ya da 🔊: sesi aç/kapat."""
+Harita: tek parmakla ya da fareyle kaydırın, iki parmakla (farede tekerlekle) yakınlaştırın. M tuşu ya da 🔊: sesi aç/kapat."""
 
 var raflar: Dictionary = {}
 var aktif_raf_plaka: int = 0

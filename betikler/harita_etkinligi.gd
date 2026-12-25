@@ -66,7 +66,7 @@ func arayuzu_kur() -> void:
 	icerik.add_theme_constant_override("separation", 8)
 	kaydirma.add_child(icerik)
 	icerik.add_child(Form.yazi("Bir ile tıklayın", 28))
-	icerik.add_child(Form.yazi("Sarı 21 ilin yemeğini, malzemelerini ve miras alanlarını burada okuyabilirsiniz. Öteki illerde ilin adı ve komşuları yazar.\n\nFare: tekerlek yakınlaştırır, sağ tuşla sürüklemek haritayı kaydırır.\nDokunmatik ekran: tek parmak kaydırır, iki parmak yakınlaştırır. İki ilin arasına dokunursanız harita büyür; sonra ilin üstüne dokunun.", 18, Form.KOYU, true))
+	icerik.add_child(Form.yazi("Sarı 21 ilin yemeğini, malzemelerini ve miras alanlarını burada okuyabilirsiniz. Öteki illerde ilin adı ve komşuları yazar.\n\nFare: tekerlek yakınlaştırır, basılı tutup sürüklemek haritayı kaydırır.\nDokunmatik ekran: tek parmak kaydırır, iki parmak yakınlaştırır. İki ilin arasına dokunursanız harita büyür; sonra ilin üstüne dokunun.", 18, Form.KOYU, true))
 
 
 func sayaci_yaz() -> void:

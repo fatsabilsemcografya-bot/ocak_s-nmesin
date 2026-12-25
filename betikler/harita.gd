@@ -671,7 +671,11 @@ var parmaklar: Dictionary = {}      # parmak no -> ekrandaki yeri
 var dokunus_basi := Vector2.ZERO
 var dokunma_secimi := false         # parmak kaymadan kalkarsa il seçilir
 
-var surukleme := false   # sağ tuşla harita kaydırılırken yanlışlıkla tıklama sayılmasın
+const FARE_KAYMA_SINIRI := 8.0      # fare bundan az kayarsa hâlâ tıklama sayılır
+
+var fare_basi := Vector2.ZERO
+var fare_basili := false            # sol tuş haritanın üstünde basılı
+var surukleme := false              # sol ya da sağ tuşla harita kaydırılıyor; bırakınca il seçilmez
 
 
 func _unhandled_input(olay: InputEvent) -> void:
@@ -685,9 +689,16 @@ func _unhandled_input(olay: InputEvent) -> void:
 	if olay is InputEventMouse and olay.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 	if olay is InputEventMouseMotion:
-		if olay.button_mask & MOUSE_BUTTON_MASK_RIGHT:
-			haritayi_tasi(olay.position - olay.relative, olay.position)
+		if fare_basili and not (olay.button_mask & MOUSE_BUTTON_MASK_LEFT):
+			fare_basili = false      # tuş pencerenin dışında bırakılmış
+			surukleme = false
+		if fare_basili and not surukleme and olay.position.distance_to(fare_basi) >= FARE_KAYMA_SINIRI:
 			surukleme = true
+			ustundekini_yaz(0)
+			if kamera_tween and kamera_tween.is_running():
+				kamera_tween.kill()
+		if olay.button_mask & MOUSE_BUTTON_MASK_RIGHT or (fare_basili and surukleme):
+			haritayi_tasi(olay.position - olay.relative, olay.position)
 			return
 		var yeni := il_bul_ekrandan(olay.position)
 		if yeni != ustundeki:
@@ -696,11 +707,17 @@ func _unhandled_input(olay: InputEvent) -> void:
 			ustune_gelindi.emit(yeni)
 	elif olay is InputEventMouseButton:
 		if olay.button_index == MOUSE_BUTTON_LEFT and olay.pressed:
-			var plaka := il_bul_ekrandan(olay.position)
+			fare_basili = true
+			surukleme = false
+			fare_basi = olay.position
+		elif olay.button_index == MOUSE_BUTTON_LEFT:
+			# Tuş kaymadan bırakılırsa il seçilir; kaydıysa harita taşınmıştır
+			var secildi := fare_basili and not surukleme
+			fare_basili = false
+			surukleme = false
+			var plaka := il_bul_ekrandan(fare_basi) if secildi else 0
 			if plaka != 0:
 				il_tiklandi.emit(plaka)
-		elif olay.button_index == MOUSE_BUTTON_RIGHT and not olay.pressed:
-			surukleme = false
 		elif olay.button_index == MOUSE_BUTTON_WHEEL_UP and olay.pressed:
 			yakinlik_carp(0.88, olay.position)
 		elif olay.button_index == MOUSE_BUTTON_WHEEL_DOWN and olay.pressed:

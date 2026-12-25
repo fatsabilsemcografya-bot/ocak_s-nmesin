@@ -108,7 +108,7 @@ func _ready() -> void:
 	%MutfagaDonDugmesi.visible = false
 	dugmeleri_guncelle()
 	%Mesaj.text = "%s hoş geldiniz! %s ÖNCE LOKANTAYA uğrayın: aşçı size hangi ürünleri arayacağınızı anlatacak.%s" % [Veri.ekli(il["il"], "e"), profil.get("aciklama", ""),
-		"" if Ekran.telefon or Dokunma.acik else "  (Kısayollar: cevaplar için 1-2-3-4, devam için Enter)"]
+		"" if Dokunma.parmakla else "  (Kısayollar: cevaplar için 1-2-3-4, devam için Enter)"]
 	ust_bilgiyi_yaz()
 	Ekran.izle(self, yerlestir)
 	for c in [%SagPanel, %AltCubuk, %UstCubuk]:
@@ -696,7 +696,7 @@ func yerine_yuru(hedef_nokta: Vector3) -> void:
 
 
 func enter_yazisi() -> String:     # klavyesi olmayana kısayol yazma
-	return "" if Dokunma.acik else "   [Enter]"
+	return "" if Dokunma.parmakla else "   [Enter]"
 
 
 # Sıradaki durak: önce lokanta, sonra ürünü ve soru hakkı kalan miras alanı

@@ -394,7 +394,7 @@ func kartlari_goster() -> void:
 	var ortalayici := CenterContainer.new()
 	ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ortalayici.offset_bottom = -64 if dik else (-50 if Ekran.basik else 0)
+	ortalayici.offset_bottom = -64 if dik else (-50 if Ekran.basik else -52)
 	var perde := ColorRect.new()
 	perde.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	perde.color = Color("051d2ba8")
@@ -526,7 +526,7 @@ func bul_asamasi() -> void:
 		mesaj.text = "%s: Bu lezzet %s Bölgesi'nden! Boyalı illerden birine tıkla." % [neden, bolge]
 	else:
 		mesaj.text = "Yemeğin ilini haritada bul ve tıkla. %d hakkın var. Zorlanırsan 'Bölge ipucu'na tıkla (−2 puan)." % Kurallar.BUL_HAKKI
-		if Ekran.telefon:
+		if Dokunma.parmakla:
 			mesaj.text = "Yemeğin ilini bul ve dokun, %d hakkın var. İki parmağınla ya da + ile haritayı büyütebilirsin." % Kurallar.BUL_HAKKI
 
 

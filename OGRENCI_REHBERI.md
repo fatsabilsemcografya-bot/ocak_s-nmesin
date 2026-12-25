@@ -180,7 +180,7 @@ Oyunun kuralları **hiç değişmedi**. Değişen, görünüşü:
   - Hedef il turuncu-kırmızı kalır, üstünde "HEDEF" yazar.
   - Oyuncular v0.5'te **yürüyen karakterlerdir** (v0.4'te piyondu).
   - Hedefe varınca kamera karaktere ve hedefe **yaklaşır**; karakter varınca şehir sahnesi açılır (v0.5).
-  - **Fare tekerleği:** yakınlaş/uzaklaş. **Sağ tuşla sürükle:** haritayı kaydır. Dokunmatik ekranda tek parmak kaydırır, iki parmak yakınlaştırır (v1.1).
+  - **Fare tekerleği:** yakınlaş/uzaklaş. **Basılı tutup sürükle:** haritayı kaydır. Dokunmatik ekranda tek parmak kaydırır, iki parmak yakınlaştırır (v1.1).
 - Ekran görüntüleri: `ekran_*.jpg` (v0.5, 1920×1080).
 
 ### 3D'nin 7 temel parçası (Godot'da sahne ağacında göreceğiniz adlar)
