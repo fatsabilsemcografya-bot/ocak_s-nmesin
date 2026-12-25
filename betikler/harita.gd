@@ -84,6 +84,7 @@ var iz_koku: Node3D                   # rota izi taşlarını tutan düğüm
 var nabiz_zamani: float = 0.0
 var kamera_tween: Tween = null
 var sarsinti: float = 0.0
+var son_uzaklik: float = 0.0
 
 @onready var kamera: Camera3D = get_viewport().get_camera_3d()
 
@@ -114,6 +115,7 @@ func _ready() -> void:
 	for i in Oyun.oyuncular.size():
 		piyon_olustur(i)
 	yenile()
+	olcekleri_ayarla()
 
 
 # ---------------------------------------------------------------------
@@ -175,7 +177,7 @@ func yan_malzemesi() -> StandardMaterial3D:
 func zemini_kur() -> void:
 	var zemin := MeshInstance3D.new()
 	var duzlem := PlaneMesh.new()
-	duzlem.size = ZEMIN_BOYU * OLCEK * 2.2
+	duzlem.size = Vector2.ONE * 160.0      # dik ekranda da kenarı görünmesin
 	zemin.mesh = duzlem
 	zemin.position = yere_cevir(ZEMIN_YERI + ZEMIN_BOYU / 2, -0.01)
 	var m := ShaderMaterial.new()
@@ -293,7 +295,9 @@ func komsu_pulu_yap(plaka: int) -> void:
 	halka.material_override = mat
 	kok.add_child(halka)
 	var ad := etiket_yap("➤ " + Veri.iller[plaka]["ad"], Color(0.05, 0.30, 0.15), 40)
+	ad.pixel_size = 0.00072
 	ad.position.y = 0.12
+	ad.offset.y = 40.0       # yazı, ilin ortasındaki halkayı kapatmasın
 	kok.add_child(ad)
 	add_child(kok)
 	komsu_pullari[plaka] = kok
@@ -318,7 +322,7 @@ func karakter_yeri(i: int, plaka: int) -> Vector3:
 	for o in Oyun.oyuncular:
 		if o["konum"] == plaka:
 			ayni_ildekiler += 1
-	var kayma: Vector3 = Vector3(0, 0, 0.05) if ayni_ildekiler <= 1 else PIYON_YUVALARI[i % 4]
+	var kayma: Vector3 = Vector3(0, 0, 0.05) if ayni_ildekiler <= 1 else PIYON_YUVALARI[i % 4] * isaret_olcegi
 	return il_ustu(plaka) + kayma
 
 
@@ -371,27 +375,113 @@ func iz_ciz(a_plaka: int, b_plaka: int) -> void:
 
 # ---------------------------------------------------------------------
 # KAMERA (neredeyse tepeden bakış; kırmızı il yükselince yanı görünsün diye hafif eğik)
+# Yakınlık = kameranın bakılan yere uzaklığı. Açı hiç değişmez; böylece il adları
+# yakınlaşınca da uzaklaşınca da aynı boyda kalır.
 # ---------------------------------------------------------------------
+const EGIM := Vector3(0, 9.6, 2.7)          # bakılan yerden kameraya doğru yön
+const HARITA_ORTASI := Vector3(0.15, 0, 0.0)
+const HARITA_BOYU := Vector2(13.0, 5.9)
+const EN_YAKIN := 2.6
+
+var pay_ust: float = 90.0        # arayüzün kapladığı şeritler (tuval birimi)
+var pay_alt: float = 90.0
+var pay_yan: float = 0.0
+var pay_sag: float = 0.0         # sağda açık duran pano (harita etkinliği)
+var ustteki_etiketler_gizli := false
+
+
+func tan_yari() -> float:
+	return tan(deg_to_rad(kamera.fov) / 2.0)
+
+
+# Verilen alan, arayüz şeritlerinin arasına sığsın diye gereken uzaklık
+func sigan_uzaklik(alan: Vector2) -> float:
+	var e := Ekran.boy()
+	var bos := Vector2(maxf(e.x - pay_yan * 2.0 - pay_sag, 100.0), maxf(e.y - pay_ust - pay_alt, 100.0))
+	var birim_en := 2.0 * tan_yari() / e.y            # 1 m uzaklıkta 1 tuval biriminin genişliği
+	return maxf(alan.x / (bos.x * birim_en), alan.y / (bos.y * birim_en)) * 1.04
+
+
+func kamerayi_alana_al(orta: Vector3, alan: Vector2, sure: float) -> void:
+	var d := maxf(sigan_uzaklik(alan), EN_YAKIN)
+	# Üst ve alt şerit eşit değilse haritayı boş alanın ortasına kaydır
+	var birim := 2.0 * d * tan_yari() / Ekran.boy().y
+	var bakis := Vector3(orta.x + pay_sag / 2.0 * birim, 0, orta.z - (pay_ust - pay_alt) / 2.0 * birim)
+	kamerayi_gotur(bakis + EGIM.normalized() * d, bakis, sure)
+
+
 func kamerayi_tam_haritaya_al(sure: float = 0.8) -> void:
-	kamerayi_gotur(Vector3(0.15, 9.6, 2.7), Vector3(0.15, 0, 0.05), sure)
+	son_cerceve = []
+	kamerayi_alana_al(HARITA_ORTASI, HARITA_BOYU, sure)
 
 
-func kamerayi_cercevele(a: Vector3, b: Vector3, sure: float = 1.0) -> void:
-	var orta := (a + b) / 2
-	var aralik := maxf(Vector2(a.x - b.x, a.z - b.z).length() + 2.4, 4.0)
-	kamerayi_gotur(orta + Vector3(0, aralik * 1.05, aralik * 0.30), orta, sure)
+var son_cerceve: Array = []       # en son gösterilen iller (ekran çevrilince yeniden sığdırılır)
+
+
+# Verilen illerin hepsi görünecek kadar yakınlaş
+func kamerayi_illere_al(plakalar: Array, sure: float = 1.0) -> void:
+	son_cerceve = plakalar.duplicate()
+	var kutu := AABB(il_ustu(plakalar[0]), Vector3.ZERO)
+	for p in plakalar:
+		kutu = kutu.expand(il_ustu(p))
+	kamerayi_alana_al(kutu.get_center(), Vector2(maxf(kutu.size.x + 1.5, 3.0), maxf(kutu.size.z + 1.3, 2.6)), sure)
+
+
+func kamerayi_yenile() -> void:
+	if son_cerceve.is_empty():
+		kamerayi_tam_haritaya_al(0)
+	else:
+		kamerayi_illere_al(son_cerceve, 0)
 
 
 func kamerayi_gotur(yer: Vector3, bakis: Vector3, sure: float) -> void:
 	kamera.fov = 45
+	kamera.far = 200.0
 	var hedef_hali := Transform3D(Basis(), yer).looking_at(bakis, Vector3.UP)
 	if kamera_tween and kamera_tween.is_running():
 		kamera_tween.kill()
 	if sure <= 0:
 		kamera.global_transform = hedef_hali
+		olcekleri_ayarla()
 		return
 	kamera_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	kamera_tween.tween_property(kamera, "global_transform", hedef_hali, sure)
+
+
+# Kameranın haritaya, bakış çizgisi boyunca uzaklığı
+func uzaklik() -> float:
+	return kamera.position.distance_to(zemin_noktasi(ekran_ortasi()))
+
+
+func en_uzak() -> float:
+	return sigan_uzaklik(HARITA_BOYU) * 1.12
+
+
+# 1 metrelik harita ekranda kaç tuval birimi? (telefonda küçük, tahtada büyük)
+func metre_birimi() -> float:
+	return Ekran.boy().y / (2.0 * maxf(uzaklik(), 0.1) * tan_yari())
+
+
+# Küçük ekranda rozetler ve piyonlar büyür, yazılar hep okunur boyda kalır
+var isaret_olcegi: float = 1.0
+func olcekleri_ayarla() -> void:
+	isaret_olcegi = clampf(92.0 / metre_birimi(), 0.55, 2.1)
+	var gizle := metre_birimi() < 70.0
+	if gizle != ustteki_etiketler_gizli:
+		ustteki_etiketler_gizli = gizle
+		yenile()
+	var yazi := 720.0 / Ekran.boy().y * (1.1 if Ekran.telefon else 1.0)
+	for k in karakterler:
+		k.yazi_olcegi = yazi / isaret_olcegi
+		k.aktif_yap(k.aktif_mi)
+	for e in find_children("*", "Label3D", true, false):
+		if e.get_parent() is Piyon:
+			continue
+		if not e.has_meta("boy"):
+			e.set_meta("boy", e.pixel_size)
+		# Rozet ve piyon büyüyüp küçülse de üstündeki yazı aynı boyda kalsın
+		var ust := e.get_parent()
+		e.pixel_size = e.get_meta("boy") * yazi / (1.0 if ust == self else isaret_olcegi)
 
 
 # Yanlış cevapta kısa ve hafif sarsıntı (0,25 sn). Fazlası mide bulandırır!
@@ -473,9 +563,9 @@ func yenile() -> void:
 			(odul.get_node("Sahip") as MeshInstance3D).material_override = duz_malzeme(Oyun.OYUNCU_RENKLERI[pisiren % 4])
 		pul.get_node("Cerceve").visible = pisiren < 0
 		pul.get_node("Disk").visible = pisiren < 0
-		ad_etiketi.visible = not isim_gizli and plaka != hedef and (not yolculuk_modu or (plaka == ustundeki and plaka not in komsular))
+		ad_etiketi.visible = not isim_gizli and not ustteki_etiketler_gizli and plaka != hedef and (not yolculuk_modu or (plaka == ustundeki and plaka not in komsular))
 		var olcek := 1.3 if (plaka == ibare or plaka in kart_illeri) else 1.0
-		pul.scale = Vector3.ONE * olcek
+		pul.scale = Vector3.ONE * olcek * isaret_olcegi
 
 	for plaka in komsu_pullari:
 		var kp: Node3D = komsu_pullari[plaka]
@@ -485,7 +575,6 @@ func yenile() -> void:
 			var ipucu: bool = plaka in ipucu_iller
 			var ad: Label3D = kp.get_node("Ad")
 			ad.visible = true
-			ad.pixel_size = 0.00064
 			ad.text = ("🧭 " if ipucu else "➤ ") + Veri.iller[plaka]["ad"]
 			ad.outline_modulate = Cini.BAKIR.darkened(0.3) if ipucu else Cini.LACIVERT
 			var mt: StandardMaterial3D = kp.get_node("Halka").material_override
@@ -502,19 +591,26 @@ func yenile() -> void:
 
 func _process(delta: float) -> void:
 	nabiz_zamani += delta * 4.5
+	var d := uzaklik()
+	if absf(d - son_uzaklik) > 0.02:
+		son_uzaklik = d
+		olcekleri_ayarla()
 	var hiz := clampf(12.0 * delta, 0.0, 1.0)
 	for plaka in il_parcalari:
 		var parca: MeshInstance3D = il_parcalari[plaka]
 		parca.scale.y = lerpf(parca.scale.y, hedef_yukseklik[plaka], hiz)
 	for plaka in durak_pullari:
 		durak_pullari[plaka].position = il_ustu(plaka)
+		durak_pullari[plaka].scale = Vector3.ONE * isaret_olcegi * (1.3 if plaka == ibare or plaka in kart_illeri else 1.0)
 	var nabiz := 1.0 + 0.12 * sin(nabiz_zamani)
 	for plaka in komsu_pullari:
 		var kp: Node3D = komsu_pullari[plaka]
 		if kp.visible:
 			kp.position = il_ustu(plaka)
+			kp.scale = Vector3.ONE * isaret_olcegi
 			kp.get_node("Halka").scale = Vector3(nabiz, 1.0, nabiz)
 	for i in karakterler.size():
+		karakterler[i].scale = Vector3.ONE * PIYON_OLCEGI * isaret_olcegi
 		if not karakterler[i].yuruyor:
 			karakterler[i].isinla(karakter_yeri(i, Oyun.oyuncular[i]["konum"]))
 	if hedef != 0:
@@ -566,9 +662,7 @@ func il_bul(nokta: Vector2) -> int:
 # İl seçilebilir mi? (parmak iki ilin arasındaysa boşuna yakınlaşmasın)
 var secim_acik: Callable = func(): return true
 
-const EN_YAKIN_ACI := 15.0          # kamera açısı (küçük = yakın)
-const EN_UZAK_ACI := 60.0
-const NET_SECIM_ACISI := 24.0       # bu kadar yakındaysa parmağın altındaki il doğrudan seçilir
+const NET_SECIM_BIRIMI := 210.0     # harita bu kadar büyükse parmağın altındaki il doğrudan seçilir
 
 var parmaklar: Dictionary = {}      # parmak no -> ekrandaki yeri
 var dokunus_basi := Vector2.ZERO
@@ -589,7 +683,7 @@ func _unhandled_input(olay: InputEvent) -> void:
 		return
 	if olay is InputEventMouseMotion:
 		if olay.button_mask & MOUSE_BUTTON_MASK_RIGHT:
-			kamera.position -= Vector3(olay.relative.x, 0, olay.relative.y) * 0.01
+			haritayi_tasi(olay.position - olay.relative, olay.position)
 			surukleme = true
 			return
 		var yeni := il_bul_ekrandan(olay.position)
@@ -605,9 +699,9 @@ func _unhandled_input(olay: InputEvent) -> void:
 		elif olay.button_index == MOUSE_BUTTON_RIGHT and not olay.pressed:
 			surukleme = false
 		elif olay.button_index == MOUSE_BUTTON_WHEEL_UP and olay.pressed:
-			kamera.fov = maxf(kamera.fov - 3, 15)
+			yakinlik_carp(0.88, olay.position)
 		elif olay.button_index == MOUSE_BUTTON_WHEEL_DOWN and olay.pressed:
-			kamera.fov = minf(kamera.fov + 3, 60)
+			yakinlik_carp(1.0 / 0.88, olay.position)
 
 
 # ---------------------------------------------------------------------
@@ -638,17 +732,15 @@ func parmak_kaydi(olay: InputEventScreenDrag) -> void:
 		ustundekini_yaz(0)
 	parmaklar[olay.index] = olay.position
 	if kamera_tween and kamera_tween.is_running():
-		return
+		kamera_tween.kill()          # parmak, kendiliğinden giden kamerayı durdurur
 	var yeni: Array = parmaklar.values()
 	if yeni.size() == 1:
 		haritayi_tasi(eski[0], yeni[0])
 	elif yeni.size() == 2:
 		# Parmakların arası açıldıkça yakınlaş; parmakların ortasındaki yer sabit kalır
 		var oran: float = eski[0].distance_to(eski[1]) / maxf(yeni[0].distance_to(yeni[1]), 1.0)
-		var tutulan := zemin_noktasi((eski[0] + eski[1]) / 2)
-		kamera.fov = aciyi_oranla(oran)
-		kamera.position += tutulan - zemin_noktasi((yeni[0] + yeni[1]) / 2)
-		haritada_kal()
+		haritayi_tasi((eski[0] + eski[1]) / 2, (yeni[0] + yeni[1]) / 2)
+		yakinlik_carp(oran, (yeni[0] + yeni[1]) / 2)
 
 
 func _notification(ne: int) -> void:
@@ -676,28 +768,36 @@ func haritayi_tasi(eski: Vector2, yeni: Vector2) -> void:
 	haritada_kal()
 
 
+# Kamerayı ekrandaki bir noktaya doğru yaklaştırır / uzaklaştırır (o nokta yerinde kalır)
+func yakinlik_carp(oran: float, ekran_yeri: Vector2) -> void:
+	var tutulan := zemin_noktasi(ekran_yeri)
+	var simdi := uzaklik()
+	var yeni := clampf(simdi * oran, EN_YAKIN, en_uzak())
+	kamera.position += kamera.global_basis.z * (yeni - simdi)
+	kamera.position += tutulan - zemin_noktasi(ekran_yeri)
+	haritada_kal()
+
+
 # Harita ekrandan kaçmasın: ekranın ortası hep Türkiye'nin üstünde kalır
 func haritada_kal() -> void:
 	var orta := zemin_noktasi(ekran_ortasi())
-	kamera.position += Vector3(clampf(orta.x, -6.4, 6.4), orta.y, clampf(orta.z, -2.8, 2.8)) - orta
+	kamera.position += Vector3(clampf(orta.x, -6.4, 6.4), orta.y, clampf(orta.z, -3.4, 3.4)) - orta
 
 
 func ekran_ortasi() -> Vector2:
 	return get_viewport().get_visible_rect().size / 2
 
 
-func aciyi_oranla(oran: float) -> float:
-	return clampf(rad_to_deg(2.0 * atan(tan(deg_to_rad(kamera.fov) / 2.0) * oran)), EN_YAKIN_ACI, EN_UZAK_ACI)
-
-
 # Verilen yeri ekranın ortasına alarak yumuşakça yakınlaşır / uzaklaşır
 func yakinlas(yer: Vector3, oran: float) -> void:
 	if kamera_tween and kamera_tween.is_running():
+		kamera_tween.kill()
+	var yeni := clampf(uzaklik() * oran, EN_YAKIN, en_uzak())
+	if yeni >= en_uzak() * 0.93:
+		kamerayi_tam_haritaya_al(0.35)
 		return
-	var kayma := yer - zemin_noktasi(ekran_ortasi())
-	kamera_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	kamera_tween.tween_property(kamera, "fov", aciyi_oranla(oran), 0.35)
-	kamera_tween.tween_property(kamera, "position", kamera.position + kayma, 0.35)
+	var bakis := Vector3(clampf(yer.x, -6.4, 6.4), 0, clampf(yer.z, -3.4, 3.4))
+	kamerayi_gotur(bakis + EGIM.normalized() * yeni, bakis, 0.35)
 
 
 # Parmak, fare gibi tek bir noktayı değil bir daireyi gösterir. Dairenin içinde
@@ -732,7 +832,7 @@ func parmakla_sec(yer: Vector2) -> void:
 			digerleri = maxi(digerleri, paylar[p])
 	if not secim_acik.call():
 		return
-	if digerleri >= 4 and paylar[secilen] < 11 and kamera.fov > NET_SECIM_ACISI:
+	if digerleri >= 4 and paylar[secilen] < 11 and metre_birimi() < NET_SECIM_BIRIMI and uzaklik() > EN_YAKIN * 1.05:
 		ustundekini_yaz(0)
 		yakinlas(zemin_noktasi(yer), 0.45)
 		yakinlasti.emit()
@@ -741,19 +841,28 @@ func parmakla_sec(yer: Vector2) -> void:
 	il_tiklandi.emit(secilen)
 
 
-# Dokunmatik ekranda görünen ＋ / － düğmeleri (iki parmak kullanamayanlar için)
+# Yakınlaştırma düğmeleri: her zaman görünür (fare, tahta ve telefon için)
+var yakinlik_kutusu: BoxContainer
 func yakinlik_dugmelerini_kur(katman: CanvasLayer, sol: bool) -> void:
-	var sutun := VBoxContainer.new()
-	sutun.add_theme_constant_override("separation", 10)
-	sutun.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT if sol else Control.PRESET_CENTER_RIGHT)
-	sutun.offset_left = 18 if sol else -86
-	sutun.offset_right = sutun.offset_left + 64
-	sutun.offset_top = 114 if sol else -69
-	sutun.offset_bottom = sutun.offset_top + 138
-	katman.add_child(sutun)
-	for veri in [["＋", 0.6], ["－", 1.0 / 0.6]]:
-		var d := Form.dugme(veri[0], Form.MAVI, func(): yakinlas(zemin_noktasi(ekran_ortasi()), veri[1]), 30)
-		d.custom_minimum_size = Vector2(64, 64)
-		sutun.add_child(d)
-	sutun.visible = Dokunma.acik
-	Dokunma.acildi.connect(sutun.show)
+	yakinlik_kutusu = BoxContainer.new()
+	yakinlik_kutusu.vertical = true
+	yakinlik_kutusu.add_theme_constant_override("separation", 8)
+	yakinlik_kutusu.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT if sol else Control.PRESET_CENTER_RIGHT)
+	yakinlik_kutusu.offset_left = 18 if sol else -76
+	yakinlik_kutusu.offset_right = yakinlik_kutusu.offset_left + 58
+	yakinlik_kutusu.offset_top = 114 if sol else -95
+	katman.add_child(yakinlik_kutusu)
+	for bilgi in [["+", 0.6, "Yakınlaştır"], ["−", 1.0 / 0.6, "Uzaklaştır"], ["Tümü", 0.0, "Bütün haritayı göster"]]:
+		var d := Button.new()
+		d.text = bilgi[0]
+		d.tooltip_text = bilgi[2]
+		d.focus_mode = Control.FOCUS_NONE
+		d.custom_minimum_size = Vector2(58, 58)
+		d.add_theme_font_size_override("font_size", 17 if bilgi[1] == 0.0 else 32)
+		Cini.dugme(d, Cini.LACIVERT)
+		d.pressed.connect(func():
+			if bilgi[1] == 0.0:
+				kamerayi_tam_haritaya_al(0.4)
+			else:
+				yakinlas(zemin_noktasi(ekran_ortasi()), bilgi[1]))
+		yakinlik_kutusu.add_child(d)

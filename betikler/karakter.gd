@@ -32,6 +32,7 @@ var hedef_yer: Vector3
 var yol: Array = []                  # sırayla gidilecek noktalar
 var yuruyor: bool = false
 var elle_yuruyor := false
+var kosuyor := false                 # aynı durağa ikinci kez basılınca koşar
 
 
 func _ready() -> void:
@@ -51,6 +52,7 @@ func yuru(yer: Vector3) -> void:
 func yol_izle(noktalar: Array) -> void:
 	if noktalar.is_empty():
 		return
+	kosuyor = false
 	yol = noktalar.duplicate()
 	hedef_yer = yol.pop_front()
 	yuruyor = true
@@ -140,11 +142,12 @@ func _process(delta: float) -> void:
 		return
 	var fark := hedef_yer - position
 	var duz := Vector3(fark.x, 0, fark.z)          # yalnız yatay
-	var hiz_carpani := 1.0
+	var kosma := 2.2 if kosuyor else 1.0
+	var hiz_carpani := kosma
 	if duz.length() > 0.001:
 		# Arkasındaki bir yere giderken önce döner, sonra hızlanır: yan yan kaymaz
 		var aci_farki := don(duz, delta)
-		hiz_carpani = clampf(cos(aci_farki), 0.15, 1.0)
+		hiz_carpani = clampf(cos(aci_farki), 0.15, 1.0) * kosma
 	var adim := hiz * scale.x * delta * hiz_carpani
 	adimla(true, maxf(hiz * hiz_carpani / ANIM_YURUME_HIZI, 0.4))
 	if duz.length() <= adim:
@@ -153,6 +156,7 @@ func _process(delta: float) -> void:
 			hedef_yer = yol.pop_front()
 			return
 		yuruyor = false
+		kosuyor = false
 		if not zemin.is_valid():
 			position.y = hedef_yer.y
 		adimla(false)

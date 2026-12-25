@@ -10,13 +10,21 @@ extends Node3D
 
 const RAF_SAHNESI := preload("res://sahneler/raf.tscn")
 const HARITA_BETIGI := preload("res://betikler/harita.gd")
+const DEFTER := preload("res://gorseller/defter/defter.webp")
+const SOFRA := preload("res://gorseller/defter/sofra.webp")
 const TABAK_MODELI := preload("res://modeller/carved_wooden_plate/carved_wooden_plate.gltf")
 
 # Dolap görünümünde kamera biraz sola kaydırılarak sol HUD panelinin Trabzon rafını kapatması önlendi
 const KAMERA_YERLERI := {
 	"Genel": [Vector3(0.3, 2.5, 4.2), Vector3(0.3, 1.1, -1.0)],
-	"Masa": [Vector3(0.1, 2.1, 2.1), Vector3(0.1, 0.85, 0.4)],
-	"Dolap": [Vector3(1.12, 1.66, 0.96), Vector3(1.22, 1.63, -1.86)],
+	"Masa": [Vector3(-0.12, 2.15, 2.05), Vector3(-0.12, 0.85, 0.62)],
+	"Dolap": [Vector3(1.28, 1.66, 0.72), Vector3(1.28, 1.66, -1.86)],
+}
+# Dik telefonda kamera tam ortadan bakar
+const KAMERA_DIK := {
+	"Genel": [Vector3(0.3, 2.5, 4.2), Vector3(0.3, 1.1, -1.0)],
+	"Masa": [Vector3(0.3, 2.75, 1.75), Vector3(0.3, 0.80, 0.72)],
+	"Dolap": [Vector3(1.75, 1.55, 1.38), Vector3(1.75, 1.45, -1.86)],
 }
 
 const NASIL_METNI := """1. BAŞLANGIÇ: Ders modu (3 tur, ~40 dk) ya da Tam oyun (5 tur) seçeneklerinden birini ve oyuncu sayısını seçip Yola çık düğmesine basın. Herkes ★ ORDU hanesinden başlar. Her turun başında bir OLAY KARTI açılır.
@@ -34,12 +42,13 @@ var raflar: Dictionary = {}
 var aktif_raf_plaka: int = 0
 var ders_secili: bool = true
 var mod_dugmeleri: Array = []
-var kapak: TextureRect
+var kapak: Control
+var kapak_parcalari: Array = []     # [zemin, sol sayfa / defter, sağ sayfa (dik ekran)]
 var oyun_adi: Label
 var baslat: Button
 var sayi := 2
 var mutfak_resmi: TextureRect
-var servis: HBoxContainer
+var servis: HFlowContainer
 var gorunen := "Genel"
 var devam_dugmesi: Button
 var pasaport_dugmesi: Button
@@ -106,9 +115,9 @@ func _ready() -> void:
 	pasaport_dugmesi.pressed.connect(pasaportu_ac)
 	%YolaCikDugmesi.get_parent().add_child(pasaport_dugmesi)
 	%Kameralar.add_child(Ses.dugme())
-	$Arayuz/MesajPaneli.offset_right = -350   # ses düğmesine yer aç
 	kameraya_git("Genel", 0.0)
 	guncelle()
+	Ekran.izle(self, yerlestir)
 
 	# Şehirden dönülünce ürünleri tamamlanan yemek kendiliğinden pişer
 	if not Oyun.oyuncular.is_empty() and not Oyun.oyun_bitti and not Oyun.hazir_yemekler(Oyun.aktif()).is_empty():
@@ -167,16 +176,23 @@ func tam_resim(doku: Texture2D) -> TextureRect:
 
 func baslangic_kutusunu_kur() -> void:
 	var kutu: VBoxContainer = %Sayilar.get_parent()
-	kapak = tam_resim(preload("res://gorseller/defter/defter.webp"))
-	mutfak_resmi = tam_resim(preload("res://gorseller/defter/sofra.webp"))
-	servis = HBoxContainer.new()
-	servis.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	servis.anchor_left = 0.265
-	servis.anchor_right = 0.98
-	servis.anchor_top = 0.565
-	servis.anchor_bottom = 0.855
-	servis.alignment = BoxContainer.ALIGNMENT_CENTER
-	servis.add_theme_constant_override("separation", 12)
+	kapak = Control.new()
+	kapak.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	kapak.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Arayuz.add_child(kapak)
+	$Arayuz.move_child(kapak, 0)
+	for i in 3:
+		var sayfa := TextureRect.new()
+		sayfa.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sayfa.stretch_mode = TextureRect.STRETCH_SCALE
+		sayfa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		kapak.add_child(sayfa)
+		kapak_parcalari.append(sayfa)
+	mutfak_resmi = tam_resim(SOFRA)
+	servis = HFlowContainer.new()
+	servis.alignment = FlowContainer.ALIGNMENT_CENTER
+	servis.add_theme_constant_override("h_separation", 12)
+	servis.add_theme_constant_override("v_separation", 6)
 	mutfak_resmi.add_child(servis)
 	$Arayuz/SolPanel.add_theme_stylebox_override("panel", Cini.pano(false, 24, 30))
 	for p in [%NasilPaneli, %KaynakPaneli]:
@@ -283,14 +299,6 @@ func baslangic_kutusunu_kur() -> void:
 	devam_dugmesi.pressed.connect(_on_kayittan_devam)
 	Cini.dugme(devam_dugmesi, Cini.DENIZ)
 	kutu.add_child(devam_dugmesi)
-	%BaslangicKutusu.anchor_top = 0.446
-	%BaslangicKutusu.anchor_bottom = 0.446
-	%BaslangicKutusu.anchor_left = 0.711
-	%BaslangicKutusu.anchor_right = 0.711
-	%BaslangicKutusu.offset_top = 0
-	%BaslangicKutusu.offset_bottom = 0
-	%BaslangicKutusu.offset_left = -240
-	%BaslangicKutusu.offset_right = 240
 
 
 # Kapaktaki kırmızı baskının iki yanındaki kısa ışınlar.
@@ -340,19 +348,96 @@ func kapagi_goster(acik: bool) -> void:
 	mutfak_resmi.visible = not acik and gorunen == "Genel"
 	for p in [$Arayuz/SolPanel, $Arayuz/KameraPaneli, $Arayuz/MesajPaneli]:
 		p.visible = not acik
+	$Arayuz/SolPanel.visible = not acik and (gorunen == "Genel" or not Ekran.dik)
+	yerlestir.call_deferred()
 	if acik:
 		%RafPaneli.hide()
-	var alt := $Arayuz/AltDugmeler
-	alt.anchor_left = 0.711 if acik else 0.0
-	alt.anchor_right = alt.anchor_left
-	alt.offset_left = -234 if acik else 14
-	alt.offset_right = 234 if acik else 314
-	alt.offset_top = -76 if acik else -135
-	alt.offset_bottom = -37 if acik else -14
-	alt.columns = 3 if acik else 1
 	if acik:
 		kapak.modulate.a = 0
 		kapak.create_tween().tween_property(kapak, "modulate:a", 1.0, 0.32)
+
+
+# Bütün parçaları ekrana göre dizer: yatayda defter iki sayfa, dik telefonda alt alta.
+func yerlestir() -> void:
+	var e := Ekran.boy()
+	var dik := Ekran.dik
+	kapagi_diz(e, dik)
+	for d in mod_dugmeleri:
+		d.custom_minimum_size.y = 112 if Ekran.basik else 121
+	for d in %Sayilar.get_children():
+		d.custom_minimum_size = Vector2(76, 70) if Ekran.basik else Vector2(84, 79)
+
+	mutfak_resmi.texture = Ekran.kirp(SOFRA, e, Vector2(0.86, 0.0) if dik else Vector2(0.5, 0.3 if Ekran.basik else 0.0))
+	%Kamera.keep_aspect = Camera3D.KEEP_WIDTH if dik else Camera3D.KEEP_HEIGHT
+	kameraya_git(gorunen, 0.0)
+	if not Oyun.oyuncular.is_empty():
+		masayi_kur(Oyun.aktif())
+	var panel := $Arayuz/SolPanel
+	var alt := $Arayuz/AltDugmeler
+	var acik := kapak.visible
+	alt.columns = 3 if acik or dik else 1
+	$Arayuz/SolPanel/Kutu/BaslikSatiri.visible = not dik and not Ekran.basik
+	%Kameralar.add_theme_constant_override("separation", 8 if dik else 6)
+	for p in [%NasilPaneli, %KaynakPaneli]:
+		var yari := Vector2(minf(520, e.x / 2 - 18), minf(310, e.y / 2 - 22))
+		if dik:
+			yari.y = minf(480, e.y / 2 - 40)
+		Ekran.yerles(p, Rect2(0.5, 0.5, 0, 0), -yari.x, -yari.y, yari.x, yari.y)
+	if not dik:
+		Ekran.yerles(panel, Rect2(0, 0, 0, 0), 14, 14, 314, 140)
+		Ekran.yerles($Arayuz/KameraPaneli, Rect2(1, 1, 0, 0), -336, -78, -14, -12)
+		Ekran.yerles($Arayuz/MesajPaneli, Rect2(0, 1, 1, 0), 328, -78, -350, -12)
+		Ekran.yerles(%RafPaneli, Rect2(1, 1, 0, 0), -322, -238, -14, -88)
+		var masa_ustu := 0.565 if not Ekran.basik else 0.55
+		Ekran.yerles(servis, Rect2(0.265, masa_ustu, 0.715, 0.30), 0, 0, 0, 0)
+		if not acik:
+			Ekran.yerles(alt, Rect2(0, 1, 0, 0), 14, -135, 314, -14)
+		return
+	# Dik ekran: aşağıdan yukarıya doğru diz (başparmak düğmelere kolay ulaşsın)
+	var y := -10.0
+	Ekran.yerles($Arayuz/KameraPaneli, Rect2(0, 1, 1, 0), 10, y - 70, -10, y)
+	y -= 78
+	Ekran.yerles($Arayuz/MesajPaneli, Rect2(0, 1, 1, 0), 10, y - 66, -10, y)
+	y -= 74
+	if not acik:
+		Ekran.yerles(alt, Rect2(0, 1, 1, 0), 10, y - 54, -10, y)
+	y -= 62
+	Ekran.yerles(%RafPaneli, Rect2(0, 1, 1, 0), 60, y - 160, -60, y)
+	Ekran.yerles(servis, Rect2(0, 1, 1, 0), 10, y - 186, -10, y)
+	y -= 200
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	Ekran.yerles(panel, Rect2(0, 1, 1, 0), 24, y - 100, -24, y)
+
+
+func kapagi_diz(e: Vector2, dik: bool) -> void:
+	var sayfa_orta := Vector2.ZERO        # sağ sayfanın ortası
+	kapak_parcalari[2].visible = dik
+	if dik:
+		var alt_boy := maxf(e.y * 0.5, 690.0)
+		kapak_parcalari[0].texture = null
+		var ust := Vector2(e.x, e.y - alt_boy)
+		kapak_parcalari[1].texture = Ekran.kirp(DEFTER, ust, Vector2(0.35, 0.02), Rect2(0, 0, 0.492, 1))
+		kapak_parcalari[1].position = Vector2.ZERO
+		kapak_parcalari[1].size = ust
+		kapak_parcalari[2].texture = Ekran.kirp(DEFTER, Vector2(e.x, alt_boy), Vector2(0.0, 0.5), Rect2(0.507, 0, 0.493, 1))
+		kapak_parcalari[2].position = Vector2(0, ust.y)
+		kapak_parcalari[2].size = Vector2(e.x, alt_boy)
+		sayfa_orta = Vector2(e.x * 0.47, ust.y + alt_boy * 0.455)
+	else:
+		var oran := DEFTER.get_size().x / DEFTER.get_size().y
+		var boyut := Vector2(minf(e.x, e.y * oran), minf(e.y, e.x / oran))
+		var kose := (e - boyut) / 2.0
+		kapak_parcalari[0].texture = Ekran.kirp(DEFTER, e)
+		kapak_parcalari[0].modulate = Color(0.42, 0.36, 0.34)
+		kapak_parcalari[0].size = e
+		kapak_parcalari[1].texture = DEFTER
+		kapak_parcalari[1].position = kose
+		kapak_parcalari[1].size = boyut
+		sayfa_orta = kose + boyut * Vector2(0.711, 0.446)
+	Ekran.yerles(%BaslangicKutusu, Rect2(0, 0, 0, 0), sayfa_orta.x - 240, sayfa_orta.y, sayfa_orta.x + 240, sayfa_orta.y)
+	if kapak.visible:
+		var alt_y: float = e.y - 66.0 if dik else kapak_parcalari[1].position.y + kapak_parcalari[1].size.y * (0.895 if not Dokunma.acik else 0.885)
+		Ekran.yerles($Arayuz/AltDugmeler, Rect2(0, 0, 0, 0), sayfa_orta.x - 240, alt_y, sayfa_orta.x + 240, alt_y + 39)
 
 
 func _process(_delta: float) -> void:
@@ -362,11 +447,13 @@ func _process(_delta: float) -> void:
 func kameraya_git(gorunum: String, sure: float = 0.8) -> void:
 	gorunen = gorunum
 	mutfak_resmi.visible = gorunum == "Genel" and not kapak.visible
+	$Arayuz/SolPanel.visible = not kapak.visible and (gorunum == "Genel" or not Ekran.dik)
 	%RafPaneli.hide()
 	for d in %Kameralar.get_children():
 		d.set_pressed_no_signal(d.name == gorunum)
-	var yer: Vector3 = KAMERA_YERLERI[gorunum][0]
-	var bakis: Vector3 = KAMERA_YERLERI[gorunum][1]
+	var yerler := KAMERA_DIK if Ekran.dik else KAMERA_YERLERI
+	var yer: Vector3 = yerler[gorunum][0]
+	var bakis: Vector3 = yerler[gorunum][1]
 	var hedef := Transform3D(Basis(), yer).looking_at(bakis, Vector3.UP)
 	if sure <= 0.0:
 		%Kamera.global_transform = hedef
@@ -515,18 +602,18 @@ func pasaportu_ac() -> void:
 	pasaport_paneli.add_child(orta)
 	var kitap := PanelContainer.new()
 	kitap.add_theme_stylebox_override("panel", Cini.pano(false, 38, 33))
-	kitap.custom_minimum_size = Vector2(1160, 0)
+	kitap.custom_minimum_size = Vector2(Ekran.en(1160, 56), 0)
 	orta.add_child(kitap)
 	var kutu := VBoxContainer.new()
 	kutu.add_theme_constant_override("separation", 10)
 	kitap.add_child(kutu)
 	var damgalar: Array = oyuncu.get("damgalar", [])
-	var ad := Afis.etiket("Gezi pasaportu    ·    Oyuncu %d    ·    %d / 42 damga" % [oyuncu["no"],damgalar.size()], 30, Cini.LACIVERT)
+	var ad := Afis.etiket(("Gezi pasaportu\nOyuncu %d  ·  %d / 42 damga" if Ekran.dik else "Gezi pasaportu    ·    Oyuncu %d    ·    %d / 42 damga") % [oyuncu["no"],damgalar.size()], 30, Cini.LACIVERT)
 	ad.add_theme_font_override("font", Cini.BASLIK)
 	kutu.add_child(ad)
 	kutu.add_child(Afis.etiket("Her doğru cevap o miras alanının damgasını basar. Bir bölgenin bütün damgalarını topla!", 16, Color(0.35, 0.30, 0.25)))
 	var izgara := GridContainer.new()
-	izgara.columns = 4
+	izgara.columns = 2 if Ekran.dik else 4
 	izgara.add_theme_constant_override("h_separation", 10)
 	izgara.add_theme_constant_override("v_separation", 10)
 	kutu.add_child(izgara)
@@ -537,7 +624,8 @@ func pasaportu_ac() -> void:
 		var b_renk: Color = HARITA_BETIGI.bolge_rengi(bolge)
 		var sayfa := PanelContainer.new()
 		sayfa.add_theme_stylebox_override("panel", Cini.pano(false, 12, 10, false))
-		sayfa.custom_minimum_size = Vector2(275, 0)
+		sayfa.custom_minimum_size = Vector2(0 if Ekran.dik else 256, 0)
+		sayfa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var s_kutu := VBoxContainer.new()
 		s_kutu.add_theme_constant_override("separation", 3)
 		sayfa.add_child(s_kutu)
@@ -585,6 +673,7 @@ func pasaportu_ac() -> void:
 	var t := kitap.create_tween()
 	kitap.modulate.a = 0.0
 	t.tween_property(kitap, "modulate:a", 1.0, 0.2)
+	kitap.resized.connect(func(): Ekran.sigdir(kitap, 40))
 
 
 func _on_raf_uzerinde(plaka: int) -> void:
@@ -617,7 +706,7 @@ func masayi_kur(oyuncu: Dictionary) -> void:
 	for eski in servis.get_children():
 		eski.queue_free()
 	# Ana sayfada son beş tabak, Masa görünümünde bütün sofra.
-	var tabaklar: Array = oyuncu["yemekler"].slice(-5)
+	var tabaklar: Array = oyuncu["yemekler"].slice(-3 if Ekran.dik else -5)
 	if tabaklar.is_empty():
 		var ozel: Dictionary = Veri.oyun_illeri[Oyun.gunun_lezzeti()]
 		var notum := PanelContainer.new()
@@ -663,7 +752,12 @@ func masayi_kur(oyuncu: Dictionary) -> void:
 	for plaka in oyuncu["yemekler"]:
 		var yemek: Dictionary = Veri.oyun_illeri[plaka]
 		var tabak := Node3D.new()
-		tabak.position = Vector3(-0.9 + (sira_no % 7) * 0.3, 0, -0.35 + (sira_no / 7) * 0.35)
+		# Tabaklar masanın ortasında: yatayda beşli, dik telefonda üçlü sıralar
+		var sutun := 3 if Ekran.dik else 5
+		var satirdaki := mini(sutun, oyuncu["yemekler"].size() - sira_no / sutun * sutun)
+		tabak.position = Vector3((sira_no % sutun - (satirdaki - 1) / 2.0) * (0.44 if Ekran.dik else 0.42), 0,
+			(0.0 if Ekran.dik else 0.12) + (sira_no / sutun) * 0.40)
+		tabak.scale = Vector3.ONE * 1.5
 		tabak.add_child(TABAK_MODELI.instantiate())
 		var resim := Veri.gorsel_yukle(yemek["gorsel"])
 		if resim:
@@ -674,14 +768,15 @@ func masayi_kur(oyuncu: Dictionary) -> void:
 		ad.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		# v0.8: daha kalın ve kontrastlı; komşu tabaklar çakışmasın diye dar ve basamaklı
 		ad.fixed_size = true   # kamera uzaklaşınca küçülüp okunmaz hale gelmesin
-		ad.pixel_size = 0.00030
+		ad.pixel_size = (0.00042 if Ekran.dik else 0.00032) / tabak.scale.x
 		ad.font_size = 60
 		ad.outline_size = 18
 		ad.modulate = Color(1.0, 0.97, 0.88)
 		ad.outline_modulate = Cini.LACIVERT
 		ad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ad.width = 460
-		ad.position = Vector3(0, 0.15 + (sira_no % 2) * 0.10, -0.05)
+		ad.position = Vector3(0, 0.02, 0.14)
+		ad.no_depth_test = true
 		tabak.add_child(ad)
 		%Tabaklar.add_child(tabak)
 		sira_no += 1

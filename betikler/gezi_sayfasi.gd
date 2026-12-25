@@ -62,8 +62,51 @@ func _ready() -> void:
 	hide()
 
 
+var acik_sira := -1
+var acik_plaka := 0
+const GEZGIN_YERI := Rect2(8, -438, 360, 360)
+
+
+# Dik ekranda manzara üstte kalır, bilgi kartı altına gelir. alt_sinir: kartın üst kenarı
+func yerlestir(ust: float, alt_sinir: float) -> void:
+	var e := Ekran.boy()
+	var dik := Ekran.dik
+	liste.visible = acik_sira < 0 and not dik
+	manzara.anchor_bottom = 0.0 if dik else 1.0
+	manzara.offset_bottom = alt_sinir + 46.0 if dik else 0.0
+	if dik:
+		manzara.offset_left = 0
+		manzara.offset_right = 0
+		var boyu := clampf((alt_sinir - ust) * 0.82, 120.0, 360.0)
+		Ekran.yerles(gezgin, Rect2(0, 0, 0, 0), 4, alt_sinir + 14 - boyu, 4 + boyu, alt_sinir + 14)
+		if acik_sira < 0:
+			manzara.texture = Ekran.kirp(LOKANTA, Vector2(e.x, alt_sinir + 46.0), Vector2(0.87, 0.0), Rect2(0, 0, 1, 0.60))
+		Ekran.yerles(kaynak, Rect2(0, 0, 0, 0), 12, alt_sinir - 30, minf(12 + kaynak_eni, e.x - 12), alt_sinir - 4)
+		etiket.scale = Vector2.ONE * 0.74
+		etiket.position = Vector2(14, ust + 20)
+		return
+	var oran := 0.86 if Ekran.basik else 1.0
+	Ekran.yerles(gezgin, Rect2(0, 1, 0, 0), GEZGIN_YERI.position.x, GEZGIN_YERI.end.y - GEZGIN_YERI.size.y * oran, GEZGIN_YERI.position.x + GEZGIN_YERI.size.x * oran, GEZGIN_YERI.end.y)
+	liste.offset_left = 42
+	liste.offset_top = 20 if Ekran.basik else 31
+	# Resim, geniş ekranda da çocukların yüzü kartın solunda kalacak biçimde kaydırılır
+	if acik_sira < 0:
+		manzara.offset_left = -520
+		manzara.offset_right = -520
+	elif manzara.material != null:
+		manzara.offset_right = -493
+	Ekran.yerles(kaynak, Rect2(0, 1, 0, 0), 22, -135, 22 + minf(632, kaynak_eni), -109)
+	etiket.position = Vector2(18, 76) if acik_sira < 0 else Vector2(36, 91)
+	etiket.scale = Vector2.ONE * minf(0.74, 194.0 / etiket.size.x) if acik_sira < 0 else Vector2.ONE
+
+
+var kaynak_eni := 632.0
+
+
 func ac(il: String, plaka: int, sira: int) -> void:
 	var lokanta := sira < 0
+	acik_sira = sira
+	acik_plaka = plaka
 	var sumela := plaka == 61 and sira == 0
 	var fotograflar: Array = [] if lokanta else Veri.galeri(plaka, sira)
 	liste.visible = lokanta
@@ -95,12 +138,9 @@ func ac(il: String, plaka: int, sira: int) -> void:
 		manzara.visible = false
 	kaynak.mouse_filter = Control.MOUSE_FILTER_PASS
 	kaynak.tooltip_text = kaynak.text
-	kaynak.size.x = minf(632.0, kaynak.get_theme_font("font").get_string_size(kaynak.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 23)
+	kaynak_eni = (kaynak.get_theme_font("font").get_string_size(kaynak.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 23.0)
 	etiket.text = "%02d  ·  %s" % [plaka, il]
 	etiket.reset_size()
-	# Lokantada gezginlerin yüzlerini açık bırak.
-	etiket.position = Vector2(18, 76) if lokanta else Vector2(36, 91)
-	etiket.scale = Vector2.ONE * minf(0.74, 194.0 / etiket.size.x) if lokanta else Vector2.ONE
 	show()
 	if gecis:
 		gecis.kill()

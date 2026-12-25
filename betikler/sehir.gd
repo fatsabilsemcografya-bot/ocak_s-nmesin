@@ -107,8 +107,44 @@ func _ready() -> void:
 	%SagPanel.visible = false
 	%MutfagaDonDugmesi.visible = false
 	dugmeleri_guncelle()
-	%Mesaj.text = "%s hoş geldiniz! %s ÖNCE LOKANTAYA uğrayın: aşçı size hangi ürünleri arayacağınızı anlatacak.  (Kısayollar: cevaplar için 1-2-3-4, devam için Enter)" % [Veri.ekli(il["il"], "e"), profil.get("aciklama", "")]
+	%Mesaj.text = "%s hoş geldiniz! %s ÖNCE LOKANTAYA uğrayın: aşçı size hangi ürünleri arayacağınızı anlatacak.%s" % [Veri.ekli(il["il"], "e"), profil.get("aciklama", ""),
+		"" if Ekran.telefon or Dokunma.acik else "  (Kısayollar: cevaplar için 1-2-3-4, devam için Enter)"]
 	ust_bilgiyi_yaz()
+	Ekran.izle(self, yerlestir)
+	for c in [%SagPanel, %AltCubuk, %UstCubuk]:
+		c.resized.connect(geziyi_yerlestir)
+
+
+# Ekrana göre düzen: yatayda kart sağda, dik telefonda altta
+func yerlestir() -> void:
+	var dik := Ekran.dik
+	kamera.keep_aspect = Camera3D.KEEP_WIDTH if dik else Camera3D.KEEP_HEIGHT
+	kamera.fov = 58.0 if dik else 60.0
+	%BilgiEtiketi.add_theme_font_size_override("normal_font_size", 16 if dik else 17)
+	%Mesaj.add_theme_font_size_override("font_size", 16 if dik else 17)
+	%RehberYazi.add_theme_font_size_override("font_size", 18 if dik else 17)
+	Ekran.yerles(%UstCubuk, Rect2(0, 0, 1, 0), 8, 6, -8, 48)
+	%AltCubuk.offset_top = -90 if dik else -105
+	%SagPanel.grow_vertical = Control.GROW_DIRECTION_BEGIN if dik else Control.GROW_DIRECTION_END
+	if not dik:
+		Ekran.yerles(%SagPanel, Rect2(1, 0, 0, 0), -595, 58, -22, 528 if Ekran.basik else 602)
+	if soru_katmani:
+		soruyu_diz()
+	resim_boyunu_ayarla()
+	geziyi_yerlestir()
+
+
+func geziyi_yerlestir() -> void:
+	if Ekran.dik:
+		var alt: float = %AltCubuk.size.y + 22.0
+		if absf(%SagPanel.offset_bottom + alt) > 0.5 or %SagPanel.anchor_top != 1.0:
+			Ekran.yerles(%SagPanel, Rect2(0, 1, 1, 0), 18, -alt - 400, -18, -alt)
+	gezi.yerlestir(%UstCubuk.get_rect().end.y, %SagPanel.position.y)
+
+
+func resim_boyunu_ayarla() -> void:
+	var buyuk := 192.0 if tepsi and tepsi.visible else 197.0
+	%Resim.custom_minimum_size.y = 128.0 if Ekran.basik else (236.0 if Ekran.dik else buyuk)
 
 
 func albumu_kur() -> void:
@@ -238,12 +274,21 @@ func zemini_kur() -> void:
 	z.material_override = mt
 	z.position.y = -0.02
 	dunya.add_child(z)
+	if profil["zemin"] != "kar":
+		dunya.add_child(Arazi.ot_serp(Doga.zemin_rengi(profil["zemin"]).darkened(0.22), 620, ot_bitebilir, rng))
 	if profil["zemin"] == "kar":
 		for i in 25:
 			var yer := Vector3(rng.randf_range(-70, 70), 0, rng.randf_range(-60, 60))
 			if absf(yer.x) < 26 and absf(yer.z) < 45:
 				continue
 			dunya.add_child(Doga.tepe(yer, rng.randf_range(0.6, 1.6), rng.randf_range(0.3, 0.8), Color(0.45, 0.43, 0.42)))
+
+
+# Yolların, meydanın ve evlerin üstünde ot bitmesin
+func ot_bitebilir(yer: Vector3) -> bool:
+	if Vector2(yer.x, yer.z).length() < 7.6 or (absf(yer.x) < 2.7 and yer.z > 0) or (absf(yer.z) < 2.7 and absf(yer.x) < 24):
+		return false
+	return not (yer.x > 0 and yer.x < 9 and yer.z > 13 and yer.z < 19)
 
 
 func ufku_kur() -> void:
@@ -364,7 +409,7 @@ func evleri_kur() -> void:
 	for z in [27.0, 34.0]:
 		ev_koy(Vector3(9.5, 0, z), -90, n)
 		n += 1
-	ev_koy(Vector3(9.5, 0, 6), -90, n)
+	ev_koy(Vector3(12.5, 0, 8.5), -90, n)
 	n += 1
 	for x in [-7.5, 7.5]:
 		ev_koy(Vector3(x, 0, -9), 0, n)
@@ -488,7 +533,7 @@ func tabelalari_kur() -> void:
 	for i in mini(alanlar.size(), 2):
 		var s := -1.0 if i == 0 else 1.0
 		var t := Tabela.turistik(("← " if s < 0 else "") + alanlar[i]["alan"] + (" →" if s > 0 else ""), alanlar[i]["tur"])
-		t.position = Vector3(s * 8.5, 0, 3.0)
+		t.position = Vector3(s * 4.6, 0, -5.0)
 		dunya.add_child(t)
 
 
@@ -648,9 +693,41 @@ func yerine_yuru(hedef_nokta: Vector3) -> void:
 	karakter.yol_izle(yol_bul(karakter.position, hedef_nokta))
 
 
+# Sıradaki durak: önce lokanta, sonra ürünü ve soru hakkı kalan miras alanı
+func siradaki_durak() -> String:
+	if not Oyun.lokanta_goruldu:
+		return "lokanta"
+	for i in mini(alanlar.size(), 2):
+		if Oyun.kalan_soru(alanlar[i]["alan"]) > 0 and Oyun.alanin_eksik_urunu(Oyun.aktif(), Oyun.hedef, i) != "":
+			return ["bati", "dogu"][i]
+	return ""
+
+
+# Sıradaki durağın numarası hafifçe büyüyüp küçülür: "şimdi buraya"
+func siradakini_goster() -> void:
+	var sirada := siradaki_durak() if not karakter.yuruyor else ""
+	var dugmeler := {"lokanta": %LokantayaGit, "bati": %BatiyaGit, "dogu": %DoguyaGit}
+	for durak in dugmeler:
+		var pul := dugmeler[durak].get_node_or_null("DurakNo") as Label
+		if pul:
+			pul.pivot_offset = pul.size / 2.0
+			var nabiz := 1.0 + 0.16 * absf(sin(Time.get_ticks_msec() * 0.004))
+			pul.scale = Vector2.ONE * (nabiz if durak == sirada and durak != bulundugu_durak else 1.0)
+
+
+var gidilen_durak := ""
 func duraga_git(ad: String) -> void:
-	if duraklar.has(ad):
-		yerine_yuru(duraklar[ad]["yer"])
+	if not duraklar.has(ad):
+		return
+	if karakter.yuruyor and ad == gidilen_durak:
+		karakter.kosuyor = true            # aynı düğmeye ikinci basış: koş
+		%Mesaj.text = "🏃 Koşuyorum!"
+		return
+	gidilen_durak = ad
+	yerine_yuru(duraklar[ad]["yer"])
+	if ad != bulundugu_durak and karakter.position.distance_to(duraklar[ad]["yer"]) > 6.0:
+		%Mesaj.text = "%s gidiyoruz. Acelen varsa aynı düğmeye bir daha bas, koşalım." % (
+			"Lokantaya" if ad == "lokanta" else "Miras alanına")
 
 
 func _unhandled_input(olay: InputEvent) -> void:
@@ -722,8 +799,8 @@ func _process(delta: float) -> void:
 		kamera_yonu = lerp_angle(kamera_yonu, karakter.rotation.y, clampf(1.6 * delta, 0, 1))
 	var ileri := Vector3(sin(kamera_yonu), 0, cos(kamera_yonu))
 	var uzaklik := kamera_uzakligi(karakter.position, -ileri)
-	var kamera_yeri := karakter.position - ileri * uzaklik + Vector3(0, 3.2 + uzaklik * 0.25 + (KAMERA_UZAKLIK - uzaklik) * 0.4, 0)
-	var bakis := karakter.position + ileri * 2.0 + Vector3(0, 1.0, 0)
+	var kamera_yeri := karakter.position - ileri * uzaklik + Vector3(0, 2.9 + uzaklik * 0.12 + (KAMERA_UZAKLIK - uzaklik) * 0.4, 0)
+	var bakis := karakter.position + ileri * 4.0 + Vector3(0, 1.9, 0)
 	if karakter.position.z > 30:   # girişte tabelalar okunsun diye biraz geride ve alçakta
 		kamera_yeri = karakter.position + Vector3(-1.0, 3.8, 10.0)
 		bakis = karakter.position + Vector3(0.5, 2.2, -4.0)
@@ -741,6 +818,7 @@ func _process(delta: float) -> void:
 	kamera_bakisi = kamera_bakisi.lerp(bakis, hiz)
 	kamera.look_at(kamera_bakisi)
 	durak_kontrol()
+	siradakini_goster()
 	if %SagPanel.visible and galeri_dosyalari.size() > 1 and panel_modu == "tanitim":
 		galeri_sayaci += delta
 		if galeri_sayaci > 4.5:
@@ -790,6 +868,7 @@ func durak_kontrol() -> void:
 # ---------------------------------------------------------------------
 func sayfayi_ac(sira: int) -> void:
 	gezi.ac(il["il"], Oyun.hedef, sira)
+	geziyi_yerlestir()
 	durak_isareti()
 
 
@@ -844,12 +923,14 @@ func galeri_ac(dosyalar: Array, buyuk: bool, seffaf_yemek_modu: bool = false) ->
 		%Galeri.add_theme_stylebox_override("panel", lokanta_cerceve_stili)
 		%Resim.material = null
 		%Resim.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		%Resim.custom_minimum_size.y = 192 if buyuk else 110
 	else:
 		%Galeri.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		%Resim.material = galeri_materyali
 		%Resim.stretch_mode = TextureRect.STRETCH_SCALE
-		%Resim.custom_minimum_size.y = 197 if buyuk else 108
+	if buyuk:
+		resim_boyunu_ayarla()
+	else:
+		%Resim.custom_minimum_size.y = 110
 	galeri_goster()
 
 
@@ -887,12 +968,12 @@ func urun_cipleri(alan_sirasi: int) -> void:
 	var malzemeler: Array = il["malzemeler"]
 	for i in malzemeler.size():
 		var sira := i / Kurallar.ALAN_URUN
-		if sira != alan_sirasi:
+		if alan_sirasi >= 0 and sira != alan_sirasi:
 			continue
 		var var_mi: bool = malzemeler[i] in toplanan
 		var cip := Label.new()
-		cip.text = ("✔ " if var_mi else "") + malzemeler[i]
-		cip.add_theme_font_size_override("font_size", 14)
+		cip.text = ("✔ " if var_mi else "") + malzemeler[i] + ("" if alan_sirasi >= 0 else "  ›  " + alanlar[sira]["alan"])
+		cip.add_theme_font_size_override("font_size", 16 if Ekran.dik else 15)
 		cip.add_theme_color_override("font_color", Color.WHITE)
 		var renk := Cini.YESIL if var_mi else tur_rengi(alanlar[sira])
 		cip.add_theme_stylebox_override("normal", Cini.baski(renk, 8, 2))
@@ -908,7 +989,8 @@ func lokanta_goster() -> void:
 	galeri_ac([il["gorsel"]] if Veri.gorsel_yukle(il["gorsel"]) else [], true, true)
 	%RehberSatiri.visible = true
 	konusan("asci", "Aşçı", il.get("bilgi", "") + " İki miras alanını gez. Her doğru cevap sana bir ürün kazandırır.", RENK_LOKANTA)
-	%Urunler.hide()
+	urun_cipleri(-1)
+	%Urunler.visible = Ekran.dik      # yatayda aynı bilgi soldaki alışveriş listesinde
 	%SoruMetni.visible = false
 	%SoruSonuc.visible = false
 	%Secenekler.visible = false
@@ -989,6 +1071,9 @@ const SECENEK_SEKILLERI := ["①", "②", "③", "④"]
 
 var soru_katmani: Control = null
 var sk_kart: PanelContainer
+var sk_satir: BoxContainer
+var sk_sol: VBoxContainer
+var sk_izgara: GridContainer
 var sk_rozet: Label
 var sk_hak: Label
 var sk_soru: Label
@@ -1019,20 +1104,19 @@ func soru_katmanini_kur() -> void:
 	soru_katmani.add_child(orta)
 
 	sk_kart = PanelContainer.new()
-	sk_kart.custom_minimum_size = Vector2(1214, 0)
 	orta.add_child(sk_kart)
-	var satir := HBoxContainer.new()
+	sk_satir = BoxContainer.new()
+	var satir := sk_satir
 	satir.add_theme_constant_override("separation", 28)
 	sk_kart.add_child(satir)
 
 	# --- SOL: kartpostal ---
-	var sol := VBoxContainer.new()
-	sol.custom_minimum_size = Vector2(400, 0)
+	sk_sol = VBoxContainer.new()
+	var sol := sk_sol
 	sol.add_theme_constant_override("separation", 8)
 	satir.add_child(sol)
 	sk_kartpostal = PanelContainer.new()
 	sk_kartpostal.add_theme_stylebox_override("panel", Cini.pano(false, 11, 11, false))
-	sk_kartpostal.custom_minimum_size = Vector2(390, 282)
 	sk_kartpostal.rotation_degrees = -1.2
 	sol.add_child(sk_kartpostal)
 	sk_foto = TextureRect.new()
@@ -1093,15 +1177,14 @@ func soru_katmanini_kur() -> void:
 	sk_soru.custom_minimum_size = Vector2(0, 105)
 	sk_soru.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	sag.add_child(sk_soru)
-	var izgara := GridContainer.new()
-	izgara.columns = 2
+	sk_izgara = GridContainer.new()
+	var izgara := sk_izgara
 	izgara.add_theme_constant_override("h_separation", 14)
 	izgara.add_theme_constant_override("v_separation", 14)
 	sag.add_child(izgara)
 	sk_dugmeler.clear()
 	for i in 4:
 		var d := Button.new()
-		d.custom_minimum_size = Vector2(324, 81)
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		d.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -1120,6 +1203,25 @@ func soru_katmanini_kur() -> void:
 	sk_devam.add_theme_font_size_override("font_size", 22)
 	sk_devam.pressed.connect(_on_soru_devam)
 	sag.add_child(sk_devam)
+	sk_kart.resized.connect(func(): Ekran.sigdir(sk_kart, 30))
+	soruyu_diz()
+
+
+# Soru kartı: yatayda fotoğraf solda, dik ekranda üstte
+func soruyu_diz() -> void:
+	var dik := Ekran.dik
+	sk_kart.custom_minimum_size.x = Ekran.en(1214, 44)
+	sk_kart.add_theme_stylebox_override("panel", Cini.pano(false, 32 if dik else 52, 40 if dik else 44))
+	sk_satir.vertical = dik
+	sk_satir.add_theme_constant_override("separation", 14 if dik else 28)
+	sk_sol.custom_minimum_size.x = 0 if dik else 400
+	sk_kartpostal.custom_minimum_size = Vector2(0, 236) if dik else Vector2(390, 230 if Ekran.basik else 282)
+	sk_izgara.columns = 1 if dik else 2
+	sk_izgara.add_theme_constant_override("v_separation", 10 if dik else 14)
+	sk_soru.custom_minimum_size.y = 76 if dik else (90 if Ekran.basik else 105)
+	for d in sk_dugmeler:
+		d.custom_minimum_size = Vector2(0, 64) if dik else Vector2(300, 72 if Ekran.basik else 81)
+	sk_postal_yazi.visible = not dik
 
 
 func soru_katmanini_ac(acik: bool) -> void:
@@ -1148,7 +1250,6 @@ func soru_sor() -> void:
 		soru_katmanini_kur()
 	panel_modu = "soru"
 	var renk := tur_rengi(secilen_alan)
-	sk_kart.add_theme_stylebox_override("panel", Cini.pano(false, 52, 44))
 	sk_rozet.text = "  %s · %s  " % [secilen_alan.get("tur", ""), secilen_alan["alan"]]
 	sk_rozet.add_theme_stylebox_override("normal", Cini.baski(renk, 12, 7))
 	sk_hak.text = "Soru hakkı  ·  %d" % Oyun.kalan_soru(secilen_alan["alan"])
@@ -1178,11 +1279,9 @@ func soru_sor() -> void:
 	sk_sonuc.visible = false
 	sk_devam.visible = false
 	soru_katmanini_ac(true)
-	sk_kart.pivot_offset = sk_kart.size / 2
-	sk_kart.scale = Vector2(0.92, 0.92)
 	sk_kart.modulate.a = 0.0
-	var t := sk_kart.create_tween().set_parallel()
-	t.tween_property(sk_kart, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Ekran.sigdir.call_deferred(sk_kart, 30)
+	var t := sk_kart.create_tween()
 	t.tween_property(sk_kart, "modulate:a", 1.0, 0.18)
 
 

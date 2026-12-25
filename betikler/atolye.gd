@@ -61,7 +61,7 @@ static func maket(atlas: Texture2D, no: int, sutun: int, satir: int, boy: float)
 	kart.position.y = boy * (0.45 if atlas in [TARLA, PAZAR, USTALAR] else 0.48)
 	kart.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	kart.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	kart.alpha_scissor_threshold = 0.46
+	kart.alpha_scissor_threshold = 0.86 if atlas == YORESEL else 0.46
 	kart.double_sided = true
 	kart.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return kart

@@ -49,6 +49,7 @@ static func cip(metin: String, boy: int, renk: Color) -> Label:
 static func goster(katman: Node, baslik: String, alt: String, renk: Color, sure: float = 1.6) -> void:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", Cini.pano(false, 44, 34))
+	kapsa(panel, 620)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var kutu := VBoxContainer.new()
 	kutu.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -64,7 +65,6 @@ static func goster(katman: Node, baslik: String, alt: String, renk: Color, sure:
 	kutu.add_child(serit)
 	if alt != "":
 		kutu.add_child(etiket(alt, 22, Cini.DENIZ))
-	panel.custom_minimum_size = Vector2(620, 0)
 	var orta := ortala(katman)
 	orta.add_child(panel)
 	merkez_pivot(panel)
@@ -76,6 +76,11 @@ static func goster(katman: Node, baslik: String, alt: String, renk: Color, sure:
 	t.tween_interval(sure)
 	t.tween_property(panel, "modulate:a", 0.0, 0.3)
 	t.tween_callback(orta.queue_free)
+
+
+# Kutunun genişliği: istenen kadar, ama ekrandan taşmadan
+static func kapsa(c: Control, genislik: float) -> void:
+	c.custom_minimum_size.x = Ekran.en(genislik, 56)
 
 
 # Ekranı kaplayan, içindekini ortalayan kap (fareyi engellemez)
@@ -107,7 +112,7 @@ static func olay_karti(katman: Node) -> void:
 	perde.add_child(orta)
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", Cini.pano(false, 42, 34))
-	panel.custom_minimum_size = Vector2(560, 0)
+	kapsa(panel, 560)
 	var kutu := VBoxContainer.new()
 	kutu.add_theme_constant_override("separation", 12)
 	panel.add_child(kutu)

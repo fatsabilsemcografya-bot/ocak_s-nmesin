@@ -85,10 +85,13 @@ func _ready() -> void:
 		parca(diz, Vector3(0, -0.07, 0), Vector3(0.17, 0.27, 0.18), DERI)
 		parca(diz, Vector3(0, -0.175, 0.046), Vector3(0.2, 0.18, 0.30), BOT)
 	var sapka := eklem(bas, Vector3(0, 0.225, 0))
-	sapka.rotation.z = -0.09
-	parca(sapka, Vector3.ZERO, Vector3(0.88, 0.085, 0.81), KETEN)
-	parca(sapka, Vector3(0, 0.08, 0), Vector3(0.61, 0.33, 0.56), KETEN)
-	parca(sapka, Vector3(0, 0.055, 0), Vector3(0.634, 0.116, 0.59), Color.TRANSPARENT)
+	# Çizimlerdeki kasketli gezgin: kasket oyuncunun renginde, siperliği önde
+	sapka.rotation.x = -0.10
+	parca(sapka, Vector3(0, 0.0, -0.03), Vector3(0.75, 0.50, 0.70), Color.TRANSPARENT)
+	parca(sapka, Vector3(0, -0.055, 0.31), Vector3(0.50, 0.07, 0.42), Color.TRANSPARENT)
+	parca(sapka, Vector3(0, -0.06, -0.02), Vector3(0.765, 0.10, 0.715), KETEN)
+	parca(sapka, Vector3(0, 0.25, -0.03), Vector3(0.09, 0.05, 0.09), KETEN)
+	parca(sapka, Vector3(0, 0.09, 0.285), Vector3(0.15, 0.13, 0.05), KETEN)
 
 
 func _process(delta: float) -> void:

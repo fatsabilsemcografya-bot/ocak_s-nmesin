@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ck6jp0djimyls"
-path="res://.godot/imported/galeri_60_2_3.jpg-16f288ec9a648fe6f54f3591103fe2ba.ctex"
+uid="uid://dvbb5isfg45f8"
+path="res://.godot/imported/galeri_1_1_2.jpg-965ac25c4f311602e0f5e9d2c0efa82b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://gorseller/galeri_60_2_3.jpg"
-dest_files=["res://.godot/imported/galeri_60_2_3.jpg-16f288ec9a648fe6f54f3591103fe2ba.ctex"]
+source_file="res://gorseller/galeri_1_1_2.jpg"
+dest_files=["res://.godot/imported/galeri_1_1_2.jpg-965ac25c4f311602e0f5e9d2c0efa82b.ctex"]
 
 [params]
 

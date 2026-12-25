@@ -23,15 +23,15 @@ const AGAC_RENGI := Color(0.2, 0.5, 0.2)
 
 
 static func yap(tur: String, alan: String = "") -> Node3D:
-	# Dört simge için resimli sahne, diğer duraklarda özgün 3B maket.
+	# Üç simge için resimli sahne, diğer duraklarda özgün 3B maket.
 	var anitlar := {"Sümela Manastırı": 0, "Selimiye Camii": 1,
-		"Efes Antik Kenti": 2, "Erciyes Dağı": 3}
+		"Efes Antik Kenti": 2}
 	if anitlar.has(alan):
 		var anit := Node3D.new()
 		var no: int = anitlar[alan]
-		var boy: float = [12.0, 12.5, 9.8, 16.0][no]
+		var boy: float = [12.0, 12.5, 9.8][no]
 		var resim := Atolye.maket(Atolye.MIRAS, no, 2, 2, boy)
-		resim.scale.x = 1.4 if no == 3 else 1.1
+		resim.scale.x = 1.1
 		anit.add_child(resim)
 		for yon in [-1, 1]:
 			var ag := Atolye.maket(Atolye.BAHCE, 0 if no != 2 else 1, 3, 2, 3.8)
@@ -41,6 +41,7 @@ static func yap(tur: String, alan: String = "") -> Node3D:
 		return anit
 	# Bazı ünlü yerlerin kendine özgü görünüşü var (ör. Selimiye'nin 4 minaresi)
 	match alan:
+		"Erciyes Dağı": return volkan_yap()
 		"Bursa Ulu Camii": return ulu_cami_yap()
 		"Habib-i Neccar Camii": return cami_yap(1, 1, Color(0.82, 0.76, 0.66), 0.8)
 		"Siirt Ulu Camii": return cami_yap(1, 1, Color(0.8, 0.62, 0.48), 0.8, Color(0.7, 0.35, 0.22))
@@ -172,16 +173,17 @@ static func kale_yap(renk := Color(0.85, 0.8, 0.72), alaca := false) -> Node3D:
 
 static func kayalik_kale_yap(kaya_rengi: Color) -> Node3D:   # Afyon ve Van: kale bir kaya kütlesinin üstünde
 	var k := Node3D.new()
-	k.add_child(silindir(9, 8, kaya_rengi, Vector3(0, 0, -4), 5.5, KAYA))
-	k.add_child(kutu(Vector3(12, 5, 5), kaya_rengi, Vector3(-3, 0, -2), KAYA))
+	var kaya := Arazi.kayalik(Vector2(20, 17), 8.1, kaya_rengi, 0.60)
+	kaya.position.z = -4
+	k.add_child(kaya)
 	var duvar := Color(0.8, 0.72, 0.6)
 	for x in [-4.0, 0.0, 4.0]:
 		k.add_child(silindir(0.9, 3.2, duvar, Vector3(x, 8, -4), -1, TAS))
 	k.add_child(kutu(Vector3(8, 2.2, 0.6), duvar, Vector3(0, 8, -4), TAS))
 	for i in 9:
 		k.add_child(kutu(Vector3(0.4, 0.5, 0.7), duvar, Vector3(-4 + i, 10.2, -4), TAS))
-	for i in 8:   # kayaya çıkan basamaklar
-		k.add_child(kutu(Vector3(1.6, 0.5, 0.8), Color(0.75, 0.7, 0.62), Vector3(3 + i * 0.3, i * 0.9, 3.5 - i * 0.9)))
+	for i in 11:   # kayaya çıkan basamaklar
+		k.add_child(kutu(Vector3(1.6, 1.4, 0.7), Color(0.78, 0.72, 0.62), Vector3(3 + i * 0.12, i * 0.72 - 0.7, 4.6 - i * 0.52), KUMTASI))
 	k.add_child(silindir(0.06, 3, Color(0.8, 0.8, 0.8), Vector3(0, 11.2, -4)))
 	k.add_child(kutu(Vector3(1.2, 0.8, 0.05), Color(0.85, 0.05, 0.1), Vector3(0.6, 13.4, -4)))
 	return k
@@ -317,7 +319,9 @@ static func anit_yap() -> Node3D:   # ör. Anıtkabir: geniş basamaklar ve süt
 
 static func manastir_yap() -> Node3D:   # ör. Sümela: kayalığa yaslanmış yapı
 	var m := Node3D.new()
-	m.add_child(kutu(Vector3(16, 14, 4), Color(0.55, 0.52, 0.5), Vector3(0, 0, -4), KAYA))
+	var yamac := Arazi.kayalik(Vector2(24, 13), 14, Color(0.62, 0.59, 0.55), 0.62)
+	yamac.position.z = -7
+	m.add_child(yamac)
 	m.add_child(kutu(Vector3(10, 4, 3), Color(0.9, 0.86, 0.78), Vector3(0, 5, -1), KUMTASI))
 	for i in 5:
 		m.add_child(kutu(Vector3(1, 1.4, 0.2), Color(0.3, 0.25, 0.25), Vector3(-4 + i * 2, 6.2, 0.55)))
@@ -329,8 +333,8 @@ static func manastir_yap() -> Node3D:   # ör. Sümela: kayalığa yaslanmış y
 
 static func hoyuk_yap() -> Node3D:   # tümülüs / höyük: çimenli tepe ve kazı alanı
 	var h := Node3D.new()
-	h.add_child(silindir(9, 5, Color(0.45, 0.6, 0.3), Vector3.ZERO, 4.0))
-	h.add_child(kutu(Vector3(3, 0.3, 3), Color(0.6, 0.45, 0.3), Vector3(0, 5, 0)))
+	h.add_child(Arazi.hoyuk(10.5, 5.6))
+	h.add_child(kutu(Vector3(2.8, 2.2, 3.4), Color(0.75, 0.68, 0.58), Vector3(0, 0, 6.8), KUMTASI))
 	h.add_child(kutu(Vector3(2.2, 2.4, 0.4), Color(0.75, 0.68, 0.58), Vector3(0, 0, 8.3), KUMTASI))
 	h.add_child(kutu(Vector3(1.2, 1.8, 0.2), Color(0.15, 0.1, 0.08), Vector3(0, 0, 8.55)))   # giriş
 	return h
@@ -341,11 +345,11 @@ static func hoyuk_yap() -> Node3D:   # tümülüs / höyük: çimenli tepe ve ka
 # ---------------------------------------------------------------------
 static func dag_yap() -> Node3D:
 	var d := Node3D.new()
-	d.add_child(silindir(11, 12, Color(0.55, 0.5, 0.45), Vector3(0, 0, -4), 0.0, KAYA))
-	d.add_child(silindir(3.7, 4, Color(0.97, 0.97, 1.0), Vector3(0, 8, -4), 0.0))   # karlı tepe
-	d.add_child(silindir(7, 7, Color(0.5, 0.47, 0.42), Vector3(-8, 0, -1), 0.0, KAYA))
-	d.add_child(silindir(1.6, 1.5, Color(0.97, 0.97, 1.0), Vector3(-8, 5.5, -1), 0.0))
-	for x in [-4.0, 4.0, 7.0]:
+	var sira := Arazi.dag(Vector2(34, 24), [[1, -1, 12, 13.5], [-9, 1, 8.5, 8], [10, 2, 8, 6.5]],
+		Color(0.60, 0.55, 0.50), Color(0.42, 0.55, 0.28), 8.0)
+	sira.position.z = -7
+	d.add_child(sira)
+	for x in [-6.0, -3.5, 4.0, 7.0]:
 		d.add_child(agac(Vector3(x, 0, 5), 1.2))
 	return d
 
@@ -361,25 +365,32 @@ static func gol_yap(renk := SU_RENGI, adali := false, ladinli := false) -> Node3
 		g.add_child(silindir(2.2, 1.2, Color(0.55, 0.5, 0.4), Vector3(1.5, 0, -4), 1.6, KAYA))
 		g.add_child(kutu(Vector3(1.4, 1.4, 1.4), Color(0.85, 0.75, 0.6), Vector3(1.5, 1.2, -4), KUMTASI))
 		g.add_child(silindir(0.6, 1, Color(0.6, 0.4, 0.3), Vector3(1.5, 2.6, -4), 0.0))
+	g.add_child(silindir(8.9, 0.05, Color(0.80, 0.73, 0.55), Vector3(0, 0, -2)))      # kıyı şeridi
 	if ladinli:
-		for i in 12:
-			var a := TAU * i / 12.0
+		for i in 18:
+			var a := TAU * i / 18.0
 			var yer := Vector3(cos(a) * 10, 0, -2 + sin(a) * 10)
 			if sin(a) > 0.6:
 				continue
-			g.add_child(silindir(1.1, 4.5, Color(0.1, 0.32, 0.18), yer, 0.0))
+			var ladin := agac(yer * randf_range(0.98, 1.22), randf_range(1.15, 1.75))
+			g.add_child(ladin)
 	for i in 10:   # kıyıdaki ağaçlar
 		var aci := TAU * i / 10.0
-		if absf(sin(aci) - 1.0) < 0.5:
+		if ladinli or absf(sin(aci) - 1.0) < 0.5:
 			continue   # yolun geldiği taraf açık kalsın
 		g.add_child(agac(Vector3(cos(aci) * 9.5, 0, -2 + sin(aci) * 9.5), randf_range(0.9, 1.3)))
-	g.add_child(silindir(6, 4, Color(0.5, 0.55, 0.45), Vector3(0, 0, -16), 0.0, KAYA))
+	var sirt := Arazi.dag(Vector2(34, 16), [[-8, 0, 8, 6], [2, -1, 8, 8.5], [10, 0, 7, 5]],
+		Color(0.55, 0.55, 0.48), Color(0.25, 0.45, 0.24) if ladinli else Color(0.52, 0.58, 0.36))
+	sirt.position.z = -18
+	g.add_child(sirt)
 	return g
 
 
 static func selale_yap() -> Node3D:
 	var s := Node3D.new()
-	s.add_child(kutu(Vector3(12, 9, 4), Color(0.5, 0.48, 0.44), Vector3(0, 0, -4), KAYA))
+	var yamac := Arazi.kayalik(Vector2(20, 11), 9.4, Color(0.56, 0.53, 0.47), 0.62)
+	yamac.position.z = -6.6
+	s.add_child(yamac)
 	var dokulen := BoxMesh.new()
 	dokulen.size = Vector3(2.5, 9, 0.2)
 	var akan := parca(dokulen, Color(0.75, 0.88, 1.0, 0.8), Vector3(0, 4.5, -1.9))
@@ -392,20 +403,31 @@ static func selale_yap() -> Node3D:
 
 
 static func kanyon_yap(magara: bool) -> Node3D:
+	if not magara:
+		return Arazi.kanyon(Color(0.80, 0.62, 0.46))
 	var k := Node3D.new()
-	var renk := Color(0.7, 0.55, 0.42)
-	k.add_child(kutu(Vector3(6, 10, 14), renk, Vector3(-6, 0, -4), KAYA))
-	k.add_child(kutu(Vector3(6, 8, 14), renk, Vector3(6, 0, -4), KAYA))
-	if magara:
-		k.add_child(kutu(Vector3(18, 9, 5), renk, Vector3(0, 0, -11), KAYA))
-		var agiz := SphereMesh.new()
-		agiz.radius = 2.5
-		agiz.height = 5
-		k.add_child(parca(agiz, Color(0.05, 0.04, 0.04), Vector3(0, 1.2, -8.4)))
-	else:
-		k.add_child(kutu(Vector3(2.5, 0.06, 14), SU_RENGI, Vector3(0, 0, -4)))   # derenin suyu
-		for i in 4:   # peri bacası gibi kaya sütunları
-			k.add_child(silindir(0.8, 4 + i, Color(0.85, 0.75, 0.6), Vector3(-9 + i * 0.8, 0, 4 - i * 2.5), 0.3))
+	var tas := Color(0.72, 0.64, 0.54)
+	var tepe := Arazi.kayalik(Vector2(25, 18), 9.5, tas, 0.55)
+	tepe.position.z = -7
+	k.add_child(tepe)
+	# Mağara ağzı: kaya çerçeve, karanlık içerisi ve tavandan sarkan sarkıtlar
+	for i in 11:
+		var a := PI * i / 10.0
+		var kaya := parca(Doga.top(1.0, 8), tas.darkened(0.08 * (i % 3)), Vector3(cos(a) * 3.3, 0.4 + sin(a) * 3.9, 0.9), KAYA)
+		kaya.scale = Vector3(1.05 + 0.2 * (i % 2), 1.0, 1.3)
+		k.add_child(kaya)
+	var ic := parca(Doga.top(1.0, 20), Color(0.09, 0.07, 0.07), Vector3(0, 0.4, 0.6))
+	ic.scale = Vector3(3.1, 3.8, 0.7)
+	k.add_child(ic)
+	for i in 7:
+		var x := -2.1 + i * 0.7
+		var boyu := 0.7 + 0.5 * ((i * 3) % 4)
+		var sarkit := silindir(0.02, boyu, Color(0.90, 0.80, 0.64), Vector3(x, 3.7 - absf(x) * 0.75 - boyu, 1.35), 0.17)
+		k.add_child(sarkit)
+		if i % 2 == 0:
+			k.add_child(silindir(0.24, boyu * 0.6, Color(0.88, 0.77, 0.60), Vector3(x + 0.2, 0, 1.6), 0.03))
+	for x in [-6.0, 6.0]:
+		k.add_child(agac(Vector3(x, 0, 4), 1.0))
 	return k
 
 
@@ -457,9 +479,10 @@ static func nehir_yap() -> Node3D:   # geniş nehir ve üstünde taş köprü (�
 
 static func volkan_yap() -> Node3D:   # Erciyes: tek, büyük, karlı volkan konisi
 	var d := Node3D.new()
-	d.add_child(silindir(14, 16, Color(0.5, 0.42, 0.38), Vector3(0, 0, -8), 1.5, KAYA))
-	d.add_child(silindir(5.0, 5.5, Color(0.97, 0.98, 1.0), Vector3(0, 10.6, -8), 1.4))
-	d.add_child(silindir(5, 3, Color(0.55, 0.45, 0.4), Vector3(9, 0, -2), 1.0, KAYA))   # yan koni
+	var koni := Arazi.dag(Vector2(32, 30), [[0, 0, 15, 17], [10, 5, 6, 4]],
+		Color(0.55, 0.46, 0.42), Color(0.58, 0.58, 0.34), 9.5)
+	koni.position.z = -9
+	d.add_child(koni)
 	for x in [-6.0, 6.0]:
 		d.add_child(agac(Vector3(x, 0, 6), 1.0))
 	return d

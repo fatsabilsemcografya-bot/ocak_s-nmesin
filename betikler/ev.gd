@@ -258,13 +258,9 @@ static func akdeniz_tas(e: Node3D, r: RandomNumberGenerator) -> void:
 		for x in [-en / 2, en / 2]:   # damda korkuluk
 			ekle(e, Vector3(0.2, 0.6, d), tas, Vector3(x, 2.7 * kat + 0.3, 0))
 	# Avludaki turunç ağacının dalları duvarın üstünden görünür
-	var t := MeshInstance3D.new()
-	t.mesh = SphereMesh.new()
-	t.mesh.radius = 1.1
-	t.mesh.height = 1.8
-	t.material_override = mat(Color(0.15, 0.45, 0.15))
-	t.position = Vector3(en / 2 + 0.6, 1.9, -0.5)
-	e.add_child(t)
+	var dal := Atolye.maket(Atolye.BAHCE, 2, 3, 2, 3.0)
+	dal.position += Vector3(en / 2 + 1.0, 0, -0.5)
+	e.add_child(dal)
 
 
 static func anadolu_tas(e: Node3D, r: RandomNumberGenerator) -> void:

@@ -229,11 +229,14 @@ static func yon_levhasi(satirlar: Array) -> Node3D:
 		var y := 3.2 - i * 0.78
 		var renk: Color = satirlar[i][2] if satirlar[i].size() > 2 else Cini.LACIVERT
 		t.add_child(levha(Vector3(en + 0.1, 0.72, 0.08), Cini.KAGIT, Vector3(0, y, 0)))
-		t.add_child(levha(Vector3(en, 0.62, 0.1), renk, Vector3(0, y, 0)))
+		var zemin := levha(Vector3(en, 0.62, 0.1), renk.darkened(0.12), Vector3(0, y, 0))
+		zemin.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED   # güneşte solmasın
+		t.add_child(zemin)
 		var ok := yazi(satirlar[i][0], 0.42, Color.WHITE)
-		ok.position = Vector3(-en / 2 + 0.35, y, 0.06)
+		ok.position = Vector3(-en / 2 + 0.35, y, 0.10)
 		t.add_child(ok)
 		var ad := isimlik(satirlar[i][1], en - 1, 0.34)
-		ad.position = Vector3(0.2, y, 0.06)
+		ad.outline_size = 0
+		ad.position = Vector3(0.2, y, 0.10)
 		t.add_child(ad)
 	return t

@@ -4,6 +4,7 @@
 #
 # CSV dosyalarını değiştirdikten sonra çalıştırın. Komut satırından:
 #   Godot_v4.7.2-stable_win64.exe --headless --path . --script res://araclar/denetim.gd
+# Telefon ekranında denemek için sonuna boyut yazın:  ... denetim.gd -- 412x800
 # Kontrol eder:
 #   1. Her ilde 4 ürün, en az 2 miras alanı, her alanda en az 3 soru, görseller
 #   2. Soru şıkları: aynı şık iki kez yazılmış mı? Doğru şık hep en uzun mu?
@@ -23,6 +24,11 @@ func hata(metin: String) -> void:
 
 func _initialize() -> void:
 	await process_frame
+	var boyut := OS.get_cmdline_user_args()
+	if boyut.size() > 0:
+		root.size = Vector2i(int(boyut[0].get_slice("x", 0)), int(boyut[0].get_slice("x", 1)))
+		await process_frame
+	print("Ekran: ", root.size, " -> ", root.get_visible_rect().size)
 	var V = root.get_node("Veri")
 	var O = root.get_node("Oyun")
 	var K = root.get_node("Kurallar")
@@ -194,13 +200,13 @@ func _initialize() -> void:
 				hata("%d / %s: pano ekran dışına taşıyor" % [p, durak])
 			if durak == "lokanta":
 				var liste: Rect2 = s.gezi.liste.get_global_rect()
-				if liste.intersects(pano) or liste.intersects(s.get_node("%AltCubuk").get_global_rect()):
+				if s.gezi.liste.visible and (liste.intersects(pano) or liste.intersects(s.get_node("%AltCubuk").get_global_rect())):
 					hata("%d: alışveriş listesi diğer panolarla çakışıyor" % p)
 			else:
 				s.soru_sor()
 				for kare in 5:
 					await process_frame
-				if s.sk_kart.size.x > root.get_visible_rect().size.x or s.sk_kart.size.y > root.get_visible_rect().size.y:
+				if not root.get_visible_rect().encloses(s.sk_kart.get_global_rect()):
 					hata("%d / %s: soru kartı ekran dışına taşıyor" % [p, durak])
 				s.soru_katmanini_ac(false)
 		s.queue_free()

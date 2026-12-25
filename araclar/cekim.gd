@@ -29,6 +29,9 @@ func _ready() -> void:
 	elif mod == "sehir":
 		for a in args:
 			await sehir_cek(int(a))
+	elif mod == "yuru":
+		for a in args:
+			await yuru_cek(int(a))
 	elif mod == "harita":
 		await harita_tahta_cek()
 	elif mod == "mutfak":
@@ -154,5 +157,28 @@ func sehir_cek(plaka: int) -> void:
 		s._on_secenek(s.soru["dogru"])
 	await bekle(0.6)
 	await cek("v09_sehir_%d_soru" % plaka)
+	s.queue_free()
+	await bekle(0.3)
+
+
+# Şehirde yürürken görünen 3B dünya (durak sayfaları kapalı)
+func yuru_cek(plaka: int) -> void:
+	Oyun.yeni_oyun(2)
+	Oyun.hedef = plaka
+	Oyun.aktif()["konum"] = Veri.iller[plaka]["komsular"][0]
+	Oyun.ilerle(plaka)
+	Oyun.lokanta_goruldu = true
+	var s: Node = load("res://sahneler/sehir.tscn").instantiate()
+	add_child(s)
+	s.get_node("Kamera").make_current()
+	await bekle(1.6)
+	await cek("yuru_%d_1_giris" % plaka)
+	var yerler := {"2_sokak": Vector3(0, 0, 24), "3_meydan": Vector3(0, 0, 5.5), "4_bati": Vector3(-14, 0, 0), "5_dogu": Vector3(14, 0, 0)}
+	for ad in yerler:
+		s.karakter.isinla(yerler[ad] + (Vector3(0, 0, 3) if yerler[ad].x == 0 else Vector3(-signf(yerler[ad].x) * 3, 0, 0)))
+		s.kamera_yonu = PI if yerler[ad].x == 0 else signf(yerler[ad].x) * PI / 2
+		s.karakter.yuru(yerler[ad])
+		await bekle(2.2)
+		await cek("yuru_%d_%s" % [plaka, ad])
 	s.queue_free()
 	await bekle(0.3)

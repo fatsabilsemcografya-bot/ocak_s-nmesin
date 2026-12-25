@@ -28,7 +28,8 @@ func _ready() -> void:
 	$Arka.material_override.uv1_scale = Vector3(0.62, 0.62, 1.0)
 	$Arka.material_override.uv1_offset = Vector3(0.19, 0.19, 0)
 	$Yazi.font = Cini.METIN
-	$Yazi.position = Vector3(0, 0.362, 0.155)
+	$Yazi.position = Vector3(0, 0.362, 0.165)
+	$Yazi.no_depth_test = true
 	$Yazi.modulate = Cini.LACIVERT
 	$Yazi.outline_modulate = Cini.KAGIT
 	$Yazi.outline_size = 11

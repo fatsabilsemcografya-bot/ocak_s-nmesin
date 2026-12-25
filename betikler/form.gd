@@ -9,19 +9,20 @@
 class_name Form
 extends RefCounted
 
-const ZEMIN := Color(0.80, 0.93, 0.92)
-const KREM := Color(1.0, 0.99, 0.96)
-const KOYU := Color(0.16, 0.22, 0.26)
-const TURUNCU := Color(0.93, 0.47, 0.13)
-const YESIL := Color(0.16, 0.55, 0.32)
-const MAVI := Color(0.16, 0.42, 0.72)
+const KREM := Cini.KAGIT
+const KOYU := Cini.LACIVERT
+const TURUNCU := Cini.ATES
+const YESIL := Cini.DENIZ
+const MAVI := Cini.LACIVERT
 const GRI := Color(0.45, 0.50, 0.53)
 const KIRMIZI := Color(0.80, 0.20, 0.16)
 
 
 static func zemin_yap(ekran: Control) -> void:
-	var z := ColorRect.new()
-	z.color = ZEMIN
+	var z := TextureRect.new()
+	z.texture = preload("res://gorseller/defter/atlas.webp")
+	z.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	z.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	z.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ekran.add_child(z)
 
@@ -33,7 +34,7 @@ static func kart(ekran: Control, genislik: int) -> VBoxContainer:
 	ekran.add_child(orta)
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", stil(KREM, TURUNCU, 4))
-	panel.custom_minimum_size = Vector2(genislik, 0)
+	Ekran.izle(panel, func(): panel.custom_minimum_size.x = Ekran.en(genislik, 40))
 	orta.add_child(panel)
 	var kutu := VBoxContainer.new()
 	kutu.add_theme_constant_override("separation", 12)
@@ -42,7 +43,7 @@ static func kart(ekran: Control, genislik: int) -> VBoxContainer:
 
 
 static func stil(zemin: Color, kenar: Color, kalinlik: int) -> StyleBoxFlat:
-	var s := Afis.stil(zemin, kenar, kalinlik, 16)
+	var s := Afis.stil(zemin, kenar, mini(kalinlik, 2), 4)
 	s.shadow_size = 6
 	s.shadow_color = Color(0, 0, 0, 0.18)
 	return s
@@ -52,6 +53,8 @@ static func yazi(metin: String, boy: int, renk: Color = KOYU, sola: bool = false
 	var e := Afis.etiket(metin, boy, renk)
 	if sola:
 		e.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if boy >= 26:
+		e.add_theme_font_override("font", Cini.BASLIK)
 	return e
 
 
@@ -91,7 +94,7 @@ static func boya(d: Button, renk: Color) -> void:
 			s.bg_color = Color(0.80, 0.82, 0.82)
 		if durum == "focus":
 			s.draw_center = false
-		s.set_corner_radius_all(10)
+		s.set_corner_radius_all(3)
 		s.set_border_width_all(2)
 		s.border_color = renk.darkened(0.25) if durum != "disabled" else Color(0.7, 0.72, 0.72)
 		s.content_margin_left = 12

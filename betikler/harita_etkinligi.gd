@@ -27,7 +27,9 @@ func _ready() -> void:
 	harita.yenile()
 	harita.durak_pullari[Kurallar.BASLANGIC_PLAKA].visible = false   # "başlangıç hanesi" oyuna ait
 	# Sağdaki bilgi panosu haritanın doğusunu kapatmasın diye kamera sağa bakar
-	harita.kamerayi_gotur(Vector3(3.5, 14.2, 3.9), Vector3(3.5, 0, 0.05), 0.0)
+	harita.pay_sag = 440.0
+	harita.pay_yan = 14.0
+	Ekran.izle(self, harita.kamerayi_yenile)
 	harita.il_tiklandi.connect(il_goster)
 	harita.yakinlik_dugmelerini_kur(%Arayuz, true)
 

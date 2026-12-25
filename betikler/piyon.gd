@@ -24,6 +24,7 @@ var aktif_mi: bool = false
 var govde_koku: Node3D
 var aktif_halka: MeshInstance3D
 var rozet_etiketi: Label3D
+var yazi_olcegi := 1.0      # harita yakınlaşınca "P1" yazısı aynı boyda kalsın
 var zaman_sayaci: float = 0.0
 var hareket_tween: Tween = null
 
@@ -146,7 +147,7 @@ func aktif_yap(durum: bool) -> void:
 	if aktif_halka:
 		aktif_halka.visible = durum
 	if rozet_etiketi:
-		rozet_etiketi.pixel_size = 0.00040 if durum else 0.00031
+		rozet_etiketi.pixel_size = (0.00040 if durum else 0.00031) * yazi_olcegi
 
 
 func isinla(yer: Vector3) -> void:
