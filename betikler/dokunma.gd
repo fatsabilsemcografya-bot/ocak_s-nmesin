@@ -4,7 +4,7 @@
 #
 # Dokunmatik ekran varsa ya da ekrana ilk kez parmakla dokunulunca "acik" olur:
 #   - Bütün düğmeler parmakla basılacak kadar yükselir (EN_AZ_DUGME).
-#   - Haritada ＋ / － düğmeleri görünür (harita.gd dinler).
+#   - Haritada iki parmakla yakınlaştırma ipucu yazılır.
 # Fareyle oynarken hiçbir şey değişmez.
 # =====================================================================
 extends Node
@@ -15,6 +15,8 @@ const EN_AZ_DUGME := 54.0        # düğmenin en az yüksekliği (oyun ekranı 7
 const PARMAK_YARICAPI := 25.0    # parmak ucunun yarıçapı (96 dpi ekranda piksel, yaklaşık 6,5 mm)
 
 var acik: bool = false
+var son_dokunma_ms: int = 0
+var basili: bool = false
 var parmakla: bool = false       # son hareket parmakla mı yapıldı? (fare oynayınca false olur)
 
 
@@ -26,9 +28,15 @@ func _ready() -> void:
 
 
 func _input(olay: InputEvent) -> void:
-	if olay is InputEventScreenTouch:
+	if olay is InputEventScreenTouch or olay is InputEventScreenDrag:
 		parmakla = true
+		son_dokunma_ms = Time.get_ticks_msec()
+		basili = olay is InputEventScreenDrag or olay.pressed
 		ac()
+	elif olay is InputEventMouseMotion and olay.device != InputEvent.DEVICE_ID_EMULATION \
+			and parmakla and (basili or Time.get_ticks_msec() - son_dokunma_ms < 700):
+		# Tarayıcı, parmak kayarken bir de "gerçek" fare hareketi gönderir; ikinci kez sayılmasın
+		get_viewport().set_input_as_handled()
 	elif olay is InputEventMouse and olay.device != InputEvent.DEVICE_ID_EMULATION:
 		parmakla = false
 

@@ -482,6 +482,8 @@ func olcekleri_ayarla() -> void:
 		# Rozet ve piyon büyüyüp küçülse de üstündeki yazı aynı boyda kalsın
 		var ust := e.get_parent()
 		e.pixel_size = e.get_meta("boy") * yazi / (1.0 if ust == self else isaret_olcegi)
+		if ust in komsu_pullari.values():      # uzak hedefte komşular küçük kalır; adları üst üste binmesin
+			e.pixel_size *= clampf(metre_birimi() / 105.0, 0.62, 1.0)
 
 
 # Yanlış cevapta kısa ve hafif sarsıntı (0,25 sn). Fazlası mide bulandırır!
@@ -554,7 +556,7 @@ func yenile() -> void:
 		var pul: Node3D = durak_pullari[plaka]
 		var ad_etiketi: Label3D = pul.get_node("Ad")
 		if plaka == Kurallar.BASLANGIC_PLAKA:
-			ad_etiketi.visible = not isim_gizli and (not yolculuk_modu or Oyun.aktif()["konum"] == plaka)
+			ad_etiketi.visible = not isim_gizli and not ustteki_etiketler_gizli and not yolculuk_modu
 			continue
 		var pisiren := ili_kim_pisirdi(plaka)
 		var odul: Node3D = pul.get_node("Odul")
@@ -575,7 +577,7 @@ func yenile() -> void:
 			var ipucu: bool = plaka in ipucu_iller
 			var ad: Label3D = kp.get_node("Ad")
 			ad.visible = true
-			ad.text = ("🧭 " if ipucu else "➤ ") + Veri.iller[plaka]["ad"]
+			ad.text = ("🧭 " if ipucu else "") + Veri.iller[plaka]["ad"]
 			ad.outline_modulate = Cini.BAKIR.darkened(0.3) if ipucu else Cini.LACIVERT
 			var mt: StandardMaterial3D = kp.get_node("Halka").material_override
 			mt.albedo_color = Color(1.0, 0.78, 0.15, 0.95) if ipucu else Color(0.15, 0.78, 0.42, 0.9)

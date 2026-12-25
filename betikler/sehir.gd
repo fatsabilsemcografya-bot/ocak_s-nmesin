@@ -1067,7 +1067,7 @@ func _on_devam() -> void:
 #   - Doğru cevapta kartpostala pasaport DAMGASI basılır
 # ---------------------------------------------------------------------
 const SECENEK_RENKLERI := [Cini.LACIVERT, Cini.DENIZ, Color("915318"), Color("773939")]
-const SECENEK_SEKILLERI := ["①", "②", "③", "④"]
+const SECENEK_SEKILLERI := ["1 ·", "2 ·", "3 ·", "4 ·"]
 
 var soru_katmani: Control = null
 var sk_kart: PanelContainer

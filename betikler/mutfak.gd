@@ -48,6 +48,8 @@ var oyun_adi: Label
 var baslat: Button
 var sayi := 2
 var mutfak_resmi: TextureRect
+var mutfak_yuzleri: TextureRect     # dik ekranda üstteki gezginler
+var mutfak_masasi: TextureRect      # dik ekranda resmin altını tamamlayan masa
 var servis: HFlowContainer
 var gorunen := "Genel"
 var devam_dugmesi: Button
@@ -193,6 +195,10 @@ func baslangic_kutusunu_kur() -> void:
 	servis.alignment = FlowContainer.ALIGNMENT_CENTER
 	servis.add_theme_constant_override("h_separation", 12)
 	servis.add_theme_constant_override("v_separation", 6)
+	mutfak_masasi = tam_resim(SOFRA)
+	mutfak_yuzleri = tam_resim(SOFRA)
+	for parca in [mutfak_masasi, mutfak_yuzleri]:
+		parca.reparent(mutfak_resmi, false)
 	mutfak_resmi.add_child(servis)
 	$Arayuz/SolPanel.add_theme_stylebox_override("panel", Cini.pano(false, 24, 30))
 	for p in [%NasilPaneli, %KaynakPaneli]:
@@ -367,7 +373,16 @@ func yerlestir() -> void:
 	for d in %Sayilar.get_children():
 		d.custom_minimum_size = Vector2(76, 70) if Ekran.basik else Vector2(84, 79)
 
-	mutfak_resmi.texture = Ekran.kirp(SOFRA, e, Vector2(0.86, 0.0) if dik else Vector2(0.5, 0.3 if Ekran.basik else 0.0))
+	if dik:      # yüzler, sıra kartının üstünde kalsın
+		var ust := e.y * 0.45
+		mutfak_yuzleri.texture = Ekran.kirp(SOFRA, Vector2(e.x, ust), Vector2(0.80, 0.0), Rect2(0, 0, 1, 0.70))
+		Ekran.yerles(mutfak_yuzleri, Rect2(0, 0, 1, 0), 0, 0, 0, ust)
+		mutfak_masasi.texture = Ekran.kirp(SOFRA, Vector2(e.x, e.y - ust), Vector2(0.5, 1.0), Rect2(0.32, 0.74, 0.60, 0.26))
+		Ekran.yerles(mutfak_masasi, Rect2(0, 0, 1, 1), 0, ust, 0, 0)
+	else:
+		mutfak_resmi.texture = Ekran.kirp(SOFRA, e, Vector2(0.5, 0.3 if Ekran.basik else 0.0))
+	mutfak_yuzleri.visible = dik
+	mutfak_masasi.visible = dik
 	%Kamera.keep_aspect = Camera3D.KEEP_WIDTH if dik else Camera3D.KEEP_HEIGHT
 	kameraya_git(gorunen, 0.0)
 	if not Oyun.oyuncular.is_empty():
@@ -375,7 +390,8 @@ func yerlestir() -> void:
 	var panel := $Arayuz/SolPanel
 	var alt := $Arayuz/AltDugmeler
 	var acik := kapak.visible
-	alt.columns = 3 if acik or dik else 1
+	var gorunenler := alt.get_children().filter(func(d): return d.visible).size()
+	alt.columns = gorunenler if acik or dik else 1
 	$Arayuz/SolPanel/Kutu/BaslikSatiri.visible = not dik and not Ekran.basik
 	%Kameralar.add_theme_constant_override("separation", 8 if dik else 6)
 	for p in [%NasilPaneli, %KaynakPaneli]:

@@ -252,7 +252,7 @@ func yerlestir() -> void:
 		Ekran.yerles(ipucu_dugmesi, Rect2(0, 1, 0, 0), 22, -114, 114, -22)
 		Ekran.yerles(harita.yakinlik_kutusu, Rect2(1, 0.5, 0, 0), -76, -120, -18, 70)
 	harita.pay_ust = 205.0 if dik else 105.0
-	harita.pay_alt = 225.0 if dik else 100.0
+	harita.pay_alt = 225.0 if dik else 118.0
 	harita.pay_yan = 6.0 if dik else 40.0
 	harita.kamerayi_yenile()
 	if kart_paneli and not kart_paneli.is_queued_for_deletion():
@@ -513,7 +513,7 @@ func bul_asamasi() -> void:
 	harita.isim_gizli = true
 	harita.fare_vurgusu = true
 	var resim := Veri.gorsel_yukle(Veri.oyun_illeri[Oyun.hedef]["gorsel"])
-	gorev_goster("🍽 Bu lezzet hangi ilin? Haritada bul!", Oyun.maskeli_ad(Oyun.hedef), resim, RENK_TURUNCU, Oyun.malzeme_ipucu(Oyun.hedef))
+	gorev_goster("🍲 Bu lezzet hangi ilin? Haritada bul!", Oyun.maskeli_ad(Oyun.hedef), resim, RENK_TURUNCU, Oyun.malzeme_ipucu(Oyun.hedef))
 	hak_yaz(Kurallar.BUL_HAKKI)
 	asama_yaz("2 · İLİ BUL", Cini.DENIZ)
 	ana_dugme.visible = false
